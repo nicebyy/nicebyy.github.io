@@ -28,7 +28,7 @@ export interface ProjectItem {
   storeUrl?: string;
   status: string;
   accentColor: "cyan" | "pink" | "emerald" | "purple";
-  iconName: "gamepad" | "bookmark" | "calendar" | "shield" | "dice" | "key";
+  iconName: "gamepad" | "bookmark" | "calendar" | "shield" | "dice" | "key" | "filePen";
 }
 
 export const projectsData: ProjectItem[] = [
@@ -286,5 +286,48 @@ export const projectsData: ProjectItem[] = [
     status: "v1.0.0 // Open Source",
     accentColor: "emerald",
     iconName: "key",
+  },
+  {
+    id: "omniediter",
+    title: "OMNI//EDITER (올인원 문서 스튜디오)",
+    subtitle: "Cyberpunk Multi-Format Desktop Document Editor",
+    category: "Desktop Application",
+    badge: "Electron 34 · React 19 · CodeMirror 6 · pdf-lib · Vitest",
+    summary:
+      "Markdown 좌우 분할 편집, Adobe Acrobat 스타일 PDF 인라인 텍스트 수정·병합·워터마크, 한글(HWP/HWPX) 및 PowerPoint(PPTX) 편집을 통합 지원하는 데스크톱 문서 스튜디오",
+    description:
+      "단일 데스크톱 워크스페이스에서 Markdown, PDF, 한글(HWP/HWPX), PowerPoint(PPTX) 문서를 모두 다루는 멀티 포맷 문서 편집기입니다. CodeMirror 6 + KaTeX + highlight.js 기반의 양방향 스크롤 동기화 마크다운 분할 편집기, pdf-lib & pdfjs-dist 기반 PDF 병합·페이지 재정렬·회전·추출 및 원본 폰트/크기/굵기/색상 인스펙터 HUD를 탑재한 인라인 텍스트 편집기, CFB/XML 파싱 기반 HWP/HWPX 블록·표 편집기, 16:9 PPTX 슬라이드 에디터를 제공합니다. 다중 탭 워크스페이스, 커맨드 팔레트, 4종 테마(Cyberpunk/White/Dark/Chalkboard), 800ms 자동저장 및 크래시 복구, 한/영 다국어 전환을 지원합니다.",
+    keyFeatures: [
+      "Markdown 좌우 분할 편집 & 양방향 스크롤 동기화 (CodeMirror 6, KaTeX 수식, highlight.js, DOMPurify)",
+      "Acrobat 스타일 PDF 편집 & 병합 (다중 병합, 페이지 이동/회전/삭제/추출, 워터마크 & 인쇄 내보내기)",
+      "PDF 원본 폰트 패밀리·크기·굵기·색상 인스펙터 HUD 및 인라인 텍스트 교체 편집",
+      "한글(.hwp, .hwpx) 바이너리/XML 파싱 및 표(Table)·블록 편집 + 표준 .hwpx/.md 내보내기",
+      "PowerPoint(.pptx) 슬라이드 소터·16:9 캔버스·발표자 노트 편집 및 .pptx 내보내기",
+      "멀티 탭, 커맨드 팔레트, 4종 테마, 800ms 자동저장 + 크래시 복구 및 NSIS/포터블 EXE 자동 릴리스",
+    ],
+    techStack: [
+      "Electron 34",
+      "React 19",
+      "TypeScript 5.7",
+      "CodeMirror 6",
+      "pdf-lib / pdfjs-dist",
+      "Zustand 5",
+      "Tailwind CSS v4",
+      "Vitest 3",
+    ],
+    metrics: [
+      { label: "Document Formats", value: "MD · PDF · HWP/X · PPTX" },
+      { label: "Workspace UX", value: "Multi-Tab + 4 Themes" },
+      { label: "Packaging", value: "NSIS Installer + Portable EXE" },
+    ],
+    primaryLink: {
+      type: "github",
+      label: "GitHub 저장소 & 릴리스",
+      url: "https://github.com/nicebyy/omnediter",
+    },
+    githubUrl: "https://github.com/nicebyy/omnediter",
+    status: "v1.0.0 // Open Source",
+    accentColor: "pink",
+    iconName: "filePen",
   },
 ];

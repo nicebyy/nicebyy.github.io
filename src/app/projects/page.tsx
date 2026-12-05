@@ -6,7 +6,7 @@ import { ProjectShowcase } from "@/components/ProjectShowcase";
 
 export const metadata: Metadata = {
   title: "Projects",
-  description: `${siteConfig.author}의 핵심 개인 프로젝트 (1234pickban, kkt-bookmark, old-calendar, job-blocking, boardgame-calc, pw-manager) 아카이브`,
+  description: `${siteConfig.author}의 핵심 개인 프로젝트 (1234pickban, kkt-bookmark, old-calendar, job-blocking, boardgame-calc, pw-manager, omniediter) 아카이브`,
   openGraph: {
     title: `Projects | ${siteConfig.title}`,
     description: `${siteConfig.author}의 핵심 개인 프로젝트 아카이브`,
@@ -33,6 +33,13 @@ export const metadata: Metadata = {
 };
 
 export default function ProjectsPage() {
+  const miniAccentStyles = {
+    cyan: "border-cyan-500/30 text-cyan-400",
+    pink: "border-pink-500/30 text-pink-400",
+    emerald: "border-emerald-500/30 text-emerald-400",
+    purple: "border-purple-500/30 text-purple-400",
+  } as const;
+
   return (
     <div className="py-4 sm:py-6 space-y-8 max-w-5xl mx-auto">
       {/* Header Banner Card */}
@@ -67,29 +74,22 @@ export default function ProjectsPage() {
 
         <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-sans">
           단순한 연습용 토이 프로젝트를 넘어, <strong>실제 겪은 일상의 불편함을 코드로 직접 해결</strong>하고 
-          <strong> 0ms 로컬 우선(Local-First), 실시간 양방향 소켓, 브라우저 확장, 암호화 보안 및 크로스 플랫폼</strong>을 
+          <strong> 0ms 로컬 우선(Local-First), 실시간 양방향 소켓, 브라우저 확장, 암호화 보안, 멀티 포맷 문서 스튜디오 및 크로스 플랫폼</strong>을 
           탐구한 {siteConfig.projects.length}대 핵심 프로젝트 아카이브입니다.
         </p>
 
         {/* Core Projects Mini Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 pt-2">
           {siteConfig.projects.map((proj, idx) => {
-            const borderColors = [
-              "border-cyan-500/30 text-cyan-400",
-              "border-pink-500/30 text-pink-400",
-              "border-emerald-500/30 text-emerald-400",
-              "border-purple-500/30 text-purple-400",
-              "border-cyan-500/30 text-cyan-400",
-              "border-emerald-500/30 text-emerald-400",
-            ];
-            const colorClass = borderColors[idx % borderColors.length];
+            const colorClass = miniAccentStyles[proj.accentColor] || miniAccentStyles.cyan;
+            const [borderClass, textClass] = colorClass.split(" ");
             return (
               <a
                 key={proj.id}
                 href={`#${proj.id}`}
-                className={`p-3 rounded-2xl bg-black/40 border ${colorClass.split(" ")[0]} space-y-1 hover:bg-white/[0.04] hover:scale-[1.02] transition-all block`}
+                className={`p-3 rounded-2xl bg-black/40 border ${borderClass} space-y-1 hover:bg-white/[0.04] hover:scale-[1.02] transition-all block`}
               >
-                <p className={`text-[10px] font-mono uppercase tracking-wider ${colorClass.split(" ")[1]}`}>
+                <p className={`text-[10px] font-mono uppercase tracking-wider ${textClass}`}>
                   {String(idx + 1).padStart(2, "0")}. {proj.category}
                 </p>
                 <p className="text-xs sm:text-sm font-bold font-cyber text-white truncate">{proj.id}</p>

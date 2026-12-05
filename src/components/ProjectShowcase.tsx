@@ -21,6 +21,7 @@ import {
   X,
   Dices,
   KeyRound,
+  FilePenLine,
 } from "lucide-react";
 import { projectsData, ProjectItem, ProjectPlatformType } from "@/config/projects";
 
@@ -31,6 +32,7 @@ const iconMap = {
   shield: ShieldCheck,
   dice: Dices,
   key: KeyRound,
+  filePen: FilePenLine,
 };
 
 const colorConfig = {
