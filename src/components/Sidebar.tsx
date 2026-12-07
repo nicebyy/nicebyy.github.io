@@ -443,7 +443,7 @@ export function Sidebar({
                           ? "bg-cyan-500/25 text-neon-cyan border border-cyan-500/50 shadow-[0_0_8px_rgba(0,243,255,0.4)] font-bold"
                           : "bg-white/5 text-slate-400 border border-white/10"
                       }`}>
-                        4
+                        {siteConfig.projects.length}
                       </span>
                     </span>
                   )}
