@@ -5,7 +5,7 @@ export const siteConfig = {
   title: "kimkkatta // DEV.LOG",
   author: "kimkkatta",
   githubUsername: "nicebyy",
-  role: "Full-Stack & Frontend Developer",
+  role: "Backend Engineer (Java / Kotlin)",
   url: "https://nicebyy.github.io",
   githubRepo: "nicebyy/nicebyy.github.io",
   description:
