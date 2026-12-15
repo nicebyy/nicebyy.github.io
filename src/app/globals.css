@@ -779,6 +779,60 @@ html.tab-inactive *::after {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Interactive Language Switcher Tabs (Java / Kotlin) */
+.prose-cyber .cyber-lang-tabs {
+  @apply my-5 rounded-2xl border border-cyan-500/35 bg-[#070b14]/90 overflow-hidden shadow-lg shadow-neon-cyan/10;
+  scroll-margin-top: 6rem;
+}
+
+.prose-cyber .cyber-lang-tabbar {
+  @apply flex items-center justify-between gap-2 px-3 py-2 bg-[#060911] border-b border-cyan-500/25;
+}
+
+.prose-cyber .cyber-lang-tab-group {
+  @apply flex items-center gap-1.5;
+}
+
+.prose-cyber .cyber-lang-tab {
+  @apply inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer select-none border border-transparent text-slate-400 hover:text-white hover:bg-white/5 active:scale-95;
+}
+
+.prose-cyber .cyber-lang-tab.is-active[data-tab-lang="java"] {
+  @apply bg-cyan-500/20 text-neon-cyan border-cyan-400/60 shadow-[0_0_12px_rgba(0,243,255,0.25)];
+}
+
+.prose-cyber .cyber-lang-tab.is-active[data-tab-lang="kotlin"] {
+  @apply bg-pink-500/20 text-neon-pink border-pink-400/60 shadow-[0_0_12px_rgba(255,0,127,0.25)];
+}
+
+.prose-cyber .cyber-lang-hint {
+  @apply hidden sm:inline-flex items-center text-[10px] font-mono tracking-wider text-slate-500 select-none;
+}
+
+.prose-cyber .cyber-lang-panel {
+  @apply p-0;
+}
+
+.prose-cyber .cyber-lang-panel[hidden] {
+  display: none;
+}
+
+.prose-cyber .cyber-lang-panel > pre:first-child {
+  @apply my-0 rounded-none border-0 shadow-none;
+}
+
+.prose-cyber .cyber-lang-panel > :not(:first-child) {
+  @apply mx-4;
+}
+
+.prose-cyber .cyber-lang-panel > pre:not(:first-child) {
+  @apply mx-4 my-4;
+}
+
+.prose-cyber .cyber-lang-panel > blockquote:last-child {
+  @apply mb-4;
+}
+
 .prose-cyber img {
   @apply block mx-auto w-auto h-auto max-w-full rounded-xl border border-slate-200 dark:border-cyan-500/30 my-6 cursor-zoom-in transition-all duration-200;
   max-height: 320px;
@@ -1301,6 +1355,36 @@ html.theme-standard .prose-cyber pre {
   border-color: #30363d !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
   line-height: 1.7;
+}
+
+html.theme-standard .prose-cyber .cyber-lang-tabs {
+  border-color: #30363d !important;
+  background-color: #0d1117 !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.theme-standard .prose-cyber .cyber-lang-tabbar {
+  background-color: #161b22 !important;
+  border-bottom-color: #30363d !important;
+}
+
+html.theme-standard .prose-cyber .cyber-lang-tab.is-active[data-tab-lang="java"] {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.45) !important;
+  box-shadow: none !important;
+}
+
+html.theme-standard .prose-cyber .cyber-lang-tab.is-active[data-tab-lang="kotlin"] {
+  background-color: rgba(192, 132, 252, 0.16) !important;
+  color: #c084fc !important;
+  border-color: rgba(192, 132, 252, 0.45) !important;
+  box-shadow: none !important;
+}
+
+html.theme-standard .prose-cyber .cyber-lang-panel > pre:first-child {
+  border: none !important;
+  box-shadow: none !important;
 }
 
 html.theme-standard .prose-cyber img {

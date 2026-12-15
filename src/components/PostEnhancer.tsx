@@ -94,11 +94,176 @@ export function PostEnhancer({ toc }: { toc: TocItem[] }) {
       }
     });
 
+    // 2.5 Group consecutive ### Java and ### Kotlin sections into interactive Language Tabs
+    const tabActivators: Array<(lang: "java" | "kotlin", persist?: boolean) => void> = [];
+    const proseRoot = document.querySelector(".prose-cyber");
+    if (proseRoot) {
+      const h3Els = Array.from(proseRoot.querySelectorAll("h3")) as HTMLElement[];
+      for (const javaHeading of h3Els) {
+        if (javaHeading.closest(".cyber-lang-tabs")) continue;
+        const javaLabel = (javaHeading.textContent || "").replace(/[#✓]/g, "").trim().toLowerCase();
+        if (javaLabel !== "java") continue;
+
+        const javaNodes: ChildNode[] = [];
+        let cursor: ChildNode | null = javaHeading.nextSibling;
+        let kotlinHeading: HTMLElement | null = null;
+
+        while (cursor) {
+          if (cursor instanceof HTMLElement) {
+            const tag = cursor.tagName;
+            if (tag === "H2" || tag === "HR") break;
+            if (tag === "H3") {
+              const kLabel = (cursor.textContent || "").replace(/[#✓]/g, "").trim().toLowerCase();
+              if (kLabel === "kotlin") {
+                kotlinHeading = cursor;
+              }
+              break;
+            }
+          }
+          javaNodes.push(cursor);
+          cursor = cursor.nextSibling;
+        }
+
+        if (!kotlinHeading) continue;
+
+        const kotlinNodes: ChildNode[] = [];
+        cursor = kotlinHeading.nextSibling;
+        while (cursor) {
+          if (cursor instanceof HTMLElement) {
+            const tag = cursor.tagName;
+            if (tag === "H2" || tag === "H3" || tag === "HR") break;
+          }
+          kotlinNodes.push(cursor);
+          cursor = cursor.nextSibling;
+        }
+
+        const hasJavaPre = javaNodes.some(
+          (n) => n instanceof HTMLElement && (n.tagName === "PRE" || n.querySelector("pre"))
+        );
+        const hasKotlinPre = kotlinNodes.some(
+          (n) => n instanceof HTMLElement && (n.tagName === "PRE" || n.querySelector("pre"))
+        );
+        if (!hasJavaPre || !hasKotlinPre) continue;
+
+        const tabsContainer = document.createElement("div");
+        tabsContainer.className = "cyber-lang-tabs";
+
+        const tabBar = document.createElement("div");
+        tabBar.className = "cyber-lang-tabbar";
+        tabBar.setAttribute("role", "tablist");
+        tabBar.setAttribute("aria-label", "풀이 언어 선택");
+
+        const tabGroup = document.createElement("div");
+        tabGroup.className = "cyber-lang-tab-group";
+
+        const javaBtn = document.createElement("button");
+        javaBtn.type = "button";
+        javaBtn.className = "cyber-lang-tab";
+        javaBtn.setAttribute("role", "tab");
+        javaBtn.setAttribute("data-tab-lang", "java");
+        javaBtn.textContent = "Java";
+
+        const kotlinBtn = document.createElement("button");
+        kotlinBtn.type = "button";
+        kotlinBtn.className = "cyber-lang-tab";
+        kotlinBtn.setAttribute("role", "tab");
+        kotlinBtn.setAttribute("data-tab-lang", "kotlin");
+        kotlinBtn.textContent = "Kotlin";
+
+        const hintEl = document.createElement("span");
+        hintEl.className = "cyber-lang-hint";
+        hintEl.textContent = "// SWITCH LANGUAGE";
+
+        tabGroup.appendChild(javaBtn);
+        tabGroup.appendChild(kotlinBtn);
+        tabBar.appendChild(tabGroup);
+        tabBar.appendChild(hintEl);
+
+        const javaPanel = document.createElement("div");
+        javaPanel.className = "cyber-lang-panel";
+        javaPanel.setAttribute("role", "tabpanel");
+        javaPanel.setAttribute("data-panel-lang", "java");
+
+        const kotlinPanel = document.createElement("div");
+        kotlinPanel.className = "cyber-lang-panel";
+        kotlinPanel.setAttribute("role", "tabpanel");
+        kotlinPanel.setAttribute("data-panel-lang", "kotlin");
+
+        javaHeading.parentNode?.insertBefore(tabsContainer, javaHeading);
+
+        javaHeading.classList.add("sr-only");
+        kotlinHeading.classList.add("sr-only");
+        tabsContainer.appendChild(tabBar);
+        tabsContainer.appendChild(javaHeading);
+        tabsContainer.appendChild(kotlinHeading);
+
+        javaNodes.forEach((n) => javaPanel.appendChild(n));
+        kotlinNodes.forEach((n) => kotlinPanel.appendChild(n));
+        tabsContainer.appendChild(javaPanel);
+        tabsContainer.appendChild(kotlinPanel);
+
+        const activateLang = (lang: "java" | "kotlin", persist = true) => {
+          const isJava = lang === "java";
+          javaBtn.classList.toggle("is-active", isJava);
+          kotlinBtn.classList.toggle("is-active", !isJava);
+          javaBtn.setAttribute("aria-selected", String(isJava));
+          kotlinBtn.setAttribute("aria-selected", String(!isJava));
+          javaPanel.hidden = !isJava;
+          kotlinPanel.hidden = isJava;
+          if (persist) {
+            try {
+              localStorage.setItem("kimgatta_ps_lang", lang);
+            } catch {
+              // ignore
+            }
+          }
+        };
+
+        let initialLang: "java" | "kotlin" = "java";
+        try {
+          if (window.location.hash === "#kotlin") {
+            initialLang = "kotlin";
+          } else if (window.location.hash === "#java") {
+            initialLang = "java";
+          } else if (localStorage.getItem("kimgatta_ps_lang") === "kotlin") {
+            initialLang = "kotlin";
+          }
+        } catch {
+          // ignore
+        }
+
+        activateLang(initialLang, false);
+        tabActivators.push(activateLang);
+
+        javaBtn.addEventListener("click", () => activateLang("java", true));
+        kotlinBtn.addEventListener("click", () => activateLang("kotlin", true));
+      }
+    }
+
+    const handleActivateLangEvent = (e: Event) => {
+      const custom = e as CustomEvent<"java" | "kotlin">;
+      if (custom.detail === "java" || custom.detail === "kotlin") {
+        tabActivators.forEach((fn) => fn(custom.detail, true));
+      }
+    };
+
+    const handleHashChange = () => {
+      if (window.location.hash === "#kotlin") {
+        tabActivators.forEach((fn) => fn("kotlin", true));
+      } else if (window.location.hash === "#java") {
+        tabActivators.forEach((fn) => fn("java", true));
+      }
+    };
+
+    window.addEventListener("activate-ps-lang", handleActivateLangEvent);
+    window.addEventListener("hashchange", handleHashChange);
+
     // 3. Add Heading Anchor Copy Buttons to all h2, h3 in article
     const headingEls = Array.from(
       document.querySelectorAll(".prose-cyber h2, .prose-cyber h3")
     ) as HTMLElement[];
     headingEls.forEach((heading) => {
+      if (heading.classList.contains("sr-only")) return;
       if (heading.querySelector(".heading-anchor-btn")) return;
       if (!heading.id) return;
 
@@ -153,7 +318,7 @@ export function PostEnhancer({ toc }: { toc: TocItem[] }) {
     // 5. IntersectionObserver for headings in TOC
     const headings = Array.from(
       document.querySelectorAll(".prose-cyber h2, .prose-cyber h3")
-    );
+    ).filter((el) => !el.classList.contains("sr-only"));
 
     let observer: IntersectionObserver | null = null;
     if (headings.length > 0) {
@@ -172,6 +337,8 @@ export function PostEnhancer({ toc }: { toc: TocItem[] }) {
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("activate-ps-lang", handleActivateLangEvent);
+      window.removeEventListener("hashchange", handleHashChange);
       if (scrollRaf !== null) cancelAnimationFrame(scrollRaf);
       images.forEach((img) => img.removeEventListener("click", handleImgClick));
       observer?.disconnect();
@@ -204,6 +371,13 @@ export function PostEnhancer({ toc }: { toc: TocItem[] }) {
                 >
                   <a
                     href={`#${item.id}`}
+                    onClick={() => {
+                      if (item.id === "java" || item.id === "kotlin") {
+                        window.dispatchEvent(
+                          new CustomEvent("activate-ps-lang", { detail: item.id })
+                        );
+                      }
+                    }}
                     className={`block py-1 transition-colors truncate ${
                       activeId === item.id
                         ? "text-neon-cyan font-bold"
