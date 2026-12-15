@@ -350,10 +350,10 @@ export function Sidebar({
                 <Terminal className="w-4 h-4 animate-pulse" />
               </div>
               <div className="min-w-0">
-                <p className="font-cyber font-black text-sm text-slate-900 dark:text-white dark:drop-shadow-[0_0_8px_#00f3ff] truncate">
+                <p className="font-cyber font-black text-[15px] text-slate-900 dark:text-white dark:drop-shadow-[0_0_8px_#00f3ff] truncate">
                   {siteConfig.author}
                 </p>
-                <p className="font-mono text-[11px] text-pink-600 dark:text-neon-pink truncate">
+                <p className="font-mono text-xs text-pink-600 dark:text-neon-pink truncate">
                   @{siteConfig.githubUsername}
                 </p>
               </div>
@@ -387,7 +387,7 @@ export function Sidebar({
         {/* Navigation Links */}
         <div className="px-2.5 space-y-1">
           {!collapsed && (
-            <p className="px-2 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-neon-cyan/70">
+            <p className="px-2 pb-1 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-neon-cyan/70">
               // NAVIGATION
             </p>
           )}
@@ -413,7 +413,7 @@ export function Sidebar({
                   title="대시보드 홈"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isDashboardActive
                       ? "bg-cyan-500/15 text-neon-cyan border border-cyan-500/40 shadow-neon-cyan font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-cyan-500/30 hover:shadow-[0_0_10px_rgba(0,243,255,0.2)]"
@@ -439,7 +439,7 @@ export function Sidebar({
                   title="개인 프로젝트 아카이브 (Projects)"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isProjectsActive
                       ? "bg-cyan-500/15 text-neon-cyan border border-cyan-500/50 shadow-neon-cyan font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-cyan-500/30 hover:shadow-[0_0_10px_rgba(0,243,255,0.2)]"
@@ -449,7 +449,7 @@ export function Sidebar({
                   {!collapsed && (
                     <span className="flex-1 flex items-center justify-between">
                       <span>Projects</span>
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded transition-all ${
+                      <span className={`text-[11px] px-1.5 py-0.2 rounded transition-all ${
                         isProjectsActive
                           ? "bg-cyan-500/25 text-neon-cyan border border-cyan-500/50 shadow-[0_0_8px_rgba(0,243,255,0.4)] font-bold"
                           : "bg-white/5 text-slate-400 border border-white/10"
@@ -469,7 +469,7 @@ export function Sidebar({
                   title="실무 경력 및 이력서 (Career Experience)"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isCareerActive
                       ? "bg-emerald-500/15 text-neon-green border border-emerald-500/50 shadow-neon-green font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-emerald-500/30 hover:shadow-[0_0_10px_rgba(0,255,157,0.2)]"
@@ -479,7 +479,7 @@ export function Sidebar({
                   {!collapsed && (
                     <span className="flex-1 flex items-center justify-between">
                       <span>Career</span>
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded transition-all ${
+                      <span className={`text-[11px] px-1.5 py-0.2 rounded transition-all ${
                         isCareerActive
                           ? "bg-emerald-500/25 text-neon-green border border-emerald-500/50 shadow-[0_0_8px_rgba(0,255,157,0.4)] font-bold"
                           : "bg-white/5 text-slate-400 border border-white/10"
@@ -496,7 +496,7 @@ export function Sidebar({
                   title="전체 포스트 목록"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isAllLogsActive
                       ? "bg-pink-500/15 text-neon-pink border border-pink-500/50 shadow-neon-pink font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-pink-500/30 hover:shadow-[0_0_10px_rgba(255,0,127,0.2)]"
@@ -506,7 +506,7 @@ export function Sidebar({
                   {!collapsed && (
                     <span className="flex-1 flex items-center justify-between">
                       <span>All Logs</span>
-                      <span className={`text-[10px] px-1.5 py-0.2 rounded transition-all ${
+                      <span className={`text-[11px] px-1.5 py-0.2 rounded transition-all ${
                         isAllLogsActive
                           ? "bg-pink-500/25 text-neon-pink border border-pink-500/50 shadow-[0_0_8px_rgba(255,0,127,0.4)] font-bold"
                           : "bg-white/5 text-slate-400 border border-white/10"
@@ -526,7 +526,7 @@ export function Sidebar({
                   title={isAuthenticated ? "블로그 스튜디오 (운영자 모드)" : "블로그 스튜디오 (운영자 로그인 필요)"}
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isStudioActive
                       ? "bg-cyan-500/15 text-neon-cyan border border-cyan-500/50 shadow-neon-cyan font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-cyan-500/30 hover:shadow-[0_0_10px_rgba(0,243,255,0.2)]"
@@ -541,11 +541,11 @@ export function Sidebar({
                     <span className="flex-1 flex items-center justify-between">
                       <span>Studio</span>
                       {isAuthenticated ? (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">
                           ADMIN
                         </span>
                       ) : (
-                        <span className="text-[10px] px-1.5 py-0.2 rounded bg-white/5 text-slate-500 border border-white/10 font-bold">
+                        <span className="text-[11px] px-1.5 py-0.2 rounded bg-white/5 text-slate-500 border border-white/10 font-bold">
                           LOCKED
                         </span>
                       )}
@@ -562,7 +562,7 @@ export function Sidebar({
                   title="kimkkatta 소개 (About)"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 ${
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 ${
                     isAboutActive
                       ? "bg-purple-500/15 text-purple-300 border border-purple-500/50 shadow-neon-purple font-bold"
                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-purple-500/30 hover:shadow-[0_0_10px_rgba(168,85,247,0.2)]"
@@ -581,13 +581,13 @@ export function Sidebar({
                   title="문의하기 (nicebyy@naver.com)"
                   className={`flex items-center ${
                     collapsed ? "justify-center px-2" : "gap-2.5 px-3"
-                  } py-2 rounded-xl text-xs font-mono transition-all duration-200 hover:translate-x-1 text-slate-400 hover:text-neon-green hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/30 hover:shadow-[0_0_10px_rgba(0,255,157,0.2)] cursor-pointer w-full text-left`}
+                  } py-2 rounded-xl text-[13px] font-mono transition-all duration-200 hover:translate-x-1 text-slate-400 hover:text-neon-green hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/30 hover:shadow-[0_0_10px_rgba(0,255,157,0.2)] cursor-pointer w-full text-left`}
                 >
                   <Mail className="w-4 h-4 shrink-0 text-neon-green" />
                   {!collapsed && (
-                    <span className="flex items-center justify-between flex-1 min-w-0">
+                    <span className="flex items-center justify-between flex-1 min-w-0 gap-1.5">
                       <span className="truncate">Contact // 문의</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-500/10 text-neon-green border border-emerald-500/30 shrink-0">
+                      <span className="text-[11px] px-1.5 py-0.5 rounded font-mono font-bold bg-emerald-500/10 text-neon-green border border-emerald-500/30 shrink-0">
                         EMAIL
                       </span>
                     </span>
@@ -633,7 +633,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={() => setCatOpen(!catOpen)}
-                className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
+                className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
               >
                 <span>CATEGORIES</span>
                 {catOpen ? (
@@ -660,7 +660,7 @@ export function Sidebar({
                     return (
                       <div key={node.fullPath} className="space-y-0.5">
                         <div
-                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-mono transition-all ${
+                          className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-[13px] font-mono transition-all ${
                             isSelected
                               ? "bg-cyan-500/15 text-neon-cyan border border-cyan-500/40 shadow-neon-cyan font-bold"
                               : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent hover:border-cyan-500/20"
@@ -682,7 +682,7 @@ export function Sidebar({
                           <div className="flex items-center gap-1 shrink-0">
                             <span
                               onClick={() => handleSelectCategory(node.fullPath)}
-                              className={`text-[10px] px-1.5 py-0.5 rounded cursor-pointer ${
+                              className={`text-[11px] px-1.5 py-0.5 rounded cursor-pointer ${
                                 isSelected
                                   ? "bg-cyan-500/25 text-neon-cyan border border-cyan-500/40 font-bold"
                                   : "bg-white/5 text-slate-400 border border-white/10"
@@ -702,9 +702,9 @@ export function Sidebar({
                                 }
                               >
                                 {isExpanded ? (
-                                  <ChevronDown className="w-3 h-3 text-neon-cyan" />
+                                  <ChevronDown className="w-3.5 h-3.5 text-neon-cyan" />
                                 ) : (
-                                  <ChevronRight className="w-3 h-3" />
+                                  <ChevronRight className="w-3.5 h-3.5" />
                                 )}
                               </button>
                             )}
@@ -726,14 +726,14 @@ export function Sidebar({
                                   onClick={() =>
                                     handleSelectCategory(child.fullPath)
                                   }
-                                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-[11px] font-mono transition-all cursor-pointer ${
+                                  className={`w-full flex items-center justify-between px-2 py-1 rounded-lg text-xs font-mono transition-all cursor-pointer ${
                                     isChildActive
                                       ? "bg-cyan-500/20 text-neon-cyan border border-cyan-500/50 shadow-[0_0_8px_rgba(0,243,255,0.3)] font-bold"
                                       : "text-slate-400 hover:text-white hover:bg-white/5 border border-transparent"
                                   }`}
                                 >
                                   <span className="flex items-center gap-1.5 truncate">
-                                    <span className="text-[10px] text-cyan-500/60 font-mono">
+                                    <span className="text-[11px] text-cyan-500/60 font-mono">
                                       └
                                     </span>
                                     <span className="truncate">
@@ -741,7 +741,7 @@ export function Sidebar({
                                     </span>
                                   </span>
                                   <span
-                                    className={`text-[9px] px-1.5 py-0.5 rounded ${
+                                    className={`text-[11px] px-1.5 py-0.5 rounded ${
                                       isChildActive
                                         ? "bg-cyan-500/30 text-neon-cyan font-bold"
                                         : "text-slate-500"
@@ -769,7 +769,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setRecentOpen(!recentOpen)}
-              className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
+              className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
             >
               <span>RECENT LOGS</span>
               {recentOpen ? (
@@ -807,7 +807,7 @@ export function Sidebar({
                           markRestoreOnBack(true);
                         }
                       }}
-                      className={`flex items-start gap-2 px-2.5 py-1.5 rounded-xl text-xs transition-all ${
+                      className={`flex items-start gap-2 px-2.5 py-1.5 rounded-xl text-[13px] transition-all ${
                         active
                           ? "bg-cyan-500/15 text-cyan-700 dark:text-neon-cyan font-semibold"
                           : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white"
@@ -831,7 +831,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={() => setTagsOpen(!tagsOpen)}
-              className="w-full flex items-center justify-between px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
+              className="w-full flex items-center justify-between px-2 py-1 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 cursor-pointer"
             >
               <span>TAGS</span>
               {tagsOpen ? (
@@ -848,7 +848,7 @@ export function Sidebar({
                     key={tag}
                     type="button"
                     onClick={() => handleSelectTag(tag)}
-                    className="px-2 py-0.5 rounded-md text-[10px] font-mono bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 border border-slate-200/70 dark:border-white/10 transition-colors cursor-pointer"
+                    className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:text-purple-600 dark:hover:text-purple-300 border border-slate-200/70 dark:border-white/10 transition-colors cursor-pointer"
                   >
                     #{tag}
                   </button>
@@ -869,7 +869,7 @@ export function Sidebar({
           title="GitHub 저장소 열기"
           className={`flex items-center ${
             collapsed ? "justify-center p-2.5" : "justify-between px-3 py-2"
-          } rounded-xl bg-black/50 hover:bg-cyan-500/15 text-xs font-chakra tracking-wider text-slate-300 hover:text-neon-cyan border border-cyan-500/30 hover:shadow-neon-cyan transition-all`}
+          } rounded-xl bg-black/50 hover:bg-cyan-500/15 text-[13px] font-chakra tracking-wider text-slate-300 hover:text-neon-cyan border border-cyan-500/30 hover:shadow-neon-cyan transition-all`}
         >
           {collapsed ? (
             <Github className="w-4 h-4 text-neon-cyan" />
@@ -877,9 +877,9 @@ export function Sidebar({
             <>
               <span className="flex items-center gap-2 truncate">
                 <Github className="w-4 h-4 text-neon-cyan shrink-0" />
-                <span>GITHUB // @{siteConfig.githubUsername}</span>
+                <span className="truncate">GITHUB // @{siteConfig.githubUsername}</span>
               </span>
-              <span className="w-2 h-2 rounded-full bg-neon-green animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-neon-green animate-pulse shrink-0" />
             </>
           )}
         </a>

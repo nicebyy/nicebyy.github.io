@@ -182,11 +182,11 @@ export function VisitorCounter({
         className={`rounded-xl bg-black/55 border border-cyan-500/25 hover:border-cyan-500/50 p-2.5 space-y-2 transition-all ${className}`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-neon-cyan/80">
-            <Users className="w-3 h-3 text-neon-cyan shrink-0" />
+          <span className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-neon-cyan/80">
+            <Users className="w-3.5 h-3.5 text-neon-cyan shrink-0" />
             <span>// VISITORS</span>
           </span>
-          <span className="inline-flex items-center gap-1 text-[9px] font-orbitron tracking-widest text-slate-400">
+          <span className="inline-flex items-center gap-1 text-[10px] font-orbitron tracking-widest text-slate-400">
             <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass}`} />
             <span>{statusLabel}</span>
           </span>
@@ -194,11 +194,11 @@ export function VisitorCounter({
 
         <div className="grid grid-cols-2 gap-1.5">
           <div className="rounded-lg bg-slate-950/80 border border-cyan-500/25 px-2 py-1.5 min-w-0">
-            <p className="text-[9px] font-orbitron tracking-wider text-slate-400">
+            <p className="text-[10px] font-orbitron tracking-wider text-slate-400">
               TODAY
             </p>
             <p
-              className={`mt-0.5 text-xs font-orbitron font-black tabular-nums truncate ${
+              className={`mt-0.5 text-[13px] font-orbitron font-black tabular-nums truncate ${
                 !isLoaded
                   ? "text-slate-500 animate-pulse"
                   : "text-neon-cyan drop-shadow-[0_0_6px_rgba(0,243,255,0.5)]"
@@ -209,11 +209,11 @@ export function VisitorCounter({
           </div>
 
           <div className="rounded-lg bg-slate-950/80 border border-pink-500/25 px-2 py-1.5 min-w-0">
-            <p className="text-[9px] font-orbitron tracking-wider text-slate-400">
+            <p className="text-[10px] font-orbitron tracking-wider text-slate-400">
               TOTAL
             </p>
             <p
-              className={`mt-0.5 text-xs font-orbitron font-black tabular-nums truncate ${
+              className={`mt-0.5 text-[13px] font-orbitron font-black tabular-nums truncate ${
                 !isLoaded
                   ? "text-slate-500 animate-pulse"
                   : "text-neon-pink drop-shadow-[0_0_6px_rgba(255,0,127,0.5)]"
