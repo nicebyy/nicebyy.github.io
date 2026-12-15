@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1068] 트리 - Java (트리 노드 삭제 & 리프 노드 카운트 DFS)"
+title: "[BOJ 1068] 트리 - Java / Kotlin (트리 노드 삭제 & 리프 노드 카운트 DFS)"
 date: "2021-06-15"
 category: "PS/BOJ"
-tags: ["BOJ","트리","DFS","그래프","Java"]
+tags: ["BOJ","트리","DFS","그래프","Java","Kotlin"]
 summary: "특정 노드를 삭제했을 때 그 서브트리를 모두 배제하고, 루트 노드부터 DFS를 돌며 자식이 없거나 유일한 자식이 삭제된 리프 노드의 개수를 세는 풀이"
 ---
 
@@ -29,25 +29,27 @@ summary: "특정 노드를 삭제했을 때 그 서브트리를 모두 배제하
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     static int n, deleteNode;
-    static List<Integer>[] tree;
+    static List<List<Integer>> tree;
     static int leafCount = 0;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         n = Integer.parseInt(br.readLine());
 
-        tree = new ArrayList[n];
-        for (int i = 0; i < n; i++) {
-            tree[i] = new ArrayList<>();
-        }
+        tree = IntStream.range(0, n)
+                .<List<Integer>>mapToObj(i -> new ArrayList<>())
+                .collect(Collectors.toList());
 
         int root = -1;
         StringTokenizer st = new StringTokenizer(br.readLine());
@@ -56,7 +58,7 @@ public class Main {
             if (parent == -1) {
                 root = i;
             } else {
-                tree[parent].add(i);
+                tree.get(parent).add(i);
             }
         }
 
@@ -73,20 +75,61 @@ public class Main {
     }
 
     private static void dfs(int cur) {
-        int validChildren = 0;
-
-        for (int child : tree[cur]) {
-            if (child != deleteNode) {
-                validChildren++;
-                dfs(child);
-            }
-        }
+        List<Integer> validChildren = tree.get(cur).stream()
+                .filter(child -> child != deleteNode)
+                .collect(Collectors.toList());
 
         // 유효한 자식이 하나도 없다면 현재 노드가 리프 노드
-        if (validChildren == 0) {
+        if (validChildren.isEmpty()) {
             leafCount++;
+            return;
+        }
+
+        validChildren.forEach(Main::dfs);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+    val tree = List(n) { mutableListOf<Int>() }
+
+    var root = -1
+    val st = StringTokenizer(br.readLine())
+    for (i in 0 until n) {
+        val parent = st.nextToken().toInt()
+        if (parent == -1) {
+            root = i
+        } else {
+            tree[parent].add(i)
         }
     }
+
+    val deleteNode = br.readLine().toInt()
+    if (root == deleteNode) {
+        println(0)
+        return
+    }
+
+    var leafCount = 0
+    fun dfs(cur: Int) {
+        val validChildren = tree[cur].filter { it != deleteNode }
+        if (validChildren.isEmpty()) {
+            leafCount++
+            return
+        }
+        validChildren.forEach { dfs(it) }
+    }
+
+    dfs(root)
+    println(leafCount)
 }
 ```
 

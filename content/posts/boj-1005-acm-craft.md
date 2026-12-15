@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1005] ACM Craft - Java (위상 정렬 Topological Sort & DAG DP)"
+title: "[BOJ 1005] ACM Craft - Java / Kotlin (위상 정렬 Topological Sort & DAG DP)"
 date: "2021-09-28"
 category: "PS/BOJ"
-tags: ["BOJ","위상정렬","DP","그래프","Java"]
+tags: ["BOJ","위상정렬","DP","그래프","Java","Kotlin"]
 summary: "건물 건설 선후 관계 그래프(DAG)에서 진입차수가 0인 건물부터 큐에 넣고 위상 정렬을 수행하며 각 건물 완성에 필요한 최장 소요 시간을 갱신하는 풀이"
 ---
 
@@ -28,11 +28,14 @@ summary: "건물 건설 선후 관계 그래프(DAG)에서 진입차수가 0인 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -45,44 +48,42 @@ public class Main {
             int n = Integer.parseInt(st.nextToken());
             int k = Integer.parseInt(st.nextToken());
 
+            StringTokenizer timeSt = new StringTokenizer(br.readLine());
             int[] buildTime = new int[n + 1];
-            st = new StringTokenizer(br.readLine());
-            for (int i = 1; i <= n; i++) {
-                buildTime[i] = Integer.parseInt(st.nextToken());
-            }
+            IntStream.rangeClosed(1, n).forEach(i -> buildTime[i] = Integer.parseInt(timeSt.nextToken()));
 
-            List<Integer>[] adj = new ArrayList[n + 1];
-            for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+            List<List<Integer>> adj = IntStream.rangeClosed(0, n)
+                    .<List<Integer>>mapToObj(i -> new ArrayList<>())
+                    .collect(Collectors.toList());
             int[] inDegree = new int[n + 1];
 
             for (int i = 0; i < k; i++) {
                 st = new StringTokenizer(br.readLine());
                 int u = Integer.parseInt(st.nextToken());
                 int v = Integer.parseInt(st.nextToken());
-                adj[u].add(v);
+                adj.get(u).add(v);
                 inDegree[v]++;
             }
 
             int target = Integer.parseInt(br.readLine());
 
             int[] dp = new int[n + 1];
-            Queue<Integer> q = new LinkedList<>();
+            Deque<Integer> q = new ArrayDeque<>();
 
-            for (int i = 1; i <= n; i++) {
-                if (inDegree[i] == 0) {
-                    dp[i] = buildTime[i];
-                    q.add(i);
-                }
-            }
+            IntStream.rangeClosed(1, n)
+                    .filter(i -> inDegree[i] == 0)
+                    .forEach(i -> {
+                        dp[i] = buildTime[i];
+                        q.offer(i);
+                    });
 
             while (!q.isEmpty()) {
                 int cur = q.poll();
 
-                for (int next : adj[cur]) {
+                for (int next : adj.get(cur)) {
                     dp[next] = Math.max(dp[next], dp[cur] + buildTime[next]);
-                    inDegree[next]--;
-                    if (inDegree[next] == 0) {
-                        q.add(next);
+                    if (--inDegree[next] == 0) {
+                        q.offer(next);
                     }
                 }
             }
@@ -92,6 +93,69 @@ public class Main {
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val tc = br.readLine().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        var st = StringTokenizer(br.readLine())
+        val n = st.nextToken().toInt()
+        val k = st.nextToken().toInt()
+
+        st = StringTokenizer(br.readLine())
+        val buildTime = IntArray(n + 1)
+        for (i in 1..n) {
+            buildTime[i] = st.nextToken().toInt()
+        }
+
+        val adj = List(n + 1) { mutableListOf<Int>() }
+        val inDegree = IntArray(n + 1)
+
+        repeat(k) {
+            st = StringTokenizer(br.readLine())
+            val u = st.nextToken().toInt()
+            val v = st.nextToken().toInt()
+            adj[u].add(v)
+            inDegree[v]++
+        }
+
+        val target = br.readLine().toInt()
+
+        val dp = IntArray(n + 1)
+        val q = java.util.ArrayDeque<Int>()
+
+        for (i in 1..n) {
+            if (inDegree[i] == 0) {
+                dp[i] = buildTime[i]
+                q.offer(i)
+            }
+        }
+
+        while (q.isNotEmpty()) {
+            val cur = q.poll()
+            for (next in adj[cur]) {
+                dp[next] = max(dp[next], dp[cur] + buildTime[next])
+                if (--inDegree[next] == 0) {
+                    q.offer(next)
+                }
+            }
+        }
+
+        sb.append(dp[target]).append('\n')
+    }
+
+    print(sb)
 }
 ```
 

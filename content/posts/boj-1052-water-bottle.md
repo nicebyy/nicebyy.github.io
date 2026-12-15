@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1052] 물병 (Java) - 이진수 1의 개수와 비트 트릭 n & (-n) 풀이'
+title: '[BOJ 1052] 물병 (Java / Kotlin) - 이진수 1의 개수와 비트 트릭 n & (-n) 풀이'
 date: '2022-05-18'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 그리디
   - 수학
   - Java
+  - Kotlin
   - Silver I
 summary: >-
   백준 1052번(물병) 문제에서 물병을 합치는 과정이 이진수 덧셈과 같음을 이해하고, Integer.bitCount(n)과 최하위 비트 추출 트릭 n & (-n)으로 최소 구매 개수를 구하는 풀이를 정리합니다.
@@ -64,26 +65,23 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.io.*;
+import java.util.*;
 
 public class Main {
 
-    static int n, k;
-
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
-        n = input[0];
-        k = input[1];
+        int n = input[0];
+        int k = input[1];
 
         int ans = 0;
 
@@ -96,6 +94,29 @@ public class Main {
 
         System.out.println(ans);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    var n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    var ans = 0
+    while (n.countOneBits() > k) {
+        val lsb = n and -n
+        ans += lsb
+        n += lsb
+    }
+
+    println(ans)
 }
 ```
 

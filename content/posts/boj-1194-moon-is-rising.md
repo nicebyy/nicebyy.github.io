@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1194] 달이 차오른다, 가자. - Java (BFS & 비트마스킹 열쇠 상태 공간)"
+title: "[BOJ 1194] 달이 차오른다, 가자. - Java / Kotlin (BFS & 비트마스킹 열쇠 상태 공간)"
 date: "2021-08-30"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","비트마스킹","시뮬레이션","Java"]
+tags: ["BOJ","BFS","비트마스킹","시뮬레이션","Java","Kotlin"]
 summary: "열쇠(a~f) 보유 상태를 6비트 정수로 표현하여 visited[r][c][keyState] 3차원 방문 배열을 관리하며 탈출구에 도달하는 최단 이동 횟수 BFS 풀이"
 ---
 
@@ -30,7 +30,9 @@ summary: "열쇠(a~f) 보유 상태를 6비트 정수로 표현하여 visited[r]
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
@@ -48,8 +50,8 @@ public class Main {
         }
     }
 
-    static int[] dy = {-1, 1, 0, 0};
-    static int[] dx = {0, 0, -1, 1};
+    static final int[] DY = {-1, 1, 0, 0};
+    static final int[] DX = {0, 0, -1, 1};
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -75,7 +77,7 @@ public class Main {
 
         // visited[y][x][열쇠상태(0~63)]
         boolean[][][] visited = new boolean[n][m][64];
-        Queue<State> queue = new ArrayDeque<>();
+        Deque<State> queue = new ArrayDeque<>();
 
         queue.offer(new State(startY, startX, 0, 0));
         visited[startY][startX][0] = true;
@@ -92,8 +94,8 @@ public class Main {
             }
 
             for (int i = 0; i < 4; i++) {
-                int ny = cur.y + dy[i];
-                int nx = cur.x + dx[i];
+                int ny = cur.y + DY[i];
+                int nx = cur.x + DX[i];
 
                 if (ny < 0 || ny >= n || nx < 0 || nx >= m) continue;
                 char nextCell = map[ny][nx];
@@ -122,6 +124,81 @@ public class Main {
 
         System.out.println(answer);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+data class State(val y: Int, val x: Int, val keys: Int, val dist: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    var startY = 0
+    var startX = 0
+    val map = Array(n) { i ->
+        br.readLine().toCharArray().also { row ->
+            for (j in 0 until m) {
+                if (row[j] == '0') {
+                    startY = i
+                    startX = j
+                    row[j] = '.'
+                }
+            }
+        }
+    }
+
+    val dy = intArrayOf(-1, 1, 0, 0)
+    val dx = intArrayOf(0, 0, -1, 1)
+    val visited = Array(n) { Array(m) { BooleanArray(64) } }
+    val queue = java.util.ArrayDeque<State>()
+
+    queue.offer(State(startY, startX, 0, 0))
+    visited[startY][startX][0] = true
+
+    var answer = -1
+    while (queue.isNotEmpty()) {
+        val cur = queue.poll()
+        if (map[cur.y][cur.x] == '1') {
+            answer = cur.dist
+            break
+        }
+
+        for (dir in 0 until 4) {
+            val ny = cur.y + dy[dir]
+            val nx = cur.x + dx[dir]
+
+            if (ny !in 0 until n || nx !in 0 until m) continue
+            val nextCell = map[ny][nx]
+            if (nextCell == '#') continue
+
+            if (nextCell in 'A'..'F') {
+                val doorBit = 1 shl (nextCell - 'A')
+                if ((cur.keys and doorBit) == 0) continue
+            }
+
+            val nextKeys = if (nextCell in 'a'..'f') {
+                cur.keys or (1 shl (nextCell - 'a'))
+            } else {
+                cur.keys
+            }
+
+            if (!visited[ny][nx][nextKeys]) {
+                visited[ny][nx][nextKeys] = true
+                queue.offer(State(ny, nx, nextKeys, cur.dist + 1))
+            }
+        }
+    }
+
+    println(answer)
 }
 ```
 

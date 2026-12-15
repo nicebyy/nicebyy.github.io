@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1062] 가르침 (Java) - 백트래킹 조합 탐색과 비트마스킹 최적화'
+title: '[BOJ 1062] 가르침 (Java / Kotlin) - 백트래킹 조합 탐색과 비트마스킹 최적화'
 date: '2022-06-01'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - 비트마스킹
   - 문자열
   - Java
+  - Kotlin
   - Gold IV
 summary: >-
   백준 1062번(가르침) 문제에서 필수 문자 5개(a, n, t, i, c)를 제외한 나머지 21개 알파벳 중 K - 5개를 선택하는 백트래킹 풀이와 비트마스킹 최적화 방법을 정리합니다.
@@ -47,34 +48,32 @@ summary: >-
 
 ---
 
-## Java 풀이 코드 (정규식 + 백트래킹)
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.io.*;
+import java.util.*;
+import java.util.regex.*;
 
 public class Main {
 
-    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
     static int n, k;
     static int ans = 0;
     static String[] words;
     static boolean[] visit = new boolean[26];
 
     public static void main(String[] args) throws IOException {
-        String[] input = br.readLine().split(" ");
-        n = Integer.parseInt(input[0]);
-        k = Integer.parseInt(input[1]);
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int[] input = Arrays.stream(br.readLine().split(" "))
+                .mapToInt(Integer::parseInt)
+                .toArray();
+        n = input[0];
+        k = input[1];
 
         // 필수 알파벳 5개 사전 체크
-        visit['a' - 'a'] = true;
-        visit['n' - 'a'] = true;
-        visit['t' - 'a'] = true;
-        visit['i' - 'a'] = true;
-        visit['c' - 'a'] = true;
+        "antic".chars().forEach(c -> visit[c - 'a'] = true);
 
         if (k < 5) {
             System.out.println(0);
@@ -86,7 +85,7 @@ public class Main {
         }
 
         words = new String[n];
-        k = k - 5;
+        k -= 5;
 
         // "anta"와 "tica" 사이의 중간 문자열만 추출
         Pattern pattern = Pattern.compile("anta(.*)tica");
@@ -126,6 +125,71 @@ public class Main {
             }
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    if (k < 5) {
+        println(0)
+        return
+    }
+    if (k == 26) {
+        println(n)
+        return
+    }
+
+    val visit = BooleanArray(26)
+    "antic".forEach { visit[it - 'a'] = true }
+
+    val regex = Regex("anta(.*)tica")
+    val words = Array(n) {
+        regex.find(br.readLine())!!.groupValues[1]
+    }
+
+    val target = k - 5
+    var ans = 0
+
+    fun dfs(cur: Int, len: Int) {
+        if (len == target) {
+            var cnt = 0
+            for (i in 0 until n) {
+                var read = true
+                val word = words[i]
+                for (j in word.indices) {
+                    if (!visit[word[j] - 'a']) {
+                        read = false
+                        break
+                    }
+                }
+                if (read) cnt++
+            }
+            ans = max(ans, cnt)
+            return
+        }
+
+        for (i in cur until 26) {
+            if (!visit[i]) {
+                visit[i] = true
+                dfs(i + 1, len + 1)
+                visit[i] = false
+            }
+        }
+    }
+
+    dfs(0, 0)
+    println(ans)
 }
 ```
 

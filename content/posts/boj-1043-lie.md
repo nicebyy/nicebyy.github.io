@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1043] 거짓말 (Java) - 유니온 파인드(Union-Find)로 진실 전파 집합 분리하기'
+title: '[BOJ 1043] 거짓말 (Java / Kotlin) - 유니온 파인드(Union-Find)로 진실 전파 집합 분리하기'
 date: '2022-04-02'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 분리집합
   - 그래프
   - Java
+  - Kotlin
   - Gold IV
 summary: >-
   백준 1043번(거짓말) 문제에서 여러 파티를 거치며 전파되는 진실 그룹을 Union-Find(Disjoint Set)로 묶어 과장된 이야기를 할 수 있는 파티의 최댓값을 구하는 풀이를 정리합니다.
@@ -46,54 +47,44 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-
-import static java.util.Arrays.stream;
+import java.io.*;
+import java.util.*;
+import java.util.stream.*;
 
 public class Main {
 
     static int n, m;
     static int[] parent;
-    static ArrayList<ArrayList<Integer>> party = new ArrayList<>();
+    static List<List<Integer>> party = new ArrayList<>();
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         n = input[0];
         m = input[1];
 
-        parent = new int[n + 1];
-        for (int i = 1; i <= n; i++) {
-            parent[i] = i;
-        }
+        parent = IntStream.rangeClosed(0, n).toArray();
 
         // 진실을 아는 사람들을 0번(가상 진실 그룹)에 편입
-        input = stream(br.readLine().split(" "))
+        int[] truth = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
-        if (input[0] != 0) {
-            for (int i = 1; i <= input[0]; i++) {
-                union(0, input[i]);
-            }
-        }
+        IntStream.rangeClosed(1, truth[0]).forEach(i -> union(0, truth[i]));
 
         for (int i = 0; i < m; i++) {
-            ArrayList<Integer> p = new ArrayList<>();
-            input = stream(br.readLine().split(" "))
+            int[] line = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .toArray();
-
-            for (int j = 1; j <= input[0]; j++) {
-                p.add(input[j]);
-            }
+            List<Integer> p = IntStream.rangeClosed(1, line[0])
+                    .mapToObj(j -> line[j])
+                    .collect(Collectors.toList());
             party.add(p);
         }
 
@@ -112,15 +103,12 @@ public class Main {
             for (int i = 0; i < m; i++) {
                 if (visit[i]) continue;
 
-                ArrayList<Integer> partyList = party.get(i);
-                for (Integer member : partyList) {
-                    if (findRoot(member) == findRoot(0)) {
-                        partyList.forEach(e -> union(0, e));
-                        condition = true;
-                        visit[i] = true;
-                        ans++;
-                        break;
-                    }
+                List<Integer> partyList = party.get(i);
+                if (partyList.stream().anyMatch(member -> findRoot(member) == findRoot(0))) {
+                    partyList.forEach(e -> union(0, e));
+                    condition = true;
+                    visit[i] = true;
+                    ans++;
                 }
             }
         }
@@ -149,6 +137,65 @@ public class Main {
 
 1. **`parent[yRoot] = xRoot;` 연결**: `union(x, y)`에서 `parent[yRoot] = x`가 아닌 루트 `xRoot`에 붙여야 트리가 깊어지지 않고 경로 압축(`findRoot`)이 온전히 작동합니다.
 2. **단일 패스(`while` 제거) 구현**: 각 파티를 입력받을 때 **파티 내 첫 번째 참석자와 나머지 모든 참석자를 먼저 `union`** 해두면, 파티 목록을 딱 1번만 다시 순회하며 `findRoot(firstMember) != findRoot(0)`인 파티 수를 세어 `O(M · α(N))`으로 끝낼 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    val parent = IntArray(n + 1) { it }
+
+    fun findRoot(x: Int): Int {
+        if (x == parent[x]) return x
+        parent[x] = findRoot(parent[x])
+        return parent[x]
+    }
+
+    fun union(x: Int, y: Int) {
+        val xRoot = findRoot(x)
+        val yRoot = findRoot(y)
+        if (xRoot != yRoot) parent[yRoot] = xRoot
+    }
+
+    st = StringTokenizer(br.readLine())
+    val truthCount = st.nextToken().toInt()
+    repeat(truthCount) {
+        union(0, st.nextToken().toInt())
+    }
+
+    val parties = List(m) {
+        val pSt = StringTokenizer(br.readLine())
+        val cnt = pSt.nextToken().toInt()
+        List(cnt) { pSt.nextToken().toInt() }
+    }
+
+    var ans = 0
+    val visit = BooleanArray(m)
+    var changed = true
+
+    while (changed) {
+        changed = false
+        for (i in 0 until m) {
+            if (visit[i]) continue
+            if (parties[i].any { findRoot(it) == findRoot(0) }) {
+                parties[i].forEach { union(0, it) }
+                changed = true
+                visit[i] = true
+                ans++
+            }
+        }
+    }
+
+    println(m - ans)
+}
+```
 
 ---
 

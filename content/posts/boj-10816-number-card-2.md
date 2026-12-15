@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 10816] 숫자 카드 2 - Java (Lower Bound & Upper Bound 이분 탐색)"
+title: "[BOJ 10816] 숫자 카드 2 - Java / Kotlin (Lower Bound & Upper Bound 이분 탐색)"
 date: "2021-09-06"
 category: "PS/BOJ"
-tags: ["BOJ","이분탐색","LowerBound","UpperBound","해시","Java"]
+tags: ["BOJ","이분탐색","LowerBound","UpperBound","해시","Java","Kotlin"]
 summary: "상근이가 가진 숫자 카드를 정렬한 뒤, 찾고자 하는 수의 첫 등장 인덱스(Lower Bound)와 초과 인덱스(Upper Bound)의 차이로 개수를 O(log N)에 고속 계산하는 풀이"
 ---
 
@@ -29,33 +29,34 @@ summary: "상근이가 가진 숫자 카드를 정렬한 뒤, 찾고자 하는 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        int[] cards = new int[n];
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            cards[i] = Integer.parseInt(st.nextToken());
-        }
-
-        Arrays.sort(cards);
+        final StringTokenizer cardSt = new StringTokenizer(br.readLine());
+        int[] cards = IntStream.range(0, n)
+                .map(i -> Integer.parseInt(cardSt.nextToken()))
+                .sorted()
+                .toArray();
 
         int m = Integer.parseInt(br.readLine());
-        st = new StringTokenizer(br.readLine());
+        final StringTokenizer querySt = new StringTokenizer(br.readLine());
         StringBuilder sb = new StringBuilder();
 
-        for (int i = 0; i < m; i++) {
-            int target = Integer.parseInt(st.nextToken());
-            sb.append(upperBound(cards, target) - lowerBound(cards, target)).append(" ");
-        }
+        IntStream.range(0, m).forEach(i -> {
+            int target = Integer.parseInt(querySt.nextToken());
+            sb.append(upperBound(cards, target) - lowerBound(cards, target)).append(' ');
+        });
 
         System.out.println(sb.toString().trim());
     }
@@ -79,6 +80,52 @@ public class Main {
         }
         return left;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val cardSt = StringTokenizer(br.readLine())
+    val cards = IntArray(n) { cardSt.nextToken().toInt() }.sortedArray()
+
+    val m = br.readLine().toInt()
+    val querySt = StringTokenizer(br.readLine())
+    val sb = StringBuilder()
+
+    fun lowerBound(target: Int): Int {
+        var left = 0
+        var right = cards.size
+        while (left < right) {
+            val mid = (left + right) ushr 1
+            if (cards[mid] >= target) right = mid else left = mid + 1
+        }
+        return left
+    }
+
+    fun upperBound(target: Int): Int {
+        var left = 0
+        var right = cards.size
+        while (left < right) {
+            val mid = (left + right) ushr 1
+            if (cards[mid] > target) right = mid else left = mid + 1
+        }
+        return left
+    }
+
+    repeat(m) {
+        val target = querySt.nextToken().toInt()
+        sb.append(upperBound(target) - lowerBound(target)).append(' ')
+    }
+
+    println(sb.toString().trim())
 }
 ```
 

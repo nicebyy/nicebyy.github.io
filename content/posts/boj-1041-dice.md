@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1041] 주사위 - Java (그리디 & 3면/2면/1면 노출 최솟값)"
+title: "[BOJ 1041] 주사위 - Java / Kotlin (그리디 & 3면/2면/1면 노출 최솟값)"
 date: "2021-10-24"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","수학","Java"]
+tags: ["BOJ","그리디","수학","Java","Kotlin"]
 summary: "NxNxN 정육면체에서 꼭짓점(3면 노출 4개), 모서리(2면 노출), 면(1면 노출) 위치별로 마주보는 면을 피해 최소 눈금 조합을 곱해 합산하는 풀이"
 ---
 
@@ -38,44 +38,42 @@ summary: "NxNxN 정육면체에서 꼭짓점(3면 노출 4개), 모서리(2면 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         long n = Long.parseLong(br.readLine());
 
-        long[] dice = new long[6];
         StringTokenizer st = new StringTokenizer(br.readLine());
-        long totalSum = 0;
-        long maxFace = 0;
-
-        for (int i = 0; i < 6; i++) {
-            dice[i] = Long.parseLong(st.nextToken());
-            totalSum += dice[i];
-            maxFace = Math.max(maxFace, dice[i]);
-        }
+        long[] dice = IntStream.range(0, 6)
+                .mapToLong(i -> Long.parseLong(st.nextToken()))
+                .toArray();
 
         // N = 1인 특별 케이스 (가장 큰 면 1개를 제외한 5개 면의 합)
         if (n == 1) {
+            long totalSum = Arrays.stream(dice).sum();
+            long maxFace = Arrays.stream(dice).max().orElse(0L);
             System.out.println(totalSum - maxFace);
             return;
         }
 
-        // 마주보는 면 (0-5, 1-4, 2-3) 중 최솟값 3개 추출
-        long[] pairMin = new long[3];
-        pairMin[0] = Math.min(dice[0], dice[5]);
-        pairMin[1] = Math.min(dice[1], dice[4]);
-        pairMin[2] = Math.min(dice[2], dice[3]);
-        Arrays.sort(pairMin);
+        // 마주보는 면 (0-5, 1-4, 2-3) 중 최솟값 3개 추출 및 정렬
+        long[] pairMin = IntStream.range(0, 3)
+                .mapToLong(i -> Math.min(dice[i], dice[5 - i]))
+                .sorted()
+                .toArray();
 
         long min1 = pairMin[0];
         long min2 = pairMin[0] + pairMin[1];
-        long min3 = pairMin[0] + pairMin[1] + pairMin[2];
+        long min3 = Arrays.stream(pairMin).sum();
 
         // 각 면 개수 계산
         long count3 = 4;
@@ -85,6 +83,38 @@ public class Main {
         long answer = count3 * min3 + count2 * min2 + count1 * min1;
         System.out.println(answer);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toLong()
+
+    val st = StringTokenizer(br.readLine())
+    val dice = LongArray(6) { st.nextToken().toLong() }
+
+    if (n == 1L) {
+        println(dice.sum() - dice.maxOrNull()!!)
+        return
+    }
+
+    val pairMin = LongArray(3) { i -> min(dice[i], dice[5 - i]) }.sortedArray()
+    val min1 = pairMin[0]
+    val min2 = pairMin[0] + pairMin[1]
+    val min3 = pairMin.sum()
+
+    val count3 = 4L
+    val count2 = 4 * (n - 1) + 4 * (n - 2)
+    val count1 = 4 * (n - 1) * (n - 2) + (n - 2) * (n - 2)
+
+    println(count3 * min3 + count2 * min2 + count1 * min1)
 }
 ```
 

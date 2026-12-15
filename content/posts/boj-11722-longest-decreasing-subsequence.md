@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11722] 가장 긴 감소하는 부분 수열 - Java (LDS 동적 계획법)"
+title: "[BOJ 11722] 가장 긴 감소하는 부분 수열 - Java / Kotlin (LDS 동적 계획법)"
 date: "2021-09-23"
 category: "PS/BOJ"
-tags: ["BOJ","DP","LDS","동적계획법","Java"]
+tags: ["BOJ","DP","LDS","동적계획법","Java","Kotlin"]
 summary: "수열의 각 위치 i에 대해 자신보다 앞선 j 중 값이 더 큰 원소의 DP 값을 참조하여 가장 긴 감소하는 부분 수열(LDS)의 최대 길이를 구하는 풀이"
 ---
 
@@ -28,26 +28,26 @@ summary: "수열의 각 위치 i에 대해 자신보다 앞선 j 중 값이 더 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        int[] a = new int[n];
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            a[i] = Integer.parseInt(st.nextToken());
-        }
+        final StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] a = IntStream.range(0, n)
+                .map(i -> Integer.parseInt(st.nextToken()))
+                .toArray();
 
         int[] dp = new int[n];
-        int maxLen = 0;
-
         for (int i = 0; i < n; i++) {
             dp[i] = 1;
             for (int j = 0; j < i; j++) {
@@ -55,11 +55,38 @@ public class Main {
                     dp[i] = Math.max(dp[i], dp[j] + 1);
                 }
             }
-            maxLen = Math.max(maxLen, dp[i]);
         }
 
+        int maxLen = Arrays.stream(dp).max().orElse(0);
         System.out.println(maxLen);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val st = StringTokenizer(br.readLine())
+    val a = IntArray(n) { st.nextToken().toInt() }
+
+    val dp = IntArray(n) { 1 }
+    for (i in 0 until n) {
+        for (j in 0 until i) {
+            if (a[j] > a[i]) {
+                dp[i] = max(dp[i], dp[j] + 1)
+            }
+        }
+    }
+
+    println(dp.maxOrNull()!!)
 }
 ```
 

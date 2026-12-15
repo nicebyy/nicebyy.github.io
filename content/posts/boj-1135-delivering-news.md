@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1135] 뉴스 전하기 - Java (트리 그리디 & 서브트리 전파 정렬)"
+title: "[BOJ 1135] 뉴스 전하기 - Java / Kotlin (트리 그리디 & 서브트리 전파 정렬)"
 date: "2021-11-08"
 category: "PS/BOJ"
-tags: ["BOJ","트리","그리디","정렬","DFS","Java"]
+tags: ["BOJ","트리","그리디","정렬","DFS","Java","Kotlin"]
 summary: "민식이부터 모든 부하 직원에게 뉴스를 전파할 때, 전파 시간이 오래 걸리는 서브트리 자식부터 먼저 통화하도록 정렬하는 그리디 트리 탐색"
 ---
 
@@ -31,28 +31,32 @@ summary: "민식이부터 모든 부하 직원에게 뉴스를 전파할 때, �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     static int n;
-    static List<Integer>[] children;
+    static List<List<Integer>> children;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         n = Integer.parseInt(br.readLine());
 
-        children = new ArrayList[n];
-        for (int i = 0; i < n; i++) children[i] = new ArrayList<>();
+        children = IntStream.range(0, n)
+                .<List<Integer>>mapToObj(i -> new ArrayList<>())
+                .collect(Collectors.toList());
 
         StringTokenizer st = new StringTokenizer(br.readLine());
         for (int i = 0; i < n; i++) {
             int p = Integer.parseInt(st.nextToken());
             if (p != -1) {
-                children[p].add(i);
+                children.get(p).add(i);
             }
         }
 
@@ -60,23 +64,48 @@ public class Main {
     }
 
     static int dfs(int u) {
-        if (children[u].isEmpty()) return 0;
-
-        List<Integer> childTimes = new ArrayList<>();
-        for (int v : children[u]) {
-            childTimes.add(dfs(v));
-        }
+        if (children.get(u).isEmpty()) return 0;
 
         // 시간이 오래 걸리는 자식부터 내림차순 정렬
-        childTimes.sort(Collections.reverseOrder());
+        List<Integer> childTimes = children.get(u).stream()
+                .map(Main::dfs)
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toList());
 
-        int maxTime = 0;
-        for (int i = 0; i < childTimes.size(); i++) {
-            maxTime = Math.max(maxTime, childTimes.get(i) + (i + 1));
-        }
-
-        return maxTime;
+        return IntStream.range(0, childTimes.size())
+                .map(i -> childTimes.get(i) + (i + 1))
+                .max()
+                .orElse(0);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+    val children = List(n) { mutableListOf<Int>() }
+
+    val st = StringTokenizer(br.readLine())
+    for (i in 0 until n) {
+        val p = st.nextToken().toInt()
+        if (p != -1) {
+            children[p].add(i)
+        }
+    }
+
+    fun dfs(u: Int): Int {
+        if (children[u].isEmpty()) return 0
+        val childTimes = children[u].map { dfs(it) }.sortedDescending()
+        return childTimes.indices.maxOf { i -> childTimes[i] + i + 1 }
+    }
+
+    println(dfs(0))
 }
 ```
 

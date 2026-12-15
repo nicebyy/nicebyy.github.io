@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11400] 단절선 - Java (DFS Spanning Tree & Tarjan 알고리즘)"
+title: "[BOJ 11400] 단절선 - Java / Kotlin (DFS Spanning Tree & Tarjan 알고리즘)"
 date: "2021-10-31"
 category: "PS/BOJ"
-tags: ["BOJ","단절선","그래프","DFS","Tarjan","Java"]
+tags: ["BOJ","단절선","그래프","DFS","Tarjan","Java","Kotlin"]
 summary: "무향 연결 그래프에서 DFS 스패닝 트리를 순회하며 자식 서브트리가 조상 노드로 우회할 수 없는 간선 ($low[v] > order[u]$)을 찾는 단절선 알고리즘"
 ---
 
@@ -31,28 +31,26 @@ summary: "무향 연결 그래프에서 DFS 스패닝 트리를 순회하며 자
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
-    static class Edge implements Comparable<Edge> {
+    static class Edge {
         int u, v;
         Edge(int u, int v) {
             this.u = Math.min(u, v);
             this.v = Math.max(u, v);
         }
-        @Override
-        public int compareTo(Edge o) {
-            if (this.u == o.u) return this.v - o.v;
-            return this.u - o.u;
-        }
     }
 
     static int v, e;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] order;
     static int timer = 1;
     static List<Edge> bridges = new ArrayList<>();
@@ -64,32 +62,30 @@ public class Main {
         v = Integer.parseInt(st.nextToken());
         e = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[v + 1];
-        for (int i = 1; i <= v; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, v)
+                .<List<Integer>>mapToObj(i -> new ArrayList<>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < e; i++) {
             st = new StringTokenizer(br.readLine());
             int a = Integer.parseInt(st.nextToken());
             int b = Integer.parseInt(st.nextToken());
-            adj[a].add(b);
-            adj[b].add(a);
+            adj.get(a).add(b);
+            adj.get(b).add(a);
         }
 
         order = new int[v + 1];
 
-        for (int i = 1; i <= v; i++) {
-            if (order[i] == 0) {
-                dfs(i, 0);
-            }
-        }
+        IntStream.rangeClosed(1, v)
+                .filter(i -> order[i] == 0)
+                .forEach(i -> dfs(i, 0));
 
-        Collections.sort(bridges);
+        bridges.sort(Comparator.comparingInt((Edge edge) -> edge.u)
+                .thenComparingInt(edge -> edge.v));
 
         StringBuilder sb = new StringBuilder();
-        sb.append(bridges.size()).append("\n");
-        for (Edge edge : bridges) {
-            sb.append(edge.u).append(" ").append(edge.v).append("\n");
-        }
+        sb.append(bridges.size()).append('\n');
+        bridges.forEach(edge -> sb.append(edge.u).append(' ').append(edge.v).append('\n'));
 
         System.out.print(sb);
     }
@@ -98,7 +94,7 @@ public class Main {
         order[u] = timer++;
         int low = order[u];
 
-        for (int next : adj[u]) {
+        for (int next : adj.get(u)) {
             if (next == parent) continue; // 부모로 바로 돌아가는 간선 제외
 
             if (order[next] > 0) {
@@ -119,6 +115,74 @@ public class Main {
 
         return low;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+data class Edge(val u: Int, val v: Int) : Comparable<Edge> {
+    override fun compareTo(other: Edge): Int =
+        if (u != other.u) u - other.u else v - other.v
+}
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+
+    val v = st.nextToken().toInt()
+    val e = st.nextToken().toInt()
+
+    val adj = List(v + 1) { mutableListOf<Int>() }
+    repeat(e) {
+        st = StringTokenizer(br.readLine())
+        val a = st.nextToken().toInt()
+        val b = st.nextToken().toInt()
+        adj[a].add(b)
+        adj[b].add(a)
+    }
+
+    val order = IntArray(v + 1)
+    var timer = 1
+    val bridges = mutableListOf<Edge>()
+
+    fun dfs(u: Int, parent: Int): Int {
+        order[u] = timer++
+        var low = order[u]
+
+        for (next in adj[u]) {
+            if (next == parent) continue
+            if (order[next] > 0) {
+                low = min(low, order[next])
+            } else {
+                val childLow = dfs(next, u)
+                if (childLow > order[u]) {
+                    bridges.add(Edge(min(u, next), max(u, next)))
+                }
+                low = min(low, childLow)
+            }
+        }
+
+        return low
+    }
+
+    for (i in 1..v) {
+        if (order[i] == 0) {
+            dfs(i, 0)
+        }
+    }
+
+    bridges.sort()
+
+    val sb = StringBuilder()
+    sb.append(bridges.size).append('\n')
+    bridges.forEach { sb.append(it.u).append(' ').append(it.v).append('\n') }
+
+    print(sb)
 }
 ```
 

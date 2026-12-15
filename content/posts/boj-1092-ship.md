@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1092] 배 - Java (그리디 정렬 & 크레인 순차 배정)"
+title: "[BOJ 1092] 배 - Java / Kotlin (그리디 정렬 & 크레인 순차 배정)"
 date: "2021-10-28"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","Java"]
+tags: ["BOJ","그리디","정렬","Java","Kotlin"]
 summary: "크레인과 박스를 모두 내림차순 정렬한 뒤, 매 분마다 각 크레인이 들 수 있는 가장 무거운 박스를 하나씩 옮기며 총 소요 시간을 최소화하는 풀이"
 ---
 
@@ -28,33 +28,32 @@ summary: "크레인과 박스를 모두 내림차순 정렬한 뒤, 매 분마�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         int n = Integer.parseInt(br.readLine());
-        List<Integer> cranes = new ArrayList<>();
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            cranes.add(Integer.parseInt(st.nextToken()));
-        }
+        final StringTokenizer craneSt = new StringTokenizer(br.readLine());
+        List<Integer> cranes = IntStream.range(0, n)
+                .mapToObj(i -> Integer.parseInt(craneSt.nextToken()))
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toList());
 
         int m = Integer.parseInt(br.readLine());
-        List<Integer> boxes = new ArrayList<>();
-        st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < m; i++) {
-            boxes.add(Integer.parseInt(st.nextToken()));
-        }
-
-        // 내림차순 정렬
-        cranes.sort(Collections.reverseOrder());
-        boxes.sort(Collections.reverseOrder());
+        final StringTokenizer boxSt = new StringTokenizer(br.readLine());
+        List<Integer> boxes = IntStream.range(0, m)
+                .mapToObj(i -> Integer.parseInt(boxSt.nextToken()))
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toCollection(ArrayList::new));
 
         // 가장 큰 박스를 가장 강한 크레인이 못 들면 불가능
         if (boxes.get(0) > cranes.get(0)) {
@@ -65,11 +64,11 @@ public class Main {
         int minutes = 0;
         while (!boxes.isEmpty()) {
             int boxIdx = 0;
-            for (int i = 0; i < n; i++) {
+            for (int crane : cranes) {
                 if (boxIdx >= boxes.size()) break;
 
                 while (boxIdx < boxes.size()) {
-                    if (cranes.get(i) >= boxes.get(boxIdx)) {
+                    if (crane >= boxes.get(boxIdx)) {
                         boxes.remove(boxIdx); // 옮긴 박스 제거
                         break;
                     }
@@ -81,6 +80,50 @@ public class Main {
 
         System.out.println(minutes);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+
+    val n = br.readLine().toInt()
+    val craneSt = StringTokenizer(br.readLine())
+    val cranes = List(n) { craneSt.nextToken().toInt() }.sortedDescending()
+
+    val m = br.readLine().toInt()
+    val boxSt = StringTokenizer(br.readLine())
+    val boxes = MutableList(m) { boxSt.nextToken().toInt() }.apply {
+        sortDescending()
+    }
+
+    if (boxes[0] > cranes[0]) {
+        println(-1)
+        return
+    }
+
+    var minutes = 0
+    while (boxes.isNotEmpty()) {
+        var boxIdx = 0
+        for (crane in cranes) {
+            if (boxIdx >= boxes.size) break
+            while (boxIdx < boxes.size) {
+                if (crane >= boxes[boxIdx]) {
+                    boxes.removeAt(boxIdx)
+                    break
+                }
+                boxIdx++
+            }
+        }
+        minutes++
+    }
+
+    println(minutes)
 }
 ```
 

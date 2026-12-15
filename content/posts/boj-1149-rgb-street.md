@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1149] RGB거리 - Java (인접 집 다른 색 칠하기 2차원 DP)"
+title: "[BOJ 1149] RGB거리 - Java / Kotlin (인접 집 다른 색 칠하기 2차원 DP)"
 date: "2021-09-16"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "이웃한 집이 서로 다른 색(R, G, B)을 칠해야 할 때, 이전 집의 다른 두 색 중 최소 비용을 취하며 N번 집까지 칠하는 최소 비용 DP"
 ---
 
@@ -28,7 +28,9 @@ summary: "이웃한 집이 서로 다른 색(R, G, B)을 칠해야 할 때, 이�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
@@ -52,9 +54,37 @@ public class Main {
             dp[i][2] = Math.min(dp[i - 1][0], dp[i - 1][1]) + b;
         }
 
-        int minCost = Math.min(dp[n][0], Math.min(dp[n][1], dp[n][2]));
+        int minCost = Arrays.stream(dp[n]).min().orElse(0);
         System.out.println(minCost);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val dp = Array(n + 1) { IntArray(3) }
+
+    for (i in 1..n) {
+        val st = StringTokenizer(br.readLine())
+        val r = st.nextToken().toInt()
+        val g = st.nextToken().toInt()
+        val b = st.nextToken().toInt()
+
+        dp[i][0] = min(dp[i - 1][1], dp[i - 1][2]) + r
+        dp[i][1] = min(dp[i - 1][0], dp[i - 1][2]) + g
+        dp[i][2] = min(dp[i - 1][0], dp[i - 1][1]) + b
+    }
+
+    println(dp[n].minOrNull()!!)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11054] 가장 긴 바이토닉 부분 수열 - Java (LIS + LDS 동적 계획법)"
+title: "[BOJ 11054] 가장 긴 바이토닉 부분 수열 - Java / Kotlin (LIS + LDS 동적 계획법)"
 date: "2021-10-13"
 category: "PS/BOJ"
-tags: ["BOJ","DP","LIS","LDS","바이토닉","Java"]
+tags: ["BOJ","DP","LIS","LDS","바이토닉","Java","Kotlin"]
 summary: "왼쪽에서 오른쪽으로의 최장 증가 부분 수열(LIS)과 오른쪽에서 왼쪽으로의 최장 감소 부분 수열(LDS)의 길이를 각각 DP로 구해 합의 최댓값을 계산하는 풀이"
 ---
 
@@ -30,22 +30,24 @@ summary: "왼쪽에서 오른쪽으로의 최장 증가 부분 수열(LIS)과 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        int[] a = new int[n];
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            a[i] = Integer.parseInt(st.nextToken());
-        }
+        final StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] a = IntStream.range(0, n)
+                .map(i -> Integer.parseInt(st.nextToken()))
+                .toArray();
 
         int[] lis = new int[n];
         int[] lds = new int[n];
@@ -71,13 +73,51 @@ public class Main {
         }
 
         // 3. 최댓값 탐색
-        int maxLen = 0;
-        for (int i = 0; i < n; i++) {
-            maxLen = Math.max(maxLen, lis[i] + lds[i] - 1);
-        }
+        int maxLen = IntStream.range(0, n)
+                .map(i -> lis[i] + lds[i] - 1)
+                .max()
+                .orElse(0);
 
         System.out.println(maxLen);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val st = StringTokenizer(br.readLine())
+    val a = IntArray(n) { st.nextToken().toInt() }
+
+    val lis = IntArray(n) { 1 }
+    val lds = IntArray(n) { 1 }
+
+    for (i in 0 until n) {
+        for (j in 0 until i) {
+            if (a[j] < a[i]) {
+                lis[i] = max(lis[i], lis[j] + 1)
+            }
+        }
+    }
+
+    for (i in n - 1 downTo 0) {
+        for (j in n - 1 downTo i + 1) {
+            if (a[j] < a[i]) {
+                lds[i] = max(lds[i], lds[j] + 1)
+            }
+        }
+    }
+
+    val maxLen = (0 until n).maxOf { lis[it] + lds[it] - 1 }
+    println(maxLen)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11057] 오르막 수 - Java (동적 계획법 & 10007 모듈러)"
+title: "[BOJ 11057] 오르막 수 - Java / Kotlin (동적 계획법 & 10007 모듈러)"
 date: "2021-09-18"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","수학","Java"]
+tags: ["BOJ","DP","동적계획법","수학","Java","Kotlin"]
 summary: "길이가 N이고 인접한 수가 같거나 증가하는 오르막 수의 개수를 구하기 위해 dp[길이][끝자리] 점화식과 10,007 모듈러를 적용한 풀이"
 ---
 
@@ -28,7 +28,9 @@ summary: "길이가 N이고 인접한 수가 같거나 증가하는 오르막 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
@@ -44,9 +46,7 @@ public class Main {
         int[][] dp = new int[n + 1][10];
 
         // 길이 1 초기화
-        for (int j = 0; j <= 9; j++) {
-            dp[1][j] = 1;
-        }
+        Arrays.fill(dp[1], 1);
 
         for (int i = 2; i <= n; i++) {
             for (int j = 0; j <= 9; j++) {
@@ -56,13 +56,38 @@ public class Main {
             }
         }
 
-        int total = 0;
-        for (int j = 0; j <= 9; j++) {
-            total = (total + dp[n][j]) % MOD;
-        }
+        int total = Arrays.stream(dp[n])
+                .reduce(0, (sum, e) -> (sum + e) % MOD);
 
         System.out.println(total);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+
+private const val MOD = 10_007
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val dp = Array(n + 1) { IntArray(10) }
+    dp[1].fill(1)
+
+    for (i in 2..n) {
+        for (j in 0..9) {
+            for (k in 0..j) {
+                dp[i][j] = (dp[i][j] + dp[i - 1][k]) % MOD
+            }
+        }
+    }
+
+    val total = dp[n].fold(0) { sum, e -> (sum + e) % MOD }
+    println(total)
 }
 ```
 

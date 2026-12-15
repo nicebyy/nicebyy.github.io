@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 10844] 쉬운 계단 수 (Java) - 2차원 DP 점화식과 모듈러 연산 주의점'
+title: '[BOJ 10844] 쉬운 계단 수 (Java / Kotlin) - 2차원 DP 점화식과 모듈러 연산 주의점'
 date: '2022-05-11'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - DP
   - 다이나믹프로그래밍
   - Java
+  - Kotlin
   - Silver I
 summary: >-
   백준 10844번(쉬운 계단 수) 문제에서 끝자리 숫자(0~9)를 기준으로 길이를 확장해 가는 2차원 DP 점화식 설계와 경계값(0, 9), 모듈러 연산 괄호 주의점을 정리합니다.
@@ -45,15 +46,14 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.Arrays;
-
-import static java.util.Arrays.stream;
+import java.io.*;
+import java.util.*;
+import java.util.stream.*;
 
 public class Main {
 
@@ -70,17 +70,20 @@ public class Main {
         dp[1][0] = 0;
 
         for (int i = 2; i <= n; i++) {
-            for (int j = 0; j < 10; j++) {
-                long next = switch (j) {
-                    case 0 -> dp[i - 1][1];
-                    case 9 -> dp[i - 1][8];
-                    default -> (dp[i - 1][j - 1] + dp[i - 1][j + 1]) % LIMIT;
-                };
-                dp[i][j] = next;
-            }
+            final int cur = i;
+            final int prev = i - 1;
+            IntStream.range(0, 10).forEach(j -> {
+                if (j == 0) {
+                    dp[cur][j] = dp[prev][1];
+                } else if (j == 9) {
+                    dp[cur][j] = dp[prev][8];
+                } else {
+                    dp[cur][j] = (dp[prev][j - 1] + dp[prev][j + 1]) % LIMIT;
+                }
+            });
         }
 
-        long result = stream(dp[n])
+        long result = Arrays.stream(dp[n])
                 .reduce(0L, (sum, e) -> (sum + e) % LIMIT);
 
         System.out.println(result);
@@ -91,6 +94,37 @@ public class Main {
 ### 주의할 점: 모듈러 연산의 연산자 우선순위
 
 자바에서 `%` 연산자는 `+`보다 우선순위가 높습니다. 만약 `dp[i - 1][j - 1] + dp[i - 1][j + 1] % LIMIT`처럼 괄호를 빠뜨리면 오른쪽 항에만 `%`가 적용되어 합의 크기가 `2 * LIMIT`를 넘어 누적 시 오버플로우 위험이 생깁니다. 반드시 **`(a + b) % LIMIT`** 형태로 괄호를 감싸 매 단계에서 나머지를 유지해야 합니다.
+
+### Kotlin
+
+```kotlin
+import java.io.*
+
+private const val LIMIT = 1_000_000_000L
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+
+    val dp = Array(n + 1) { LongArray(10) }
+    for (j in 1..9) {
+        dp[1][j] = 1L
+    }
+
+    for (i in 2..n) {
+        for (j in 0..9) {
+            dp[i][j] = when (j) {
+                0 -> dp[i - 1][1]
+                9 -> dp[i - 1][8]
+                else -> (dp[i - 1][j - 1] + dp[i - 1][j + 1]) % LIMIT
+            }
+        }
+    }
+
+    val result = dp[n].fold(0L) { sum, e -> (sum + e) % LIMIT }
+    println(result)
+}
+```
 
 ---
 

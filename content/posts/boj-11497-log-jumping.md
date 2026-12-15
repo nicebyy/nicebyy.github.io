@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11497] 통나무 건너뛰기 - Java (그리디 정렬 & 양방향 지그재그 배치)"
+title: "[BOJ 11497] 통나무 건너뛰기 - Java / Kotlin (그리디 정렬 & 양방향 지그재그 배치)"
 date: "2021-10-30"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","Java"]
+tags: ["BOJ","그리디","정렬","Java","Kotlin"]
 summary: "원형으로 배치된 통나무들 사이의 인접 높이 차를 최소화하기 위해, 정렬된 통나무를 좌우 번갈아 가며 배치하는 그리디 풀이"
 ---
 
@@ -30,11 +30,14 @@ summary: "원형으로 배치된 통나무들 사이의 인접 높이 차를 최
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -44,26 +47,47 @@ public class Main {
 
         while (tc-- > 0) {
             int n = Integer.parseInt(br.readLine());
-            int[] l = new int[n];
+            final StringTokenizer st = new StringTokenizer(br.readLine());
+            int[] l = IntStream.range(0, n)
+                    .map(i -> Integer.parseInt(st.nextToken()))
+                    .sorted()
+                    .toArray();
 
-            StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int i = 0; i < n; i++) {
-                l[i] = Integer.parseInt(st.nextToken());
-            }
-
-            Arrays.sort(l);
-
-            int maxDiff = 0;
             // 2칸 차이나는 원소들 간의 높이 차이 최댓값 탐색
-            for (int i = 2; i < n; i++) {
-                maxDiff = Math.max(maxDiff, l[i] - l[i - 2]);
-            }
+            int maxDiff = IntStream.range(2, n)
+                    .map(i -> l[i] - l[i - 2])
+                    .max()
+                    .orElse(0);
 
-            sb.append(maxDiff).append("\n");
+            sb.append(maxDiff).append('\n');
         }
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val tc = br.readLine().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val n = br.readLine().toInt()
+        val st = StringTokenizer(br.readLine())
+        val l = IntArray(n) { st.nextToken().toInt() }.sortedArray()
+
+        val maxDiff = if (n > 2) (2 until n).maxOf { l[it] - l[it - 2] } else 0
+        sb.append(maxDiff).append('\n')
+    }
+
+    print(sb)
 }
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1107] 리모컨 (Java) - 탐색 상한 999,999와 M=0 입력 예외 처리'
+title: '[BOJ 1107] 리모컨 (Java / Kotlin) - 탐색 상한 999,999와 M=0 입력 예외 처리'
 date: '2022-04-15'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - 브루트포스
   - 구현
   - Java
+  - Kotlin
   - Gold V
 summary: >-
   백준 1107번(리모컨) 문제에서 목표 채널이 최대 500,000임에도 999,999까지 완전 탐색해야 하는 이유와, 고장난 버튼이 0개(M=0)일 때 입력 줄이 주어지지 않아 발생하는 런타임 에러 방지 포인트를 정리합니다.
@@ -46,28 +47,26 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.io.*;
+import java.util.*;
 
 public class Main {
 
-    static int m, target;
     static boolean[] isBroken = new boolean[10];
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        target = Integer.parseInt(br.readLine());
-        m = Integer.parseInt(br.readLine());
+        int target = Integer.parseInt(br.readLine());
+        int m = Integer.parseInt(br.readLine());
 
         // 고장 난 버튼이 0개이면 셋째 줄 입력이 존재하지 않으므로 반드시 분기 처리
         if (m != 0) {
-            stream(br.readLine().split(" "))
+            Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .forEach(e -> isBroken[e] = true);
         }
@@ -98,6 +97,46 @@ public class Main {
 ```
 
 > **팁**: `Integer.toString(i)` 대신 `i % 10`, `i /= 10` 나눗셈 루프로 자릿수를 판별하면 `1,000,000`개의 `String` 객체 생성을 없애 메모리와 실행 시간을 훨씬 절약할 수 있습니다. (단, `i == 0`일 때 길이가 `1`임에 유의!)
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val target = br.readLine().toInt()
+    val m = br.readLine().toInt()
+
+    val isBroken = BooleanArray(10)
+    if (m != 0) {
+        val st = StringTokenizer(br.readLine())
+        repeat(m) {
+            isBroken[st.nextToken().toInt()] = true
+        }
+    }
+
+    var ans = abs(100 - target)
+
+    for (i in 0..999_999) {
+        val cur = i.toString()
+        var hasBroken = false
+        for (ch in cur) {
+            if (isBroken[ch - '0']) {
+                hasBroken = true
+                break
+            }
+        }
+        if (!hasBroken) {
+            ans = min(ans, cur.length + abs(i - target))
+        }
+    }
+
+    println(ans)
+}
+```
 
 ---
 

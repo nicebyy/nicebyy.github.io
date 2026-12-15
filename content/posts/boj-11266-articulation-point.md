@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 11266] 단절점 - Java (DFS Spanning Tree & Tarjan 알고리즘)"
+title: "[BOJ 11266] 단절점 - Java / Kotlin (DFS Spanning Tree & Tarjan 알고리즘)"
 date: "2021-10-31"
 category: "PS/BOJ"
-tags: ["BOJ","단절점","그래프","DFS","Tarjan","Java"]
+tags: ["BOJ","단절점","그래프","DFS","Tarjan","Java","Kotlin"]
 summary: "무향 연결 그래프에서 특정 정점을 제거했을 때 그래프가 둘 이상으로 나뉘는지 DFS 방문 순서와 역방향 간선 도달 가능성을 비교하여 판별하는 단절점 알고리즘"
 ---
 
@@ -33,15 +33,18 @@ summary: "무향 연결 그래프에서 특정 정점을 제거했을 때 그래
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
     static int v, e;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] order;
     static boolean[] isCutPoint;
     static int timer = 1;
@@ -53,39 +56,36 @@ public class Main {
         v = Integer.parseInt(st.nextToken());
         e = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[v + 1];
-        for (int i = 1; i <= v; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, v)
+                .<List<Integer>>mapToObj(i -> new ArrayList<>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < e; i++) {
             st = new StringTokenizer(br.readLine());
             int a = Integer.parseInt(st.nextToken());
             int b = Integer.parseInt(st.nextToken());
-            adj[a].add(b);
-            adj[b].add(a);
+            adj.get(a).add(b);
+            adj.get(b).add(a);
         }
 
         order = new int[v + 1];
         isCutPoint = new boolean[v + 1];
 
         // 분리된 그래프가 있을 수 있으므로 모든 정점 확인
-        for (int i = 1; i <= v; i++) {
-            if (order[i] == 0) {
-                dfs(i, true);
-            }
-        }
+        IntStream.rangeClosed(1, v)
+                .filter(i -> order[i] == 0)
+                .forEach(i -> dfs(i, true));
 
-        int count = 0;
-        StringBuilder sb = new StringBuilder();
-        for (int i = 1; i <= v; i++) {
-            if (isCutPoint[i]) {
-                count++;
-                sb.append(i).append(" ");
-            }
-        }
+        List<Integer> cutPoints = IntStream.rangeClosed(1, v)
+                .filter(i -> isCutPoint[i])
+                .boxed()
+                .collect(Collectors.toList());
 
-        System.out.println(count);
-        if (count > 0) {
-            System.out.println(sb.toString().trim());
+        System.out.println(cutPoints.size());
+        if (!cutPoints.isEmpty()) {
+            System.out.println(cutPoints.stream()
+                    .map(String::valueOf)
+                    .collect(Collectors.joining(" ")));
         }
     }
 
@@ -94,7 +94,7 @@ public class Main {
         int low = order[u];
         int childCount = 0;
 
-        for (int next : adj[u]) {
+        for (int next : adj.get(u)) {
             if (order[next] > 0) {
                 // 이미 방문한 노드 (역방향 간선)
                 low = Math.min(low, order[next]);
@@ -117,6 +117,72 @@ public class Main {
         }
 
         return low;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+import kotlin.math.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+
+    val v = st.nextToken().toInt()
+    val e = st.nextToken().toInt()
+
+    val adj = List(v + 1) { mutableListOf<Int>() }
+    repeat(e) {
+        st = StringTokenizer(br.readLine())
+        val a = st.nextToken().toInt()
+        val b = st.nextToken().toInt()
+        adj[a].add(b)
+        adj[b].add(a)
+    }
+
+    val order = IntArray(v + 1)
+    val isCutPoint = BooleanArray(v + 1)
+    var timer = 1
+
+    fun dfs(u: Int, isRoot: Boolean): Int {
+        order[u] = timer++
+        var low = order[u]
+        var childCount = 0
+
+        for (next in adj[u]) {
+            if (order[next] > 0) {
+                low = min(low, order[next])
+            } else {
+                childCount++
+                val childLow = dfs(next, false)
+                if (!isRoot && childLow >= order[u]) {
+                    isCutPoint[u] = true
+                }
+                low = min(low, childLow)
+            }
+        }
+
+        if (isRoot && childCount >= 2) {
+            isCutPoint[u] = true
+        }
+
+        return low
+    }
+
+    for (i in 1..v) {
+        if (order[i] == 0) {
+            dfs(i, true)
+        }
+    }
+
+    val cutPoints = (1..v).filter { isCutPoint[it] }
+    println(cutPoints.size)
+    if (cutPoints.isNotEmpty()) {
+        println(cutPoints.joinToString(" "))
     }
 }
 ```

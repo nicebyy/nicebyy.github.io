@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1032] 명령 프롬프트 (Java) - 열(Column) 단위 문자 일치 비교'
+title: '[BOJ 1032] 명령 프롬프트 (Java / Kotlin) - 열(Column) 단위 문자 일치 비교'
 date: '2022-04-12'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - 문자열
   - 구현
   - Java
+  - Kotlin
   - Bronze I
 summary: >-
   백준 1032번(명령 프롬프트) 문제에서 길이가 모두 같은 N개의 파일 이름을 세로(열) 방향으로 비교해 불일치하는 위치만 '?'로 치환하는 풀이를 정리합니다.
@@ -35,41 +36,55 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
+import java.util.*;
+import java.util.stream.*;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
-        char[][] arr = new char[n][];
-
+        List<String> files = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            arr[i] = br.readLine().toCharArray();
+            files.add(br.readLine());
         }
 
-        StringBuilder ans = new StringBuilder();
-
-        // 각 열(i)을 기준으로 세로(j) 방향 비교
-        for (int i = 0; i < arr[0].length; i++) {
-            char peek = arr[0][i];
-
-            for (int j = 1; j < n; j++) {
-                if (peek != arr[j][i]) {
-                    peek = '?';
-                    break;
-                }
-            }
-            ans.append(peek);
-        }
+        int len = files.get(0).length();
+        String ans = IntStream.range(0, len)
+                .mapToObj(col -> {
+                    char peek = files.get(0).charAt(col);
+                    boolean allMatch = files.stream().allMatch(file -> file.charAt(col) == peek);
+                    return String.valueOf(allMatch ? peek : '?');
+                })
+                .collect(Collectors.joining());
 
         System.out.println(ans);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().toInt()
+    val files = List(n) { br.readLine() }
+
+    val ans = files[0].indices.map { col ->
+        val peek = files[0][col]
+        if (files.all { it[col] == peek }) peek else '?'
+    }.joinToString("")
+
+    println(ans)
 }
 ```
 

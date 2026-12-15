@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1162] 도로포장 - Java (다익스트라 Dijkstra & 2차원 DP 상태 공간)"
+title: "[BOJ 1162] 도로포장 - Java / Kotlin (다익스트라 Dijkstra & 2차원 DP 상태 공간)"
 date: "2021-09-02"
 category: "PS/BOJ"
-tags: ["BOJ","다익스트라","최단경로","DP","Java"]
+tags: ["BOJ","다익스트라","최단경로","DP","Java","Kotlin"]
 summary: "최대 K개의 도로를 포장하여 비용을 0으로 만들 수 있을 때, dist[정점][포장한 도로 수] 2차원 상태 공간을 정의하여 다익스트라로 최소 시간을 구하는 풀이"
 ---
 
@@ -34,14 +34,17 @@ summary: "최대 K개의 도로를 포장하여 비용을 0으로 만들 수 있
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 public class Main {
-    static class Node implements Comparable<Node> {
+    static class Node {
         int to;
         long cost;
         int pavedCount;
@@ -50,11 +53,6 @@ public class Main {
             this.to = to;
             this.cost = cost;
             this.pavedCount = pavedCount;
-        }
-
-        @Override
-        public int compareTo(Node o) {
-            return Long.compare(this.cost, o.cost);
         }
     }
 
@@ -76,10 +74,9 @@ public class Main {
         int m = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(st.nextToken());
 
-        List<List<Edge>> graph = new ArrayList<>();
-        for (int i = 0; i <= n; i++) {
-            graph.add(new ArrayList<>());
-        }
+        List<List<Edge>> graph = IntStream.rangeClosed(0, n)
+                .<List<Edge>>mapToObj(i -> new ArrayList<>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
@@ -92,11 +89,9 @@ public class Main {
 
         // dist[노드][포장한 도로 수]
         long[][] dist = new long[n + 1][k + 1];
-        for (int i = 0; i <= n; i++) {
-            Arrays.fill(dist[i], Long.MAX_VALUE);
-        }
+        Arrays.stream(dist).forEach(row -> Arrays.fill(row, Long.MAX_VALUE));
 
-        PriorityQueue<Node> pq = new PriorityQueue<>();
+        PriorityQueue<Node> pq = new PriorityQueue<>(Comparator.comparingLong(node -> node.cost));
         pq.offer(new Node(1, 0, 0));
         dist[1][0] = 0;
 
@@ -120,13 +115,65 @@ public class Main {
             }
         }
 
-        long ans = Long.MAX_VALUE;
-        for (int c = 0; c <= k; c++) {
-            ans = Math.min(ans, dist[n][c]);
-        }
-
+        long ans = Arrays.stream(dist[n]).min().orElse(Long.MAX_VALUE);
         System.out.println(ans);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.*
+import java.util.*
+
+data class Edge(val to: Int, val cost: Int)
+
+data class Node(val to: Int, val cost: Long, val pavedCount: Int) : Comparable<Node> {
+    override fun compareTo(other: Node): Int = cost.compareTo(other.cost)
+}
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val graph = List(n + 1) { mutableListOf<Edge>() }
+    repeat(m) {
+        st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val w = st.nextToken().toInt()
+        graph[u].add(Edge(v, w))
+        graph[v].add(Edge(u, w))
+    }
+
+    val dist = Array(n + 1) { LongArray(k + 1) { Long.MAX_VALUE } }
+    val pq = PriorityQueue<Node>()
+    pq.offer(Node(1, 0L, 0))
+    dist[1][0] = 0L
+
+    while (pq.isNotEmpty()) {
+        val cur = pq.poll()
+        if (dist[cur.to][cur.pavedCount] < cur.cost) continue
+
+        for (next in graph[cur.to]) {
+            val nextCost = cur.cost + next.cost
+            if (dist[next.to][cur.pavedCount] > nextCost) {
+                dist[next.to][cur.pavedCount] = nextCost
+                pq.offer(Node(next.to, nextCost, cur.pavedCount))
+            }
+            if (cur.pavedCount < k && dist[next.to][cur.pavedCount + 1] > cur.cost) {
+                dist[next.to][cur.pavedCount + 1] = cur.cost
+                pq.offer(Node(next.to, cur.cost, cur.pavedCount + 1))
+            }
+        }
+    }
+
+    println(dist[n].minOrNull()!!)
 }
 ```
 
