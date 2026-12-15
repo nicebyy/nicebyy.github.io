@@ -34,7 +34,7 @@ summary: "음수 좌표와 양수 좌표를 분리하여 절대값이 큰 책부
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

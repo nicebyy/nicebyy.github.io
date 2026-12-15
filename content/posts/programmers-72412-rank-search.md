@@ -36,7 +36,7 @@ summary: "지원자 정보로 가능한 16가지 조건 키를 조합하여 해�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

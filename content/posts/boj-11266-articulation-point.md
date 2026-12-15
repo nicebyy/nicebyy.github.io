@@ -35,7 +35,7 @@ summary: "무향 연결 그래프에서 특정 정점을 제거했을 때 그래
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

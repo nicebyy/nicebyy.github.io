@@ -31,7 +31,7 @@ summary: "덧셈, 뺄셈, 곱셈, 나눗셈 연산자 카드를 N-1개의 수 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

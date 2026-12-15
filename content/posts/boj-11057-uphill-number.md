@@ -30,7 +30,7 @@ summary: "길이가 N이고 인접한 수가 같거나 증가하는 오르막 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

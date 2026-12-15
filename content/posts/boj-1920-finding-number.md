@@ -31,7 +31,7 @@ summary: "N개의 정수를 오름차순 정렬한 뒤, M개의 쿼리 숫자가
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

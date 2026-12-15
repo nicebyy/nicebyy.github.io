@@ -32,7 +32,7 @@ summary: "열쇠(a~f) 보유 상태를 6비트 정수로 표현하여 visited[r]
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

@@ -37,7 +37,7 @@ summary: "각 알파벳이 등장하는 자릿수의 합을 10의 거듭제곱 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -35,7 +35,7 @@ summary: "단방향 도시 그래프에서 사이클을 SCC로 묶어 DAG로 변
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

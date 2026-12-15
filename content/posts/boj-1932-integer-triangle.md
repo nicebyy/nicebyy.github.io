@@ -29,7 +29,7 @@ summary: "삼각형 꼭대기부터 아래로 내려가며 인접한 대각선 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

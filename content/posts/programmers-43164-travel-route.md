@@ -32,7 +32,7 @@ summary: "주어진 모든 항공권을 남김없이 사용하여 'ICN'에서 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

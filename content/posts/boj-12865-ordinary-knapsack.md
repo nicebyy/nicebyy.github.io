@@ -31,7 +31,7 @@ summary: "무게 한도 K 이하로 담을 수 있는 보석 가치의 최댓값
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

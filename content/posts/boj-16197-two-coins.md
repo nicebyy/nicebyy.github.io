@@ -35,7 +35,7 @@ summary: "두 동전을 동시에 4방향으로 움직여 정확히 하나의 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

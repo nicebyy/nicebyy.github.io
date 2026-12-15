@@ -33,7 +33,7 @@ summary: "물에 잠긴 지역을 피해 집에서 학교까지 최단 경로의
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

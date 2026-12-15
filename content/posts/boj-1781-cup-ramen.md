@@ -32,7 +32,7 @@ summary: "데드라인 오름차순으로 정렬한 뒤 문제를 최소 힙에 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

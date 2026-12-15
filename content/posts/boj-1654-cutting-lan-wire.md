@@ -29,7 +29,7 @@ summary: "길이 L로 랜선을 잘랐을 때 N개 이상을 만들 수 있는�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

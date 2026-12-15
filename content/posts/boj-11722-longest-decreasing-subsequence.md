@@ -30,7 +30,7 @@ summary: "수열의 각 위치 i에 대해 자신보다 앞선 j 중 값이 더 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

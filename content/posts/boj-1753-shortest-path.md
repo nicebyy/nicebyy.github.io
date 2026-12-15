@@ -30,7 +30,7 @@ summary: "방향 그래프에서 주어진 시작점에서 다른 모든 정점�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

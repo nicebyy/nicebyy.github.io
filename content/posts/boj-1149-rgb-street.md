@@ -30,7 +30,7 @@ summary: "이웃한 집이 서로 다른 색(R, G, B)을 칠해야 할 때, 이�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

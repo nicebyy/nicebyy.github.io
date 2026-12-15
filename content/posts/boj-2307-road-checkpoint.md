@@ -36,7 +36,7 @@ summary: "원래 최단경로에 속한 간선들만 하나씩 제거하며 다�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -31,7 +31,7 @@ summary: "연속된 세 계단을 밟을 수 없고 마지막 계단을 반드�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

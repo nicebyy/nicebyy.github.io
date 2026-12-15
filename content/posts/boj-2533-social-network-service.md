@@ -34,7 +34,7 @@ summary: "정점 u가 얼리어답터일 때(자식의 최소 상태 합)와 아
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

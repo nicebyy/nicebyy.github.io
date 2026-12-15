@@ -30,7 +30,7 @@ summary: "우리 편(W)과 적국(B) 병사들이 상하좌우로 뭉쳐있을 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

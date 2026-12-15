@@ -36,7 +36,7 @@ summary: "다익스트라로 시작점에서 도착점까지의 최단경로를 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -34,7 +34,7 @@ summary: "현재 위치 청소, 반시계 90도 회전 탐색, 4방향 청소 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

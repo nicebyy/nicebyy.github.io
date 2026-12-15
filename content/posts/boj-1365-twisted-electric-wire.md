@@ -30,7 +30,7 @@ summary: "전깃줄이 서로 꼬이지 않으려면 연결 번호가 증가 수
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

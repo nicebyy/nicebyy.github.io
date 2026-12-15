@@ -35,7 +35,7 @@ summary: "모든 도미노를 넘어뜨리기 위해 손으로 넘겨야 하는 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

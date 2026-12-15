@@ -31,7 +31,7 @@ summary: "현재 크기보다 작은 물고기 중 최단거리, 가장 위, 가
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

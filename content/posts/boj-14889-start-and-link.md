@@ -34,7 +34,7 @@ summary: "N명의 사람을 N/2명씩 두 팀으로 나누는 모든 조합을 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

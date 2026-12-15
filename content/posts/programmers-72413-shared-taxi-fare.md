@@ -37,7 +37,7 @@ summary: "출발점 S에서 합승 종료 지점 X까지 동승 후 각각 목�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

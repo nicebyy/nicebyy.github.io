@@ -32,7 +32,7 @@ summary: "방향 그래프에서 상호 도달 가능한 정점들의 집합인 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -44,7 +44,7 @@ summary: "정수를 k진수로 변환한 뒤 0을 기준으로 분리하여 조�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

@@ -34,7 +34,7 @@ summary: "판다가 대나무가 더 많은 인접 칸으로만 이동할 수 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

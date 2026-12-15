@@ -35,7 +35,7 @@ summary: "양수는 큰 수끼리 곱하고, 1은 더하는 것이 이득이며,
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

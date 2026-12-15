@@ -31,7 +31,7 @@ summary: "서류 성적 순위로 지원자들을 정렬한 뒤, 면접 성적�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -31,7 +31,7 @@ summary: "스티커 한 장을 뜯으면 상하좌우를 사용할 수 없으므
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

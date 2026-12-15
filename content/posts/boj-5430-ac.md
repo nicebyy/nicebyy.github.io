@@ -39,7 +39,7 @@ summary: "매 뒤집기 연산(R) 시 실제 배열을 뒤집지 않고 방향 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

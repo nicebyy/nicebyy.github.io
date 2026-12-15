@@ -29,7 +29,7 @@ summary: "주어진 숫자 조각들로 만들 수 있는 모든 수열을 백�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

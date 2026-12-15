@@ -36,7 +36,7 @@ summary: "모든 구역에 도달할 수 있는 시작 구역을 찾기 위해, 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

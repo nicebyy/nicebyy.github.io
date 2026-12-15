@@ -33,7 +33,7 @@ summary: "최소 힙(PriorityQueue)을 이용하여 가장 작은 두 스코빌 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

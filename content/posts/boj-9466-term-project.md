@@ -38,7 +38,7 @@ summary: "학생들의 지목 관계에서 발생하는 단방향 사이클을 D
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

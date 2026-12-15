@@ -64,7 +64,7 @@ mistake[x] + mistake[x + 1] + ... + mistake[y - 1]
 
 ## 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

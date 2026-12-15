@@ -36,7 +36,7 @@ summary: "직사각형들이 겹쳤을 때 인접한 모서리가 1칸 차이로
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

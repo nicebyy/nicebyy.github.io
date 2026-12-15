@@ -33,7 +33,7 @@ summary: "모든 섬이 서로 통행 가능하도록 다리를 건설하는 최
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

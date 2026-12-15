@@ -37,7 +37,7 @@ summary: "칸에 적힌 수만큼 오른쪽 또는 아래쪽으로만 점프할 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -33,7 +33,7 @@ summary: "대기 중인 문서들 중 중요도가 더 높은 문서가 있다�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

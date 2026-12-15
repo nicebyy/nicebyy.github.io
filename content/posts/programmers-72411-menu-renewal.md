@@ -36,7 +36,7 @@ summary: "각 손님의 주문에서 코스 요리 길이별 조합을 생성하
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

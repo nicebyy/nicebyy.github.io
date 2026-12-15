@@ -34,7 +34,7 @@ summary: "9x9 스도쿠 판에서 빈 칸을 행/열/3x3 미니 박스 유효성
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

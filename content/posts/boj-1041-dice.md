@@ -40,7 +40,7 @@ summary: "NxNxN 정육면체에서 꼭짓점(3면 노출 4개), 모서리(2면 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

@@ -31,7 +31,7 @@ summary: "특정 노드를 삭제했을 때 그 서브트리를 모두 배제하
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

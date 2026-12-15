@@ -31,7 +31,7 @@ summary: "루트가 있는 트리에서 후위 순회 DFS를 통해 각 정점�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

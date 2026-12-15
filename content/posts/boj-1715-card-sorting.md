@@ -30,7 +30,7 @@ summary: "항상 가장 작은 두 카드 묶음을 꺼내 합치고 다시 힙�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

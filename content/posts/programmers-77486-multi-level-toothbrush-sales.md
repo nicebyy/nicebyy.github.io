@@ -35,7 +35,7 @@ summary: "판매원 조직 트리에서 판매 수익의 10%를 추천인에게 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

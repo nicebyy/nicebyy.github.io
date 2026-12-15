@@ -32,7 +32,7 @@ summary: "총 F층 건물에서 S층에서 G층으로 U층 위 또는 D층 아�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -30,7 +30,7 @@ summary: "도시 간 버스 비용이 주어졌을 때, 출발 도시에서 도�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

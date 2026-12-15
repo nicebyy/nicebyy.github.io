@@ -33,7 +33,7 @@ summary: "민식이부터 모든 부하 직원에게 뉴스를 전파할 때, �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

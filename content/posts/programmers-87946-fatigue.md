@@ -28,7 +28,7 @@ summary: "던전 수가 최대 8개이므로 가능한 모든 방문 순서(8! =
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.stream.*;

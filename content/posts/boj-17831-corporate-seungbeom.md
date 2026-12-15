@@ -35,7 +35,7 @@ summary: "회사 조직 트리에서 멘토-멘티 쌍의 곱의 합을 최대�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

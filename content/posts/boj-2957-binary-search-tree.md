@@ -37,7 +37,7 @@ summary: "실제 이진 탐색 트리를 생성하지 않고, TreeSet의 lower/h
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -34,7 +34,7 @@ summary: "빌딩 외곽을 패딩하여 어디서든 진입 가능하게 하고,
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

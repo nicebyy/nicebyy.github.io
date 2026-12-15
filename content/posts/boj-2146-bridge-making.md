@@ -34,7 +34,7 @@ summary: "DFS/BFS로 각 섬을 고유 번호로 라벨링한 뒤, 모든 섬의
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -38,7 +38,7 @@ summary: "모든 사람이 도착점에 도달하는 최장 소요 시간을 위
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

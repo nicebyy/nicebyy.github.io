@@ -32,7 +32,7 @@ summary: "원형으로 배치된 통나무들 사이의 인접 높이 차를 최
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

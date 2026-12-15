@@ -31,7 +31,7 @@ summary: "n가지 종류의 동전으로 k원을 만드는 경우의 수를 구�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

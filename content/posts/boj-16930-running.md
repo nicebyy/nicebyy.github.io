@@ -37,7 +37,7 @@ summary: "1초에 한 방향으로 최대 K칸까지 이동할 수 있는 격자
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

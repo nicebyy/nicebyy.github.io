@@ -31,7 +31,7 @@ summary: "상근이가 가진 숫자 카드를 정렬한 뒤, 찾고자 하는 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

@@ -30,7 +30,7 @@ summary: "매 분마다 물이 먼저 번진 뒤 고슴도치가 이동 가능�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

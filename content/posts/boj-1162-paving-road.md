@@ -36,7 +36,7 @@ summary: "최대 K개의 도로를 포장하여 비용을 0으로 만들 수 있
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

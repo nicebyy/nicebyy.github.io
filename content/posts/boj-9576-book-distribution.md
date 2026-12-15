@@ -30,7 +30,7 @@ summary: "책 범위 [a, b]를 요청하는 학부생들을 b(마감 번호) 오
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

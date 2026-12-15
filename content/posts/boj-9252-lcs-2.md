@@ -35,7 +35,7 @@ summary: "2차원 DP 테이블로 두 문자열의 최장 공통 부분 수열(L
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -32,7 +32,7 @@ summary: "왼쪽에서 오른쪽으로의 최장 증가 부분 수열(LIS)과 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

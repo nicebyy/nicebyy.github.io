@@ -29,7 +29,7 @@ summary: "정수 N을 3으로 나누기, 2로 나누기, 1 빼기 3가지 연산
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

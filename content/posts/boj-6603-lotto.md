@@ -29,7 +29,7 @@ summary: "주어진 k개의 숫자 중 6개를 오름차순으로 선택하는 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

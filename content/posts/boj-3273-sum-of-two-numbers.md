@@ -31,7 +31,7 @@ summary: "서로 다른 n개의 정수를 오름차순 정렬한 뒤, 양 끝단
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

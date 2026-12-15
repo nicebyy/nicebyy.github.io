@@ -33,7 +33,7 @@ summary: "무향 연결 그래프에서 DFS 스패닝 트리를 순회하며 자
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

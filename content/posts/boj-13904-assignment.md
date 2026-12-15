@@ -33,7 +33,7 @@ summary: "점수가 높은 과제부터 마감일에 가장 가까운 빈 날짜
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

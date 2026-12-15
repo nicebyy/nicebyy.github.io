@@ -36,7 +36,7 @@ summary: "임의의 노드에서 가장 먼 점 u, u에서 가장 먼 점 v를 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

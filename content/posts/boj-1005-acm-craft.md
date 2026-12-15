@@ -30,7 +30,7 @@ summary: "건물 건설 선후 관계 그래프(DAG)에서 진입차수가 0인 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

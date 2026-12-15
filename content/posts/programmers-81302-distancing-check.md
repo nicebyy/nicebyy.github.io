@@ -37,7 +37,7 @@ summary: "5x5 대기실에서 응시자 간 맨해튼 거리 2 이하 거리두�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

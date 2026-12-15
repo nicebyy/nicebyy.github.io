@@ -31,7 +31,7 @@ summary: "연속된 수열의 부분합이 S 이상이 되는 가장 짧은 부�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

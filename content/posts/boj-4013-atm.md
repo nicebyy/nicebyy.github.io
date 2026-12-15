@@ -36,7 +36,7 @@ summary: "현금 인출기 그래프에서 사이클을 하나의 노드로 묶�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

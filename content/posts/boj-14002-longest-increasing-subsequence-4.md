@@ -29,7 +29,7 @@ summary: "O(N^2) 동적 계획법으로 최장 증가 부분 수열의 길이와
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

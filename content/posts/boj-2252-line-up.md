@@ -29,7 +29,7 @@ summary: "키 비교 결과로 주어지는 학생 간 선후 관계(DAG)에서 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

@@ -36,7 +36,7 @@ summary: "가방과 보석을 무게 오름차순으로 정렬한 뒤, 작은 �
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

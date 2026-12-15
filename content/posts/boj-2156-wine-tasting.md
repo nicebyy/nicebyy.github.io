@@ -33,7 +33,7 @@ summary: "계단 오르기와 달리 마지막 잔을 마시지 않아도 되는
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

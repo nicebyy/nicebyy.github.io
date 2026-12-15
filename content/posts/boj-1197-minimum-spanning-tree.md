@@ -32,7 +32,7 @@ summary: "그래프의 모든 정점을 최소 비용으로 연결하는 최소 
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.BufferedReader;

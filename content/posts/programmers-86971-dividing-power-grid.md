@@ -31,7 +31,7 @@ summary: "N-1개의 전선(간선)을 하나씩 끊어보고 생성된 두 서�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;

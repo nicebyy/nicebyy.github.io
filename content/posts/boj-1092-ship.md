@@ -30,7 +30,7 @@ summary: "크레인과 박스를 모두 내림차순 정렬한 뒤, 매 분마�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.io.*;

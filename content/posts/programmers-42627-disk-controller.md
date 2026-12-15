@@ -30,7 +30,7 @@ summary: "현재 시점에 요청이 들어와 있는 작업들 중 소요 시�
 
 ## 3. 풀이 코드 (Java / Kotlin)
 
-### Java (Stream API)
+### Java
 
 ```java
 import java.util.*;
