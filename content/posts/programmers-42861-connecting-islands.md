@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 섬 연결하기 - Java (최소 신장 트리 MST & 크루스칼 Kruskal)"
+title: "[프로그래머스] 섬 연결하기 - Java / Kotlin (최소 신장 트리 MST & 크루스칼 Kruskal)"
 date: "2021-08-09"
 category: "PS/Programmers"
-tags: ["Programmers","MST","크루스칼","UnionFind","그리디","Java"]
+tags: ["Programmers","MST","크루스칼","UnionFind","그리디","Java","Kotlin"]
 summary: "모든 섬이 서로 통행 가능하도록 다리를 건설하는 최소 비용을 간선 가중치 오름차순 정렬 및 Union-Find를 활용한 크루스칼 알고리즘으로 해결하는 풀이"
 ---
 
@@ -31,28 +31,30 @@ summary: "모든 섬이 서로 통행 가능하도록 다리를 건설하는 최
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
-    static int[] parent;
+    private int[] parent;
 
     public int solution(int n, int[][] costs) {
         // 1. 비용 오름차순 정렬
-        Arrays.sort(costs, (a, b) -> Integer.compare(a[2], b[2]));
+        List<int[]> sortedEdges = Arrays.stream(costs)
+                .sorted(Comparator.comparingInt(edge -> edge[2]))
+                .collect(Collectors.toList());
 
         // 2. Union-Find 초기화
-        parent = new int[n];
-        for (int i = 0; i < n; i++) {
-            parent[i] = i;
-        }
+        parent = IntStream.range(0, n).toArray();
 
         int totalCost = 0;
         int edgeCount = 0;
 
-        for (int[] edge : costs) {
+        for (int[] edge : sortedEdges) {
             int u = edge[0];
             int v = edge[1];
             int cost = edge[2];
@@ -80,6 +82,46 @@ class Solution {
         int rootB = find(b);
         if (rootA != rootB) {
             parent[rootB] = rootA;
+        }
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private lateinit var parent: IntArray
+
+    fun solution(n: Int, costs: Array<IntArray>): Int {
+        parent = IntArray(n) { it }
+        val sortedEdges = costs.sortedBy { it[2] }
+
+        var totalCost = 0
+        var edgeCount = 0
+
+        for ((u, v, cost) in sortedEdges) {
+            if (find(u) != find(v)) {
+                union(u, v)
+                totalCost += cost
+                if (++edgeCount == n - 1) break
+            }
+        }
+
+        return totalCost
+    }
+
+    private fun find(x: Int): Int {
+        if (parent[x] == x) return x
+        parent[x] = find(parent[x])
+        return parent[x]
+    }
+
+    private fun union(a: Int, b: Int) {
+        val rootA = find(a)
+        val rootB = find(b)
+        if (rootA != rootB) {
+            parent[rootB] = rootA
         }
     }
 }

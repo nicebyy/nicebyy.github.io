@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 16197] 두 동전 - Java (BFS / 백트래킹 4방향 이동)"
+title: "[BOJ 16197] 두 동전 - Java / Kotlin (BFS / 백트래킹 4방향 이동)"
 date: "2021-08-25"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","백트래킹","시뮬레이션","Java"]
+tags: ["BOJ","BFS","백트래킹","시뮬레이션","Java","Kotlin"]
 summary: "두 동전을 동시에 4방향으로 움직여 정확히 하나의 동전만 보드 밖으로 떨어뜨리는 최소 버튼 클릭 횟수를 BFS/백트래킹(최대 10회)으로 구하는 풀이"
 ---
 
@@ -33,11 +33,20 @@ summary: "두 동전을 동시에 4방향으로 움직여 정확히 하나의 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.List;
+import java.util.Queue;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static class Point {
@@ -69,18 +78,19 @@ public class Main {
         m = Integer.parseInt(st.nextToken());
 
         map = new char[n][m];
-        List<Point> coins = new ArrayList<>();
-
         for (int i = 0; i < n; i++) {
-            String line = br.readLine();
-            for (int j = 0; j < m; j++) {
-                map[i][j] = line.charAt(j);
-                if (map[i][j] == 'o') {
-                    coins.add(new Point(i, j));
-                    map[i][j] = '.';
-                }
-            }
+            map[i] = br.readLine().toCharArray();
         }
+
+        List<Point> coins = IntStream.range(0, n)
+                .boxed()
+                .flatMap(i -> IntStream.range(0, m)
+                        .filter(j -> map[i][j] == 'o')
+                        .mapToObj(j -> {
+                            map[i][j] = '.';
+                            return new Point(i, j);
+                        }))
+                .collect(Collectors.toList());
 
         System.out.println(bfs(coins.get(0), coins.get(1)));
     }
@@ -137,6 +147,81 @@ public class Main {
     private static boolean isOut(int y, int x) {
         return y < 0 || y >= n || x < 0 || x >= m;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+
+data class Point(val y: Int, val x: Int)
+data class State(val c1: Point, val c2: Point, val count: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    val map = Array(n) { br.readLine().toCharArray() }
+    val coins = mutableListOf<Point>()
+    for (i in 0 until n) {
+        for (j in 0 until m) {
+            if (map[i][j] == 'o') {
+                coins.add(Point(i, j))
+                map[i][j] = '.'
+            }
+        }
+    }
+
+    val dy = intArrayOf(-1, 1, 0, 0)
+    val dx = intArrayOf(0, 0, -1, 1)
+
+    fun isOut(y: Int, x: Int) = y < 0 || y >= n || x < 0 || x >= m
+
+    fun bfs(coin1: Point, coin2: Point): Int {
+        val queue = ArrayDeque<State>()
+        val visited = Array(n) { Array(m) { Array(n) { BooleanArray(m) } } }
+
+        queue.addLast(State(coin1, coin2, 0))
+        visited[coin1.y][coin1.x][coin2.y][coin2.x] = true
+
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+            if (cur.count >= 10) return -1
+
+            for (i in 0 until 4) {
+                var ny1 = cur.c1.y + dy[i]
+                var nx1 = cur.c1.x + dx[i]
+                var ny2 = cur.c2.y + dy[i]
+                var nx2 = cur.c2.x + dx[i]
+
+                val drop1 = isOut(ny1, nx1)
+                val drop2 = isOut(ny2, nx2)
+
+                if (drop1 && drop2) continue
+                if (drop1 || drop2) return cur.count + 1
+
+                if (map[ny1][nx1] == '#') {
+                    ny1 = cur.c1.y
+                    nx1 = cur.c1.x
+                }
+                if (map[ny2][nx2] == '#') {
+                    ny2 = cur.c2.y
+                    nx2 = cur.c2.x
+                }
+
+                if (!visited[ny1][nx1][ny2][nx2]) {
+                    visited[ny1][nx1][ny2][nx2] = true
+                    queue.addLast(State(Point(ny1, nx1), Point(ny2, nx2), cur.count + 1))
+                }
+            }
+        }
+        return -1
+    }
+
+    println(bfs(coins[0], coins[1]))
 }
 ```
 

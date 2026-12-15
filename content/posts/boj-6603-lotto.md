@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 6603] 로또 - Java (백트래킹 조합 재귀 탐색)"
+title: "[BOJ 6603] 로또 - Java / Kotlin (백트래킹 조합 재귀 탐색)"
 date: "2021-11-29"
 category: "PS/BOJ"
-tags: ["BOJ","백트래킹","재귀","조합","Java"]
+tags: ["BOJ","백트래킹","재귀","조합","Java","Kotlin"]
 summary: "주어진 k개의 숫자 중 6개를 오름차순으로 선택하는 모든 조합을 사전식 순서로 탐색하는 백트래킹 기초 풀이"
 ---
 
@@ -27,31 +27,37 @@ summary: "주어진 k개의 숫자 중 6개를 오름차순으로 선택하는 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int k;
     static int[] s;
-    static int[] picked = new int[6];
-    static StringBuilder sb = new StringBuilder();
+    static final int[] picked = new int[6];
+    static final StringBuilder sb = new StringBuilder();
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         while (true) {
             String line = br.readLine();
-            if (line == null || line.equals("0")) break;
+            if (line == null || line.trim().equals("0")) break;
 
             StringTokenizer st = new StringTokenizer(line);
             k = Integer.parseInt(st.nextToken());
-            s = new int[k];
-            for (int i = 0; i < k; i++) {
-                s[i] = Integer.parseInt(st.nextToken());
-            }
+            s = IntStream.range(0, k)
+                    .map(i -> Integer.parseInt(st.nextToken()))
+                    .toArray();
 
             comb(0, 0);
             sb.append("\n");
@@ -62,10 +68,10 @@ public class Main {
 
     static void comb(int start, int depth) {
         if (depth == 6) {
-            for (int i = 0; i < 6; i++) {
-                sb.append(picked[i]).append(" ");
-            }
-            sb.append("\n");
+            String row = Arrays.stream(picked)
+                    .mapToObj(String::valueOf)
+                    .collect(Collectors.joining(" "));
+            sb.append(row).append("\n");
             return;
         }
 
@@ -74,6 +80,45 @@ public class Main {
             comb(i + 1, depth + 1);
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val sb = StringBuilder()
+    val picked = IntArray(6)
+
+    while (true) {
+        val line = br.readLine() ?: break
+        val st = StringTokenizer(line)
+        val k = st.nextToken().toInt()
+        if (k == 0) break
+
+        val s = IntArray(k) { st.nextToken().toInt() }
+
+        fun comb(start: Int, depth: Int) {
+            if (depth == 6) {
+                sb.append(picked.joinToString(" ")).append('\n')
+                return
+            }
+            for (i in start until k) {
+                picked[depth] = s[i]
+                comb(i + 1, depth + 1)
+            }
+        }
+
+        comb(0, 0)
+        sb.append('\n')
+    }
+
+    print(sb)
 }
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 3085] 사탕 게임 (Java) - 인접 칸 교환 후 전체 보드 최대 연속 길이 탐색'
+title: '[BOJ 3085] 사탕 게임 (Java / Kotlin) - 인접 칸 교환 후 전체 보드 최대 연속 길이 탐색'
 date: '2022-05-06'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - 브루트포스
   - 구현
   - Java
+  - Kotlin
   - Silver III
 summary: >-
   백준 3085번(사탕 게임) 문제에서 N <= 50 제약을 근거로 인접한 사탕을 한 번 교환한 뒤 행과 열의 최대 연속 사탕 개수를 구하는 완전 탐색 풀이를 정리합니다.
@@ -39,12 +40,15 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.stream.IntStream;
 
 public class Main {
 
@@ -55,25 +59,25 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
         map = new char[n][n];
 
         for (int i = 0; i < n; i++) {
-            map[i] = br.readLine().toCharArray();
+            map[i] = br.readLine().trim().toCharArray();
         }
 
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                // 오른쪽 사탕과 교환
-                if (isRange(j + 1, i) && map[i][j] != map[i][j + 1]) {
-                    swap(j, i, j + 1, i);
-                }
-                // 아래쪽 사탕과 교환
-                if (isRange(j, i + 1) && map[i][j] != map[i + 1][j]) {
-                    swap(j, i, j, i + 1);
-                }
-            }
-        }
+        IntStream.range(0, n).forEach(i ->
+                IntStream.range(0, n).forEach(j -> {
+                    // 오른쪽 사탕과 교환
+                    if (isRange(j + 1, i) && map[i][j] != map[i][j + 1]) {
+                        swap(j, i, j + 1, i);
+                    }
+                    // 아래쪽 사탕과 교환
+                    if (isRange(j, i + 1) && map[i][j] != map[i + 1][j]) {
+                        swap(j, i, j, i + 1);
+                    }
+                })
+        );
 
         System.out.println(max);
     }
@@ -127,6 +131,70 @@ public class Main {
 ```
 
 > **개선 포인트**: 매 교환마다 전체 `N × N` 행/열을 다시 검사하는 대신, 교환이 일어난 **영향권 행(1~2개)과 열(1~2개)**만 검사하면 탐색 비용을 `O(N^2)`에서 `O(N)`으로 줄일 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val map = Array(n) { br.readLine().trim().toCharArray() }
+
+    var maxLen = 1
+
+    fun isRange(x: Int, y: Int) = x in 0 until n && y in 0 until n
+
+    fun search() {
+        for (i in 0 until n) {
+            var rowCnt = 1
+            var colCnt = 1
+            for (j in 0 until n - 1) {
+                if (map[i][j] == map[i][j + 1]) {
+                    rowCnt++
+                    maxLen = max(maxLen, rowCnt)
+                } else {
+                    rowCnt = 1
+                }
+
+                if (map[j][i] == map[j + 1][i]) {
+                    colCnt++
+                    maxLen = max(maxLen, colCnt)
+                } else {
+                    colCnt = 1
+                }
+            }
+        }
+    }
+
+    fun swapAndCheck(x1: Int, y1: Int, x2: Int, y2: Int) {
+        val tmp = map[y1][x1]
+        map[y1][x1] = map[y2][x2]
+        map[y2][x2] = tmp
+
+        search()
+
+        map[y2][x2] = map[y1][x1]
+        map[y1][x1] = tmp
+    }
+
+    for (i in 0 until n) {
+        for (j in 0 until n) {
+            if (isRange(j + 1, i) && map[i][j] != map[i][j + 1]) {
+                swapAndCheck(j, i, j + 1, i)
+            }
+            if (isRange(j, i + 1) && map[i][j] != map[i + 1][j]) {
+                swapAndCheck(j, i, j, i + 1)
+            }
+        }
+    }
+
+    println(maxLen)
+}
+```
 
 ---
 

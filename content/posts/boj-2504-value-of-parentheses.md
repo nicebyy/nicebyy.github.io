@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 2504] 괄호의 값 (Java) - 분배법칙과 스택(Stack)으로 괄호 수식 계산하기'
+title: '[BOJ 2504] 괄호의 값 (Java / Kotlin) - 분배법칙과 스택(Stack)으로 괄호 수식 계산하기'
 date: '2022-04-21'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - 자료구조
   - Java
+  - Kotlin
   - Gold V
 summary: >-
   백준 2504번(괄호의 값) 문제에서 중첩된 괄호의 곱셈·덧셈 계산을 분배법칙 원리로 풀어, 스택과 임시 가중치 변수 cur 하나로 한 번의 순회만에 값을 계산하는 풀이를 정리합니다.
@@ -56,22 +57,25 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        String line = br.readLine();
+        String line = br.readLine().trim();
 
         int answer = 0;
-        Stack<Character> stack = new Stack<>();
+        Deque<Character> stack = new ArrayDeque<>();
         char prev = ' ';
         int cur = 1; // 현재 중첩 깊이의 곱셈 가중치
 
@@ -80,36 +84,40 @@ public class Main {
             char word = line.charAt(i);
 
             switch (word) {
-                case '(' -> {
+                case '(':
                     cur *= 2;
                     stack.push(word);
-                }
-                case '[' -> {
+                    break;
+                case '[':
                     cur *= 3;
                     stack.push(word);
-                }
-                case ')' -> {
+                    break;
+                case ')':
                     if (stack.isEmpty() || stack.peek() != '(') {
                         answer = 0;
                         break loop;
-                    } else if (prev == '(') {
+                    }
+                    if (prev == '(') {
                         // 직전이 '('인 "()" 완성 시점에만 현재까지의 곱 cur을 정산
                         answer += cur;
                     }
                     stack.pop();
                     cur /= 2;
-                }
-                case ']' -> {
+                    break;
+                case ']':
                     if (stack.isEmpty() || stack.peek() != '[') {
                         answer = 0;
                         break loop;
-                    } else if (prev == '[') {
+                    }
+                    if (prev == '[') {
                         // 직전이 '['인 "[]" 완성 시점에만 현재까지의 곱 cur을 정산
                         answer += cur;
                     }
                     stack.pop();
                     cur /= 3;
-                }
+                    break;
+                default:
+                    break;
             }
             prev = word;
         }
@@ -120,6 +128,64 @@ public class Main {
         }
         System.out.println(answer);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val line = br.readLine().trim()
+
+    var answer = 0
+    val stack = ArrayDeque<Char>()
+    var prev = ' '
+    var cur = 1
+
+    loop@ for (word in line) {
+        when (word) {
+            '(' -> {
+                cur *= 2
+                stack.addLast(word)
+            }
+            '[' -> {
+                cur *= 3
+                stack.addLast(word)
+            }
+            ')' -> {
+                if (stack.isEmpty() || stack.last() != '(') {
+                    answer = 0
+                    break@loop
+                }
+                if (prev == '(') {
+                    answer += cur
+                }
+                stack.removeLast()
+                cur /= 2
+            }
+            ']' -> {
+                if (stack.isEmpty() || stack.last() != '[') {
+                    answer = 0
+                    break@loop
+                }
+                if (prev == '[') {
+                    answer += cur
+                }
+                stack.removeLast()
+                cur /= 3
+            }
+        }
+        prev = word
+    }
+
+    if (stack.isNotEmpty()) {
+        answer = 0
+    }
+    println(answer)
 }
 ```
 

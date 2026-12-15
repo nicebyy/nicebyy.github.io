@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 5430] AC - Java (덱 Deque 기반 R/D 연산 최적화)"
+title: "[BOJ 5430] AC - Java / Kotlin (덱 Deque 기반 R/D 연산 최적화)"
 date: "2022-01-31"
 category: "PS/BOJ"
-tags: ["BOJ","자료구조","덱","Deque","파싱","Java"]
+tags: ["BOJ","자료구조","덱","Deque","파싱","Java","Kotlin"]
 summary: "매 뒤집기 연산(R) 시 실제 배열을 뒤집지 않고 방향 플래그와 양방향 Deque를 활용해 O(N)으로 해결하는 문제"
 ---
 
@@ -37,22 +37,32 @@ summary: "매 뒤집기 연산(R) 시 실제 배열을 뒤집지 않고 방향 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.Spliterator;
+import java.util.Spliterators;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringBuilder sb = new StringBuilder();
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
 
         while (tc-- > 0) {
-            String commands = br.readLine();
-            int n = Integer.parseInt(br.readLine());
-            String arrStr = br.readLine();
+            String commands = br.readLine().trim();
+            int n = Integer.parseInt(br.readLine().trim());
+            String arrStr = br.readLine().trim();
 
             ArrayDeque<Integer> deque = parseArray(arrStr);
             boolean isReversed = false;
@@ -87,30 +97,74 @@ public class Main {
 
     // 대괄호와 쉼표를 파싱하여 Deque에 삽입
     private static ArrayDeque<Integer> parseArray(String s) {
-        ArrayDeque<Integer> deque = new ArrayDeque<>();
-        s = s.substring(1, s.length() - 1); // '['와 ']' 제거
-        if (s.isEmpty()) return deque;
+        String inner = s.substring(1, s.length() - 1).trim();
+        if (inner.isEmpty()) return new ArrayDeque<>();
 
-        String[] tokens = s.split(",");
-        for (String token : tokens) {
-            deque.addLast(Integer.parseInt(token.trim()));
-        }
-        return deque;
+        return Arrays.stream(inner.split(","))
+                .map(String::trim)
+                .map(Integer::parseInt)
+                .collect(Collectors.toCollection(ArrayDeque::new));
     }
 
     // 방향에 맞게 출력 문자열 생성
     private static String formatDeque(ArrayDeque<Integer> deque, boolean isReversed) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("[");
-        while (!deque.isEmpty()) {
-            sb.append(isReversed ? deque.pollLast() : deque.pollFirst());
-            if (!deque.isEmpty()) {
-                sb.append(",");
+        Iterator<Integer> it = isReversed ? deque.descendingIterator() : deque.iterator();
+        return StreamSupport.stream(
+                        Spliterators.spliteratorUnknownSize(it, Spliterator.ORDERED), false)
+                .map(String::valueOf)
+                .collect(Collectors.joining(",", "[", "]"));
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val commands = br.readLine().trim()
+        br.readLine() // n
+        val arrStr = br.readLine().trim()
+
+        val inner = arrStr.substring(1, arrStr.length - 1).trim()
+        val deque = if (inner.isEmpty()) {
+            ArrayDeque()
+        } else {
+            inner.split(",").mapTo(ArrayDeque()) { it.trim().toInt() }
+        }
+
+        var isReversed = false
+        var isError = false
+
+        for (cmd in commands) {
+            when (cmd) {
+                'R' -> isReversed = !isReversed
+                'D' -> {
+                    if (deque.isEmpty()) {
+                        isError = true
+                        break
+                    }
+                    if (isReversed) deque.removeLast() else deque.removeFirst()
+                }
             }
         }
-        sb.append("]");
-        return sb.toString();
+
+        if (isError) {
+            sb.append("error\n")
+        } else {
+            val view = if (isReversed) deque.asReversed() else deque
+            sb.append(view.joinToString(",", "[", "]")).append('\n')
+        }
     }
+
+    print(sb)
 }
 ```
 

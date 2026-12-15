@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 2573] 빙산 (Java) - 동시 융해 큐 처리와 DFS 연결 요소 분리 탐색'
+title: '[BOJ 2573] 빙산 (Java / Kotlin) - 동시 융해 큐 처리와 DFS 연결 요소 분리 탐색'
 date: '2022-05-30'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - 시뮬레이션
   - 그래프탐색
   - Java
+  - Kotlin
   - Gold IV
 summary: >-
   백준 2573번(빙산) 문제에서 인접 바다 개수만큼 빙산이 동시에 녹을 때 발생하는 연쇄 갱신 오류를 큐(Queue)로 방지하고, DFS로 빙산 덩어리 분리 시점을 판별하는 풀이를 정리합니다.
@@ -55,36 +56,37 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Queue;
 import java.util.StringTokenizer;
 import java.util.stream.IntStream;
 
-import static java.util.Arrays.stream;
-
 public class Main {
 
-    static int[] dx = {0, 0, 1, -1};
-    static int[] dy = {1, -1, 0, 0};
+    static final int[] dx = {0, 0, 1, -1};
+    static final int[] dy = {1, -1, 0, 0};
     static int w, h;
     static int[][] map;
     static boolean[][] visit;
 
-    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
     public static void main(String[] args) throws IOException {
-        StringTokenizer st = new StringTokenizer(br.readLine(), " ");
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
         h = Integer.parseInt(st.nextToken());
         w = Integer.parseInt(st.nextToken());
 
         map = new int[h][w];
         for (int i = 0; i < h; i++) {
-            map[i] = stream(br.readLine().split(" "))
+            map[i] = Arrays.stream(br.readLine().trim().split("\\s+"))
                     .mapToInt(Integer::parseInt)
                     .toArray();
         }
@@ -92,16 +94,14 @@ public class Main {
         int answer = 0;
 
         while (!isSeparate()) {
-            LinkedList<int[]> q = new LinkedList<>();
+            Queue<int[]> q = new ArrayDeque<>();
 
             // 1단계: 현재 상태 기준으로 각 빙산이 녹을 양을 계산해 큐에 저장
-            for (int i = 0; i < h; i++) {
-                for (int j = 0; j < w; j++) {
-                    if (map[i][j] > 0) {
-                        q.add(new int[]{j, i, countNearBy(j, i)});
-                    }
-                }
-            }
+            IntStream.range(0, h).forEach(i ->
+                    IntStream.range(0, w)
+                            .filter(j -> map[i][j] > 0)
+                            .forEach(j -> q.offer(new int[]{j, i, countNearBy(j, i)}))
+            );
 
             // 빙산이 모두 녹을 때까지 분리되지 않은 경우
             if (q.isEmpty()) {
@@ -141,7 +141,7 @@ public class Main {
         for (int i = 0; i < h; i++) {
             for (int j = 0; j < w; j++) {
                 if (!visit[i][j] && map[i][j] != 0) {
-                    dfs(j, i, visit);
+                    dfs(j, i);
                     cnt++;
                 }
             }
@@ -149,7 +149,7 @@ public class Main {
         return cnt > 1;
     }
 
-    static void dfs(int x, int y, boolean[][] visit) {
+    static void dfs(int x, int y) {
         visit[y][x] = true;
 
         for (int i = 0; i < dx.length; i++) {
@@ -157,7 +157,7 @@ public class Main {
             int nextY = y + dy[i];
 
             if (isRange(nextX, nextY) && map[nextY][nextX] != 0 && !visit[nextY][nextX]) {
-                dfs(nextX, nextY, visit);
+                dfs(nextX, nextY);
             }
         }
     }
@@ -168,6 +168,91 @@ public class Main {
 
 - **인접 좌표 범위 검사 (`isRange(x + dx[i], y + dy[i])`)**: 문제 조건상 배열 테두리가 항상 `0`이기 때문에 `map[y][x] > 0`인 칸은 절대 테두리에 위치하지 않지만, `countNearBy`에서도 인접 좌표 자체의 범위를 검사하도록 작성하는 것이 방어적 프로그래밍 관점에서 훨씬 안전합니다.
 - **최적화 팁**: 매 년 전체 `N × M` 격자를 순회하는 대신, **살아있는 빙산 좌표 리스트**만 따로 관리하면 빙산 칸 수가 최대 `10,000`개이므로 탐색 범위를 더욱 줄일 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class IceMelt(val x: Int, val y: Int, val melt: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+
+    val map = Array(h) {
+        val rowSt = StringTokenizer(br.readLine())
+        IntArray(w) { rowSt.nextToken().toInt() }
+    }
+
+    val dx = intArrayOf(0, 0, 1, -1)
+    val dy = intArrayOf(1, -1, 0, 0)
+
+    fun isRange(x: Int, y: Int) = x in 0 until w && y in 0 until h
+
+    fun countNearBy(x: Int, y: Int): Int =
+        (0 until 4).count { d ->
+            val nx = x + dx[d]
+            val ny = y + dy[d]
+            isRange(nx, ny) && map[ny][nx] == 0
+        }
+
+    fun dfs(x: Int, y: Int, visit: Array<BooleanArray>) {
+        visit[y][x] = true
+        for (d in 0 until 4) {
+            val nx = x + dx[d]
+            val ny = y + dy[d]
+            if (isRange(nx, ny) && map[ny][nx] != 0 && !visit[ny][nx]) {
+                dfs(nx, ny, visit)
+            }
+        }
+    }
+
+    fun isSeparate(): Boolean {
+        val visit = Array(h) { BooleanArray(w) }
+        var cnt = 0
+        for (i in 0 until h) {
+            for (j in 0 until w) {
+                if (!visit[i][j] && map[i][j] != 0) {
+                    dfs(j, i, visit)
+                    cnt++
+                }
+            }
+        }
+        return cnt > 1
+    }
+
+    var answer = 0
+    while (!isSeparate()) {
+        val q = ArrayDeque<IceMelt>()
+        for (i in 0 until h) {
+            for (j in 0 until w) {
+                if (map[i][j] > 0) {
+                    q.addLast(IceMelt(j, i, countNearBy(j, i)))
+                }
+            }
+        }
+
+        if (q.isEmpty()) {
+            answer = 0
+            break
+        }
+
+        while (q.isNotEmpty()) {
+            val cur = q.removeFirst()
+            map[cur.y][cur.x] = max(0, map[cur.y][cur.x] - cur.melt)
+        }
+        answer++
+    }
+
+    println(answer)
+}
+```
 
 ---
 

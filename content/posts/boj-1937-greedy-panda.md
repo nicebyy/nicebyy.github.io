@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1937] 욕심쟁이 판다 - Java (DFS & 2차원 DP 메모이제이션)"
+title: "[BOJ 1937] 욕심쟁이 판다 - Java / Kotlin (DFS & 2차원 DP 메모이제이션)"
 date: "2021-06-14"
 category: "PS/BOJ"
-tags: ["BOJ","DFS","DP","메모이제이션","Java"]
+tags: ["BOJ","DFS","DP","메모이제이션","Java","Kotlin"]
 summary: "판다가 대나무가 더 많은 인접 칸으로만 이동할 수 있을 때, dp[r][c]를 해당 칸에서 출발하여 살 수 있는 최대 일수로 메모이제이션하여 최장 경로를 구하는 풀이"
 ---
 
@@ -32,39 +32,42 @@ summary: "판다가 대나무가 더 많은 인접 칸으로만 이동할 수 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
     static int[][] map;
     static int[][] dp;
-    static int[] dy = {-1, 1, 0, 0};
-    static int[] dx = {0, 0, -1, 1};
+    static final int[] dy = {-1, 1, 0, 0};
+    static final int[] dx = {0, 0, -1, 1};
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
 
-        map = new int[n][n];
+        map = new int[n][];
         dp = new int[n][n];
 
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int j = 0; j < n; j++) {
-                map[i][j] = Integer.parseInt(st.nextToken());
-            }
+            map[i] = IntStream.range(0, n)
+                    .map(j -> Integer.parseInt(st.nextToken()))
+                    .toArray();
         }
 
-        int maxLife = 0;
-        for (int i = 0; i < n; i++) {
-            for (int j = 0; j < n; j++) {
-                maxLife = Math.max(maxLife, dfs(i, j));
-            }
-        }
+        int maxLife = IntStream.range(0, n)
+                .flatMap(i -> IntStream.range(0, n).map(j -> dfs(i, j)))
+                .max()
+                .orElse(0);
 
         System.out.println(maxLife);
     }
@@ -81,15 +84,59 @@ public class Main {
             int ny = y + dy[i];
             int nx = x + dx[i];
 
-            if (ny >= 0 && ny < n && nx >= 0 && nx < n) {
-                if (map[ny][nx] > map[y][x]) {
-                    dp[y][x] = Math.max(dp[y][x], 1 + dfs(ny, nx));
-                }
+            if (ny >= 0 && ny < n && nx >= 0 && nx < n && map[ny][nx] > map[y][x]) {
+                dp[y][x] = Math.max(dp[y][x], 1 + dfs(ny, nx));
             }
         }
 
         return dp[y][x];
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+private val dy = intArrayOf(-1, 1, 0, 0)
+private val dx = intArrayOf(0, 0, -1, 1)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val map = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        IntArray(n) { st.nextToken().toInt() }
+    }
+    val dp = Array(n) { IntArray(n) }
+
+    fun dfs(y: Int, x: Int): Int {
+        if (dp[y][x] != 0) return dp[y][x]
+
+        dp[y][x] = 1
+        for (dir in 0 until 4) {
+            val ny = y + dy[dir]
+            val nx = x + dx[dir]
+            if (ny in 0 until n && nx in 0 until n && map[ny][nx] > map[y][x]) {
+                dp[y][x] = max(dp[y][x], 1 + dfs(ny, nx))
+            }
+        }
+        return dp[y][x]
+    }
+
+    var maxLife = 0
+    for (i in 0 until n) {
+        for (j in 0 until n) {
+            maxLife = max(maxLife, dfs(i, j))
+        }
+    }
+
+    println(maxLife)
 }
 ```
 

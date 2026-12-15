@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 16236] 아기 상어 - Java (BFS 최단거리 & 먹이 우선순위 시뮬레이션)"
+title: "[BOJ 16236] 아기 상어 - Java / Kotlin (BFS 최단거리 & 먹이 우선순위 시뮬레이션)"
 date: "2021-10-22"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","시뮬레이션","구현","Java"]
+tags: ["BOJ","BFS","시뮬레이션","구현","Java","Kotlin"]
 summary: "현재 크기보다 작은 물고기 중 최단거리, 가장 위, 가장 왼쪽 순으로 우선순위가 높은 먹이를 BFS로 찾아 이동하고 성장하는 전형적인 삼성 기출 시뮬레이션"
 ---
 
@@ -29,25 +29,27 @@ summary: "현재 크기보다 작은 물고기 중 최단거리, 가장 위, 가
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.Queue;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Fish implements Comparable<Fish> {
+    static class Fish {
         int r, c, dist;
         Fish(int r, int c, int dist) {
             this.r = r;
             this.c = c;
             this.dist = dist;
-        }
-        @Override
-        public int compareTo(Fish o) {
-            if (this.dist != o.dist) return this.dist - o.dist; // 1. 거리 오름차순
-            if (this.r != o.r) return this.r - o.r;             // 2. 가장 위(행 최소)
-            return this.c - o.c;                                 // 3. 가장 왼쪽(열 최소)
         }
     }
 
@@ -97,9 +99,13 @@ public class Main {
     }
 
     static Fish findTarget() {
-        Queue<int[]> q = new LinkedList<>();
+        Queue<int[]> q = new ArrayDeque<>();
         boolean[][] visited = new boolean[n][n];
-        PriorityQueue<Fish> candidates = new PriorityQueue<>();
+        PriorityQueue<Fish> candidates = new PriorityQueue<>(
+                Comparator.comparingInt((Fish f) -> f.dist)
+                        .thenComparingInt(f -> f.r)
+                        .thenComparingInt(f -> f.c)
+        );
 
         q.add(new int[]{sharkR, sharkC, 0});
         visited[sharkR][sharkC] = true;
@@ -129,6 +135,89 @@ public class Main {
 
         return candidates.peek(); // 최우선 물고기 반환
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Fish(val r: Int, val c: Int, val dist: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+    var sharkR = 0
+    var sharkC = 0
+
+    val map = Array(n) { r ->
+        val st = StringTokenizer(br.readLine())
+        IntArray(n) { c ->
+            val v = st.nextToken().toInt()
+            if (v == 9) {
+                sharkR = r
+                sharkC = c
+                0
+            } else {
+                v
+            }
+        }
+    }
+
+    val dr = intArrayOf(-1, 1, 0, 0)
+    val dc = intArrayOf(0, 0, -1, 1)
+
+    var sharkSize = 2
+    var eaten = 0
+    var totalTime = 0
+
+    fun findTarget(): Fish? {
+        val q = ArrayDeque<IntArray>()
+        val visited = Array(n) { BooleanArray(n) }
+        val candidates = PriorityQueue(compareBy<Fish>({ it.dist }, { it.r }, { it.c }))
+
+        q.addLast(intArrayOf(sharkR, sharkC, 0))
+        visited[sharkR][sharkC] = true
+
+        while (q.isNotEmpty()) {
+            val (r, c, d) = q.removeFirst()
+
+            for (i in 0 until 4) {
+                val nr = r + dr[i]
+                val nc = c + dc[i]
+                if (nr !in 0 until n || nc !in 0 until n || visited[nr][nc]) continue
+
+                if (map[nr][nc] <= sharkSize) {
+                    visited[nr][nc] = true
+                    q.addLast(intArrayOf(nr, nc, d + 1))
+
+                    if (map[nr][nc] in 1 until sharkSize) {
+                        candidates.add(Fish(nr, nc, d + 1))
+                    }
+                }
+            }
+        }
+
+        return candidates.peek()
+    }
+
+    while (true) {
+        val target = findTarget() ?: break
+        sharkR = target.r
+        sharkC = target.c
+        map[sharkR][sharkC] = 0
+        totalTime += target.dist
+        eaten++
+
+        if (eaten == sharkSize) {
+            sharkSize++
+            eaten = 0
+        }
+    }
+
+    println(totalTime)
 }
 ```
 

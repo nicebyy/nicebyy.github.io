@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 3109] 빵집 (Java) - 그리디 방향 우선순위 DFS와 백트래킹 금지 원리'
+title: '[BOJ 3109] 빵집 (Java / Kotlin) - 그리디 방향 우선순위 DFS와 백트래킹 금지 원리'
 date: '2022-03-07'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - DFS
   - 그래프탐색
   - Java
+  - Kotlin
   - Gold II
 summary: >-
   백준 3109번(빵집) 문제에서 가스관과 빵집을 연결하는 파이프라인 개수를 최대화하기 위해 [우상 → 우 → 우하] 순서의 그리디 DFS를 적용하고, 실패한 경로조차 visit을 복구하지 않는 이유를 정리합니다.
@@ -45,27 +46,29 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.stream.IntStream;
 
 public class Main {
 
     // 그리디 우선순위: 오른쪽 위(-1) → 오른쪽(0) → 오른쪽 아래(+1)
     static final int[] dx = {1, 1, 1};
     static final int[] dy = {-1, 0, 1};
-    static int w, h, result = 0;
+    static int w, h;
     static char[][] map;
     static boolean[][] visit;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         h = input[0];
@@ -74,20 +77,19 @@ public class Main {
         map = new char[h][w];
         visit = new boolean[h][w];
         for (int i = 0; i < h; i++) {
-            map[i] = br.readLine().toCharArray();
+            map[i] = br.readLine().trim().toCharArray();
         }
 
         // 맨 위 행(0)부터 차례대로 파이프라인 연결 시도
-        for (int i = 0; i < h; i++) {
-            dfs(0, i);
-        }
+        long result = IntStream.range(0, h)
+                .filter(i -> dfs(0, i))
+                .count();
 
         System.out.println(result);
     }
 
     static boolean dfs(int curX, int curY) {
         if (curX == w - 1) {
-            result++;
             return true;
         }
 
@@ -111,6 +113,47 @@ public class Main {
     static boolean isRange(int x, int y) {
         return x >= 0 && y >= 0 && x < w && y < h && !visit[y][x] && map[y][x] == '.';
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+
+    val map = Array(h) { br.readLine().trim().toCharArray() }
+    val visit = Array(h) { BooleanArray(w) }
+
+    val dx = intArrayOf(1, 1, 1)
+    val dy = intArrayOf(-1, 0, 1)
+
+    fun isRange(x: Int, y: Int): Boolean =
+        x in 0 until w && y in 0 until h && !visit[y][x] && map[y][x] == '.'
+
+    fun dfs(curX: Int, curY: Int): Boolean {
+        if (curX == w - 1) return true
+
+        for (d in 0 until 3) {
+            val nextX = curX + dx[d]
+            val nextY = curY + dy[d]
+            if (!isRange(nextX, nextY)) continue
+
+            visit[nextY][nextX] = true
+            if (dfs(nextX, nextY)) return true
+        }
+        return false
+    }
+
+    val result = (0 until h).count { dfs(0, it) }
+    println(result)
 }
 ```
 

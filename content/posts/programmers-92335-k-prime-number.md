@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] k진수에서 소수 개수 구하기 - Java (2022 KAKAO BLIND RECRUITMENT)"
+title: "[프로그래머스] k진수에서 소수 개수 구하기 - Java / Kotlin (2022 KAKAO BLIND RECRUITMENT)"
 date: "2022-02-04"
 category: "PS/Programmers"
-tags: ["Programmers","소수 판별","진법 변환","문자열","Java"]
+tags: ["Programmers","소수 판별","진법 변환","문자열","Java","Kotlin"]
 summary: "정수를 k진수로 변환한 뒤 0을 기준으로 분리하여 조건에 맞는 소수의 개수를 판별하는 카카오 기출 풀이"
 ---
 
@@ -42,10 +42,11 @@ summary: "정수를 k진수로 변환한 뒤 0을 기준으로 분리하여 조�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
 
 class Solution {
@@ -78,6 +79,30 @@ class Solution {
             if (n % i == 0) return false;
         }
         return true;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    fun solution(n: Int, k: Int): Int {
+        return n.toString(k)
+            .split("0")
+            .filter { it.isNotEmpty() }
+            .map { it.toLong() }
+            .count { isPrime(it) }
+    }
+
+    private fun isPrime(n: Long): Boolean {
+        if (n <= 1) return false
+        var i = 2L
+        while (i * i <= n) {
+            if (n % i == 0L) return false
+            i++
+        }
+        return true
     }
 }
 ```

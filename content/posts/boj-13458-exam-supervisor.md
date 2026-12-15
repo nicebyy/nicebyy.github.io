@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 13458] 시험 감독 (Java) - 그리디 나눗셈과 long 오버플로우 주의사항'
+title: '[BOJ 13458] 시험 감독 (Java / Kotlin) - 그리디 나눗셈과 long 오버플로우 주의사항'
 date: '2022-05-30'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - 그리디
   - Java
+  - Kotlin
   - Bronze II
 summary: >-
   백준 13458번(시험 감독) 문제에서 시험장별 총감독관 1명 필수 배치 조건과 부감독관 올림 나눗셈 처리, 그리고 최대 10^12까지 커지는 정답에 long 타입을 사용해야 하는 이유를 정리합니다.
@@ -54,49 +55,43 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        int[] arr = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        int b = input[0];
-        int c = input[1];
-
-        // 최악의 경우 10^12까지 커질 수 있으므로 반드시 long 사용
-        long answer = 0;
-
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] arr = new int[n];
         for (int i = 0; i < n; i++) {
-            // 1. 각 시험장에 총감독관 1명 필수 배치
-            arr[i] -= b;
-            answer++;
-
-            if (arr[i] <= 0) {
-                continue;
-            }
-
-            // 2. 남은 응시자 수를 부감독관 감시 인원 C로 올림 나눗셈
-            answer += arr[i] / c;
-            if (arr[i] % c > 0) {
-                answer++;
-            }
+            arr[i] = Integer.parseInt(st.nextToken());
         }
+
+        st = new StringTokenizer(br.readLine());
+        int b = Integer.parseInt(st.nextToken());
+        int c = Integer.parseInt(st.nextToken());
+
+        // 최악의 경우 10^12까지 커질 수 있으므로 반드시 long 합산 사용
+        long answer = Arrays.stream(arr)
+                .mapToLong(a -> {
+                    int remain = a - b;
+                    if (remain <= 0) {
+                        return 1L;
+                    }
+                    return 1L + (remain + c - 1L) / c;
+                })
+                .sum();
 
         System.out.println(answer);
     }
@@ -104,6 +99,33 @@ public class Main {
 ```
 
 > **참고**: 시험장 간 순서가 결과에 영향을 미치지 않으므로 입력 배열을 정렬할 필요가 없으며, `O(N)` 선형 순회만으로 충분합니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    var st = StringTokenizer(br.readLine())
+    val arr = IntArray(n) { st.nextToken().toInt() }
+
+    st = StringTokenizer(br.readLine())
+    val b = st.nextToken().toInt()
+    val c = st.nextToken().toInt()
+
+    val answer = arr.sumOf { a ->
+        val remain = a - b
+        if (remain <= 0) 1L else 1L + (remain + c - 1L) / c
+    }
+
+    println(answer)
+}
+```
 
 ---
 

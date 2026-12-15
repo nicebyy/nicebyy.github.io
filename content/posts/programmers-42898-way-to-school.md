@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 등굣길 - Java (동적 계획법 DP)"
+title: "[프로그래머스] 등굣길 - Java / Kotlin (동적 계획법 DP)"
 date: "2021-11-27"
 category: "PS/Programmers"
-tags: ["Programmers","동적계획법","DP","최단경로","Java"]
+tags: ["Programmers","동적계획법","DP","최단경로","Java","Kotlin"]
 summary: "물에 잠긴 지역을 피해 집에서 학교까지 최단 경로의 개수를 구하는 2차원 격자 DP 풀이 (1,000,000,007 모듈러 연산)"
 ---
 
@@ -31,10 +31,11 @@ summary: "물에 잠긴 지역을 피해 집에서 학교까지 최단 경로의
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
 
 class Solution {
@@ -45,9 +46,7 @@ class Solution {
         int[][] dp = new int[n + 1][m + 1];
 
         // 웅덩이 위치를 -1로 마킹 (주의: puddle[0]=열, puddle[1]=행)
-        for (int[] p : puddles) {
-            dp[p[1]][p[0]] = -1;
-        }
+        Arrays.stream(puddles).forEach(p -> dp[p[1]][p[0]] = -1);
 
         // 시작점 경로 수 초기화
         dp[1][1] = 1;
@@ -67,6 +66,34 @@ class Solution {
         }
 
         return dp[n][m];
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    fun solution(m: Int, n: Int, puddles: Array<IntArray>): Int {
+        val mod = 1_000_000_007
+        val dp = Array(n + 1) { IntArray(m + 1) }
+
+        puddles.forEach { (col, row) -> dp[row][col] = -1 }
+        dp[1][1] = 1
+
+        for (r in 1..n) {
+            for (c in 1..m) {
+                if (dp[r][c] == -1) {
+                    dp[r][c] = 0
+                    continue
+                }
+                if (r == 1 && c == 1) continue
+
+                dp[r][c] = (dp[r - 1][c] + dp[r][c - 1]) % mod
+            }
+        }
+
+        return dp[n][m]
     }
 }
 ```

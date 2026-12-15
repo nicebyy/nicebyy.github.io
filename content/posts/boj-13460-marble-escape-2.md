@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 13460] 구슬 탈출 2 (Java) - 4차원 방문 배열 BFS와 구슬 겹침 보정'
+title: '[BOJ 13460] 구슬 탈출 2 (Java / Kotlin) - 4차원 방문 배열 BFS와 구슬 겹침 보정'
 date: '2022-04-07'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - 시뮬레이션
   - 그래프탐색
   - Java
+  - Kotlin
   - Gold I
 summary: >-
   백준 13460번(구슬 탈출 2) 문제에서 빨간 구슬과 파란 구슬의 좌표를 함께 상태로 관리하는 4차원 방문 배열 BFS와, 두 구슬이 같은 칸에서 만났을 때 이동 전 좌표로 위치를 한 칸 보정하는 핵심 로직을 정리합니다.
@@ -50,15 +51,17 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
-
-import static java.util.Arrays.stream;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
 
 public class Main {
 
@@ -70,7 +73,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         h = input[0];
@@ -83,9 +86,17 @@ public class Main {
             map[i] = br.readLine().toCharArray();
             for (int j = 0; j < w; j++) {
                 switch (map[i][j]) {
-                    case 'R' -> board.red = new Point(j, i);
-                    case 'B' -> board.blue = new Point(j, i);
-                    case 'O' -> Board.hole = new Point(j, i);
+                    case 'R':
+                        board.red = new Point(j, i);
+                        break;
+                    case 'B':
+                        board.blue = new Point(j, i);
+                        break;
+                    case 'O':
+                        Board.hole = new Point(j, i);
+                        break;
+                    default:
+                        break;
                 }
             }
         }
@@ -95,8 +106,8 @@ public class Main {
 
     static int bfs(Board board) {
         boolean[][][][] visit = new boolean[h][w][h][w];
-        LinkedList<Board> q = new LinkedList<>();
-        q.add(board);
+        Deque<Board> q = new ArrayDeque<>();
+        q.offer(board);
         visit[board.red.y][board.red.x][board.blue.y][board.blue.x] = true;
 
         while (!q.isEmpty()) {
@@ -139,28 +150,28 @@ public class Main {
                 // 두 구슬이 같은 칸에 멈췄다면 이동 전 위치 비교로 한 칸 보정
                 if (nextRX == nextBX && nextRY == nextBY) {
                     switch (i) {
-                        case 0 -> { // 아래
+                        case 0: // 아래
                             if (curBoard.red.y > curBoard.blue.y) nextBY -= 1;
                             else nextRY -= 1;
-                        }
-                        case 1 -> { // 위
+                            break;
+                        case 1: // 위
                             if (curBoard.red.y < curBoard.blue.y) nextBY += 1;
                             else nextRY += 1;
-                        }
-                        case 2 -> { // 오른쪽
+                            break;
+                        case 2: // 오른쪽
                             if (curBoard.red.x > curBoard.blue.x) nextBX -= 1;
                             else nextRX -= 1;
-                        }
-                        case 3 -> { // 왼쪽
+                            break;
+                        case 3: // 왼쪽
                             if (curBoard.red.x < curBoard.blue.x) nextBX += 1;
                             else nextRX += 1;
-                        }
+                            break;
                     }
                 }
 
                 if (!visit[nextRY][nextRX][nextBY][nextBX]) {
                     visit[nextRY][nextRX][nextBY][nextBX] = true;
-                    q.add(new Board(new Point(nextBX, nextBY), new Point(nextRX, nextRY), curBoard.move + 1));
+                    q.offer(new Board(new Point(nextBX, nextBY), new Point(nextRX, nextRY), curBoard.move + 1));
                 }
             }
         }
@@ -195,6 +206,96 @@ public class Main {
             this.move = move;
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Point(val x: Int, val y: Int)
+data class Board(val blue: Point, val red: Point, val move: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+
+    val map = Array(h) { br.readLine().toCharArray() }
+    var red = Point(0, 0)
+    var blue = Point(0, 0)
+    var hole = Point(0, 0)
+
+    for (i in 0 until h) {
+        for (j in 0 until w) {
+            when (map[i][j]) {
+                'R' -> red = Point(j, i)
+                'B' -> blue = Point(j, i)
+                'O' -> hole = Point(j, i)
+            }
+        }
+    }
+
+    val dx = intArrayOf(0, 0, 1, -1)
+    val dy = intArrayOf(1, -1, 0, 0)
+
+    fun isRange(x: Int, y: Int): Boolean =
+        x in 0 until w && y in 0 until h && map[y][x] != '#'
+
+    fun bfs(): Int {
+        val visit = Array(h) { Array(w) { Array(h) { BooleanArray(w) } } }
+        val q = ArrayDeque<Board>()
+        q.addLast(Board(blue, red, 0))
+        visit[red.y][red.x][blue.y][blue.x] = true
+
+        while (q.isNotEmpty()) {
+            val cur = q.removeFirst()
+            if (cur.move > 9) break
+
+            for (dir in 0 until 4) {
+                var nrx = cur.red.x
+                var nry = cur.red.y
+                var nbx = cur.blue.x
+                var nby = cur.blue.y
+
+                while (isRange(nrx + dx[dir], nry + dy[dir])) {
+                    nrx += dx[dir]
+                    nry += dy[dir]
+                    if (nrx == hole.x && nry == hole.y) break
+                }
+
+                while (isRange(nbx + dx[dir], nby + dy[dir])) {
+                    nbx += dx[dir]
+                    nby += dy[dir]
+                    if (nbx == hole.x && nby == hole.y) break
+                }
+
+                if (nbx == hole.x && nby == hole.y) continue
+                if (nrx == hole.x && nry == hole.y) return cur.move + 1
+
+                if (nrx == nbx && nry == nby) {
+                    when (dir) {
+                        0 -> if (cur.red.y > cur.blue.y) nby-- else nry--
+                        1 -> if (cur.red.y < cur.blue.y) nby++ else nry++
+                        2 -> if (cur.red.x > cur.blue.x) nbx-- else nrx--
+                        3 -> if (cur.red.x < cur.blue.x) nbx++ else nrx++
+                    }
+                }
+
+                if (!visit[nry][nrx][nby][nbx]) {
+                    visit[nry][nrx][nby][nbx] = true
+                    q.addLast(Board(Point(nbx, nby), Point(nrx, nry), cur.move + 1))
+                }
+            }
+        }
+        return -1
+    }
+
+    println(bfs())
 }
 ```
 

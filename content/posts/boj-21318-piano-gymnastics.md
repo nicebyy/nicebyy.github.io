@@ -1,11 +1,12 @@
 ---
-title: '[BOJ 21318] 피아노 체조 (Java) - 구간 실수 횟수 누적합(Prefix Sum) 풀이'
+title: '[BOJ 21318] 피아노 체조 (Java / Kotlin) - 구간 실수 횟수 누적합(Prefix Sum) 풀이'
 date: '2024-06-22'
 category: PS/BOJ
 tags:
   - BOJ
   - 누적합
   - Java
+  - Kotlin
   - Silver I
   - 알고리즘
 summary: >-
@@ -61,26 +62,26 @@ mistake[x] + mistake[x + 1] + ... + mistake[y - 1]
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
 
-    static BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-
     public static void main(String[] args) throws IOException {
-        int n = Integer.parseInt(br.readLine());
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
 
-        // 1-based 인덱싱을 위해 맨 앞에 더미 "0 " 추가
-        int[] arr = stream(("0 " + br.readLine()).split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] arr = new int[n + 1];
+        IntStream.rangeClosed(1, n).forEach(i -> arr[i] = Integer.parseInt(st.nextToken()));
 
         int[] dp = new int[n + 1];
         // i = 1 비교 시 arr[1] < arr[0]이 false가 되도록 arr[0] = arr[1]로 맞춤
@@ -93,22 +94,60 @@ public class Main {
             dp[i] = dp[i - 1]; // 누적합 전파
         }
 
-        int queryCount = Integer.parseInt(br.readLine());
+        int queryCount = Integer.parseInt(br.readLine().trim());
         StringBuilder result = new StringBuilder();
 
         for (int i = 0; i < queryCount; i++) {
-            int[] query = stream(br.readLine().split(" "))
-                    .mapToInt(e -> Integer.parseInt(e) - 1)
-                    .toArray();
+            StringTokenizer qst = new StringTokenizer(br.readLine());
+            int x = Integer.parseInt(qst.nextToken()) - 1;
+            int y = Integer.parseInt(qst.nextToken()) - 1;
 
             // [x, y] 구간 실수 = dp[y - 1] - dp[x - 1]
-            // - y번 곡(마지막 곡)에서는 실수하지 않으므로 y - 1까지만 포함
-            // - x번 곡에서의 실수는 포함해야 하므로 x - 1까지의 누적합을 차감
-            result.append(dp[query[1]] - dp[query[0]]).append('\n');
+            result.append(dp[y] - dp[x]).append('\n');
         }
 
         System.out.print(result);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val st = StringTokenizer(br.readLine())
+    val arr = IntArray(n + 1)
+    for (i in 1..n) {
+        arr[i] = st.nextToken().toInt()
+    }
+    arr[0] = arr[1]
+
+    val dp = IntArray(n + 1)
+    for (i in 1..n) {
+        if (arr[i] < arr[i - 1]) {
+            dp[i - 1]++
+        }
+        dp[i] = dp[i - 1]
+    }
+
+    val queryCount = br.readLine().trim().toInt()
+    val result = StringBuilder()
+
+    repeat(queryCount) {
+        val qst = StringTokenizer(br.readLine())
+        val x = qst.nextToken().toInt() - 1
+        val y = qst.nextToken().toInt() - 1
+        result.appendLine(dp[y] - dp[x])
+    }
+
+    print(result)
 }
 ```
 
@@ -118,7 +157,7 @@ public class Main {
 2. **`dp[i] = dp[i - 1]`의 의미**: 현재 인덱스 `i`에서의 실수는 다음 원소(`i + 1`)를 볼 때 `dp[i]`가 증가하는 구조이므로, 매 스텝마다 직전 누적합을 그대로 다음 칸으로 복사해 둡니다.
 3. **`StringBuilder` 출력 모으기**: `Q`가 최대 `100,000`이므로 `System.out.println`을 매번 호출하지 않고 `StringBuilder`에 모아 한 번에 출력해 `0.5초` 제한을 여유 있게 통과합니다.
 
-> **참고 (입출력 최적화)**: `stream(...split(" "))` 대신 `StringTokenizer`를 사용하면 10만 개 정수 파싱 시 객체 생성과 GC 부담을 더욱 줄일 수 있습니다.
+> **참고 (입출력 최적화)**: 10만 개 정수 파싱 시 `split(" ")` 대신 `StringTokenizer`를 사용하면 객체 생성과 GC 부담을 줄여 `0.5초` 제한을 안전하게 통과할 수 있습니다.
 
 ---
 

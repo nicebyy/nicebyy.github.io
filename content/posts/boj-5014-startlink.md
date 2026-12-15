@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 5014] 스타트링크 - Java (1차원 너비 우선 탐색 BFS)"
+title: "[BOJ 5014] 스타트링크 - Java / Kotlin (1차원 너비 우선 탐색 BFS)"
 date: "2021-06-28"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","그래프","최단거리","Java"]
+tags: ["BOJ","BFS","그래프","최단거리","Java","Kotlin"]
 summary: "총 F층 건물에서 S층에서 G층으로 U층 위 또는 D층 아래로만 이동할 수 있는 엘리베이터를 탈 때 누르는 최소 버튼 수를 1차원 BFS로 탐색하는 풀이"
 ---
 
@@ -30,22 +30,31 @@ summary: "총 F층 건물에서 S층에서 G층으로 U층 위 또는 D층 아�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Queue;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
+                .mapToInt(Integer::parseInt)
+                .toArray();
 
-        int f = Integer.parseInt(st.nextToken());
-        int s = Integer.parseInt(st.nextToken());
-        int g = Integer.parseInt(st.nextToken());
-        int u = Integer.parseInt(st.nextToken());
-        int d = Integer.parseInt(st.nextToken());
+        int f = input[0];
+        int s = input[1];
+        int g = input[2];
+        int u = input[3];
+        int d = input[4];
 
         int[] dist = new int[f + 1];
         Arrays.fill(dist, -1);
@@ -62,21 +71,56 @@ public class Main {
                 return;
             }
 
-            // 위로 이동
-            if (u > 0 && cur + u <= f && dist[cur + u] == -1) {
-                dist[cur + u] = dist[cur] + 1;
-                queue.offer(cur + u);
-            }
-
-            // 아래로 이동
-            if (d > 0 && cur - d >= 1 && dist[cur - d] == -1) {
-                dist[cur - d] = dist[cur] + 1;
-                queue.offer(cur - d);
-            }
+            IntStream.of(cur + u, cur - d)
+                    .filter(next -> next >= 1 && next <= f && dist[next] == -1)
+                    .forEach(next -> {
+                        dist[next] = dist[cur] + 1;
+                        queue.offer(next);
+                    });
         }
 
         System.out.println("use the stairs");
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val f = st.nextToken().toInt()
+    val s = st.nextToken().toInt()
+    val g = st.nextToken().toInt()
+    val u = st.nextToken().toInt()
+    val d = st.nextToken().toInt()
+
+    val dist = IntArray(f + 1) { -1 }
+    val queue = ArrayDeque<Int>()
+    queue.addLast(s)
+    dist[s] = 0
+
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+        if (cur == g) {
+            println(dist[cur])
+            return
+        }
+
+        for (next in intArrayOf(cur + u, cur - d)) {
+            if (next in 1..f && dist[next] == -1) {
+                dist[next] = dist[cur] + 1
+                queue.addLast(next)
+            }
+        }
+    }
+
+    println("use the stairs")
 }
 ```
 

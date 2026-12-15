@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 16930] 달리기 - Java (BFS 최적화 & 최대 K칸 점프)"
+title: "[BOJ 16930] 달리기 - Java / Kotlin (BFS 최적화 & 최대 K칸 점프)"
 date: "2021-08-24"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","최적화","플래티넘","Java"]
+tags: ["BOJ","BFS","최적화","플래티넘","Java","Kotlin"]
 summary: "1초에 한 방향으로 최대 K칸까지 이동할 수 있는 격자에서, 이미 더 빠른 시간에 도달한 칸을 만났을 때 탐색을 조기 종료하는 BFS 시간초과 방지 최적화"
 ---
 
@@ -35,11 +35,18 @@ summary: "1초에 한 방향으로 최대 K칸까지 이동할 수 있는 격자
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Queue;
+import java.util.StringTokenizer;
 
 public class Main {
     static class Point {
@@ -70,9 +77,7 @@ public class Main {
         int ex = Integer.parseInt(st.nextToken()) - 1;
 
         int[][] dist = new int[n][m];
-        for (int i = 0; i < n; i++) {
-            Arrays.fill(dist[i], Integer.MAX_VALUE);
-        }
+        Arrays.stream(dist).forEach(row -> Arrays.fill(row, Integer.MAX_VALUE));
 
         Queue<Point> queue = new ArrayDeque<>();
         queue.offer(new Point(sy, sx));
@@ -110,6 +115,68 @@ public class Main {
 
         System.out.println(-1);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+
+data class Point(val y: Int, val x: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val map = Array(n) { br.readLine().toCharArray() }
+
+    st = StringTokenizer(br.readLine())
+    val sy = st.nextToken().toInt() - 1
+    val sx = st.nextToken().toInt() - 1
+    val ey = st.nextToken().toInt() - 1
+    val ex = st.nextToken().toInt() - 1
+
+    val dist = Array(n) { IntArray(m) { Int.MAX_VALUE } }
+    val dy = intArrayOf(-1, 1, 0, 0)
+    val dx = intArrayOf(0, 0, -1, 1)
+
+    val queue = ArrayDeque<Point>()
+    queue.addLast(Point(sy, sx))
+    dist[sy][sx] = 0
+
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+
+        if (cur.y == ey && cur.x == ex) {
+            println(dist[cur.y][cur.x])
+            return
+        }
+
+        for (d in 0 until 4) {
+            for (step in 1..k) {
+                val ny = cur.y + dy[d] * step
+                val nx = cur.x + dx[d] * step
+
+                if (ny !in 0 until n || nx !in 0 until m) break
+                if (map[ny][nx] == '#') break
+
+                if (dist[ny][nx] < dist[cur.y][cur.x] + 1) {
+                    break
+                }
+
+                if (dist[ny][nx] == Int.MAX_VALUE) {
+                    dist[ny][nx] = dist[cur.y][cur.x] + 1
+                    queue.addLast(Point(ny, nx))
+                }
+            }
+        }
+    }
+
+    println(-1)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 9576] 책 나눠주기 - Java (그리디 정렬 & 마감 번호 우선 배정)"
+title: "[BOJ 9576] 책 나눠주기 - Java / Kotlin (그리디 정렬 & 마감 번호 우선 배정)"
 date: "2021-10-28"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","Java"]
+tags: ["BOJ","그리디","정렬","Java","Kotlin"]
 summary: "책 범위 [a, b]를 요청하는 학부생들을 b(마감 번호) 오름차순으로 정렬하여 남은 책 중 가장 작은 번호를 탐욕적으로 배정하는 풀이"
 ---
 
@@ -28,29 +28,34 @@ summary: "책 범위 [a, b]를 요청하는 학부생들을 b(마감 번호) 오
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
-    static class Student implements Comparable<Student> {
-        int a, b;
+    static class Student {
+        final int a, b;
+
         Student(int a, int b) {
             this.a = a;
             this.b = b;
-        }
-        @Override
-        public int compareTo(Student o) {
-            if (this.b == o.b) return this.a - o.a;
-            return this.b - o.b; // 끝점 오름차순 정렬
         }
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
@@ -58,32 +63,80 @@ public class Main {
             int n = Integer.parseInt(st.nextToken());
             int m = Integer.parseInt(st.nextToken());
 
-            Student[] students = new Student[m];
+            List<Student> raw = new ArrayList<>(m);
             for (int i = 0; i < m; i++) {
                 st = new StringTokenizer(br.readLine());
-                students[i] = new Student(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+                raw.add(new Student(
+                        Integer.parseInt(st.nextToken()),
+                        Integer.parseInt(st.nextToken())
+                ));
             }
 
-            Arrays.sort(students);
+            List<Student> students = raw.stream()
+                    .sorted(Comparator.comparingInt((Student s) -> s.b)
+                            .thenComparingInt(s -> s.a))
+                    .collect(Collectors.toList());
 
             boolean[] used = new boolean[n + 1];
-            int count = 0;
+            int[] count = {0};
 
-            for (Student s : students) {
-                for (int book = s.a; book <= s.b; book++) {
-                    if (!used[book]) {
-                        used[book] = true;
-                        count++;
-                        break;
-                    }
-                }
-            }
+            students.forEach(s ->
+                    IntStream.rangeClosed(s.a, s.b)
+                            .filter(book -> !used[book])
+                            .findFirst()
+                            .ifPresent(book -> {
+                                used[book] = true;
+                                count[0]++;
+                            })
+            );
 
-            sb.append(count).append("\n");
+            sb.append(count[0]).append("\n");
         }
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Student(val a: Int, val b: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val st = StringTokenizer(br.readLine())
+        val n = st.nextToken().toInt()
+        val m = st.nextToken().toInt()
+
+        val students = List(m) {
+            val row = StringTokenizer(br.readLine())
+            Student(row.nextToken().toInt(), row.nextToken().toInt())
+        }.sortedWith(compareBy({ it.b }, { it.a }))
+
+        val used = BooleanArray(n + 1)
+        var count = 0
+
+        for (s in students) {
+            val book = (s.a..s.b).firstOrNull { !used[it] }
+            if (book != null) {
+                used[book] = true
+                count++
+            }
+        }
+
+        sb.append(count).append('\n')
+    }
+
+    print(sb)
 }
 ```
 

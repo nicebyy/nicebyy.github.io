@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 전력망을 둘로 나누기 - Java (트리 간선 절단 & BFS 노드 수 차이 최소화)"
+title: "[프로그래머스] 전력망을 둘로 나누기 - Java / Kotlin (트리 간선 절단 & BFS 노드 수 차이 최소화)"
 date: "2021-10-05"
 category: "PS/Programmers"
-tags: ["Programmers","트리","BFS","완전탐색","Java"]
+tags: ["Programmers","트리","BFS","완전탐색","Java","Kotlin"]
 summary: "N-1개의 전선(간선)을 하나씩 끊어보고 생성된 두 서브트리의 송전탑 개수를 BFS로 측정하여 두 전력망의 송전탑 개수 차이의 최솟값을 구하는 완전탐색 풀이"
 ---
 
@@ -29,39 +29,38 @@ summary: "N-1개의 전선(간선)을 하나씩 끊어보고 생성된 두 서�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     public int solution(int n, int[][] wires) {
-        int minDiff = n;
+        return IntStream.range(0, wires.length)
+                .map(skipIdx -> {
+                    List<List<Integer>> adj = IntStream.rangeClosed(0, n)
+                            .mapToObj(k -> new ArrayList<Integer>())
+                            .collect(Collectors.toList());
 
-        // 모든 전선을 하나씩 끊어봄
-        for (int i = 0; i < wires.length; i++) {
-            List<Integer>[] adj = new ArrayList[n + 1];
-            for (int j = 1; j <= n; j++) adj[j] = new ArrayList<>();
+                    IntStream.range(0, wires.length)
+                            .filter(idx -> idx != skipIdx)
+                            .forEach(idx -> {
+                                adj.get(wires[idx][0]).add(wires[idx][1]);
+                                adj.get(wires[idx][1]).add(wires[idx][0]);
+                            });
 
-            for (int j = 0; j < wires.length; j++) {
-                if (i == j) continue; // i번째 간선 단선
-                int u = wires[j][0];
-                int v = wires[j][1];
-                adj[u].add(v);
-                adj[v].add(u);
-            }
-
-            int count = bfs(1, adj, n);
-            int diff = Math.abs(count - (n - count));
-            minDiff = Math.min(minDiff, diff);
-        }
-
-        return minDiff;
+                    int count = bfs(1, adj, n);
+                    return Math.abs(count - (n - count));
+                })
+                .min()
+                .orElse(n);
     }
 
-    private int bfs(int start, List<Integer>[] adj, int n) {
-        Queue<Integer> q = new LinkedList<>();
+    private int bfs(int start, List<List<Integer>> adj, int n) {
+        ArrayDeque<Integer> q = new ArrayDeque<>();
         boolean[] visited = new boolean[n + 1];
 
         q.add(start);
@@ -70,7 +69,7 @@ class Solution {
 
         while (!q.isEmpty()) {
             int cur = q.poll();
-            for (int next : adj[cur]) {
+            for (int next : adj.get(cur)) {
                 if (!visited[next]) {
                     visited[next] = true;
                     cnt++;
@@ -80,6 +79,50 @@ class Solution {
         }
 
         return cnt;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import kotlin.math.abs
+
+class Solution {
+    fun solution(n: Int, wires: Array<IntArray>): Int {
+        return wires.indices.minOf { skipIdx ->
+            val adj = List(n + 1) { mutableListOf<Int>() }
+            wires.forEachIndexed { idx, (u, v) ->
+                if (idx != skipIdx) {
+                    adj[u].add(v)
+                    adj[v].add(u)
+                }
+            }
+            val count = bfs(1, adj, n)
+            abs(count - (n - count))
+        }
+    }
+
+    private fun bfs(start: Int, adj: List<List<Int>>, n: Int): Int {
+        val queue = ArrayDeque<Int>()
+        val visited = BooleanArray(n + 1)
+
+        queue.addLast(start)
+        visited[start] = true
+        var cnt = 1
+
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+            for (next in adj[cur]) {
+                if (!visited[next]) {
+                    visited[next] = true
+                    cnt++
+                    queue.addLast(next)
+                }
+            }
+        }
+
+        return cnt
     }
 }
 ```

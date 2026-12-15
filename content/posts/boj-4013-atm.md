@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 4013] ATM - Java (SCC 강한 연결 요소 & 위상 정렬 DAG DP)"
+title: "[BOJ 4013] ATM - Java / Kotlin (SCC 강한 연결 요소 & 위상 정렬 DAG DP)"
 date: "2021-11-23"
 category: "PS/BOJ"
-tags: ["BOJ","SCC","강한 연결 요소","위상 정렬","DP","Java"]
+tags: ["BOJ","SCC","강한 연결 요소","위상 정렬","DP","Java","Kotlin"]
 summary: "현금 인출기 그래프에서 사이클을 하나의 노드로 묶는 SCC 압축을 수행하고, 위상 정렬 순서로 레스토랑 도달 가능 최대 금액을 구하는 DP"
 ---
 
@@ -34,28 +34,41 @@ summary: "현금 인출기 그래프에서 사이클을 하나의 노드로 묶�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Queue;
+import java.util.Set;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n, m;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] atm;
     static int startNode, p;
     static boolean[] isRestaurant;
 
     static int[] order, sccId;
     static boolean[] finished;
-    static Stack<Integer> stack = new Stack<>();
+    static final Deque<Integer> stack = new ArrayDeque<>();
     static int timer = 1, sccCount = 0;
 
     // SCC 압축 그래프
     static int[] sccAtm;
     static boolean[] sccHasRest;
-    static Set<Integer>[] sccAdj;
+    static List<Set<Integer>> sccAdj;
     static int[] inDegree;
 
     public static void main(String[] args) throws IOException {
@@ -65,19 +78,20 @@ public class Main {
         n = Integer.parseInt(st.nextToken());
         m = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
-            adj[u].add(v);
+            adj.get(u).add(v);
         }
 
         atm = new int[n + 1];
         for (int i = 1; i <= n; i++) {
-            atm[i] = Integer.parseInt(br.readLine());
+            atm[i] = Integer.parseInt(br.readLine().trim());
         }
 
         st = new StringTokenizer(br.readLine());
@@ -109,13 +123,14 @@ public class Main {
         }
 
         // 3. SCC DAG 구축
-        sccAdj = new HashSet[sccCount + 1];
-        for (int i = 1; i <= sccCount; i++) sccAdj[i] = new HashSet<>();
+        sccAdj = IntStream.rangeClosed(0, sccCount)
+                .mapToObj(i -> new HashSet<Integer>())
+                .collect(Collectors.toList());
         inDegree = new int[sccCount + 1];
 
         for (int u = 1; u <= n; u++) {
-            for (int v : adj[u]) {
-                if (sccId[u] != sccId[v] && sccAdj[sccId[u]].add(sccId[v])) {
+            for (int v : adj.get(u)) {
+                if (sccId[u] != sccId[v] && sccAdj.get(sccId[u]).add(sccId[v])) {
                     inDegree[sccId[v]]++;
                 }
             }
@@ -125,11 +140,11 @@ public class Main {
         int startScc = sccId[startNode];
         int[] dp = new int[sccCount + 1];
         boolean[] reachable = new boolean[sccCount + 1];
-        Queue<Integer> q = new LinkedList<>();
+        Queue<Integer> q = new ArrayDeque<>();
 
-        for (int i = 1; i <= sccCount; i++) {
-            if (inDegree[i] == 0) q.add(i);
-        }
+        IntStream.rangeClosed(1, sccCount)
+                .filter(i -> inDegree[i] == 0)
+                .forEach(q::offer);
 
         dp[startScc] = sccAtm[startScc];
         reachable[startScc] = true;
@@ -137,24 +152,23 @@ public class Main {
         while (!q.isEmpty()) {
             int cur = q.poll();
 
-            for (int next : sccAdj[cur]) {
+            for (int next : sccAdj.get(cur)) {
                 if (reachable[cur]) {
                     reachable[next] = true;
                     dp[next] = Math.max(dp[next], dp[cur] + sccAtm[next]);
                 }
                 inDegree[next]--;
                 if (inDegree[next] == 0) {
-                    q.add(next);
+                    q.offer(next);
                 }
             }
         }
 
-        int maxCash = 0;
-        for (int i = 1; i <= sccCount; i++) {
-            if (reachable[i] && sccHasRest[i]) {
-                maxCash = Math.max(maxCash, dp[i]);
-            }
-        }
+        int maxCash = IntStream.rangeClosed(1, sccCount)
+                .filter(i -> reachable[i] && sccHasRest[i])
+                .map(i -> dp[i])
+                .max()
+                .orElse(0);
 
         System.out.println(maxCash);
     }
@@ -164,7 +178,7 @@ public class Main {
         stack.push(u);
         int parent = order[u];
 
-        for (int v : adj[u]) {
+        for (int v : adj.get(u)) {
             if (order[v] == 0) parent = Math.min(parent, dfs(v));
             else if (!finished[v]) parent = Math.min(parent, order[v]);
         }
@@ -181,6 +195,132 @@ public class Main {
 
         return parent;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    val adj = Array(n + 1) { mutableListOf<Int>() }
+    repeat(m) {
+        st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        adj[u].add(v)
+    }
+
+    val atm = IntArray(n + 1)
+    for (i in 1..n) {
+        atm[i] = br.readLine().trim().toInt()
+    }
+
+    st = StringTokenizer(br.readLine())
+    val startNode = st.nextToken().toInt()
+    val p = st.nextToken().toInt()
+
+    val isRestaurant = BooleanArray(n + 1)
+    st = StringTokenizer(br.readLine())
+    repeat(p) {
+        isRestaurant[st.nextToken().toInt()] = true
+    }
+
+    val order = IntArray(n + 1)
+    val sccId = IntArray(n + 1)
+    val finished = BooleanArray(n + 1)
+    val stack = ArrayDeque<Int>()
+    var timer = 1
+    var sccCount = 0
+
+    fun dfs(u: Int): Int {
+        order[u] = timer++
+        stack.addLast(u)
+        var parent = order[u]
+
+        for (v in adj[u]) {
+            if (order[v] == 0) {
+                parent = min(parent, dfs(v))
+            } else if (!finished[v]) {
+                parent = min(parent, order[v])
+            }
+        }
+
+        if (parent == order[u]) {
+            sccCount++
+            while (true) {
+                val node = stack.removeLast()
+                finished[node] = true
+                sccId[node] = sccCount
+                if (node == u) break
+            }
+        }
+        return parent
+    }
+
+    for (i in 1..n) {
+        if (order[i] == 0) dfs(i)
+    }
+
+    val sccAtm = IntArray(sccCount + 1)
+    val sccHasRest = BooleanArray(sccCount + 1)
+    for (i in 1..n) {
+        val id = sccId[i]
+        sccAtm[id] += atm[i]
+        if (isRestaurant[i]) sccHasRest[id] = true
+    }
+
+    val sccAdj = Array(sccCount + 1) { HashSet<Int>() }
+    val inDegree = IntArray(sccCount + 1)
+    for (u in 1..n) {
+        for (v in adj[u]) {
+            if (sccId[u] != sccId[v] && sccAdj[sccId[u]].add(sccId[v])) {
+                inDegree[sccId[v]]++
+            }
+        }
+    }
+
+    val startScc = sccId[startNode]
+    val dp = IntArray(sccCount + 1)
+    val reachable = BooleanArray(sccCount + 1)
+    val q = ArrayDeque<Int>()
+
+    for (i in 1..sccCount) {
+        if (inDegree[i] == 0) q.addLast(i)
+    }
+
+    dp[startScc] = sccAtm[startScc]
+    reachable[startScc] = true
+
+    while (q.isNotEmpty()) {
+        val cur = q.removeFirst()
+        for (next in sccAdj[cur]) {
+            if (reachable[cur]) {
+                reachable[next] = true
+                dp[next] = max(dp[next], dp[cur] + sccAtm[next])
+            }
+            inDegree[next]--
+            if (inDegree[next] == 0) {
+                q.addLast(next)
+            }
+        }
+    }
+
+    val maxCash = (1..sccCount)
+        .filter { reachable[it] && sccHasRest[it] }
+        .fold(0) { acc, i -> max(acc, dp[i]) }
+
+    println(maxCash)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1932] 정수 삼각형 - Java (동적 계획법 바텀업 DP)"
+title: "[BOJ 1932] 정수 삼각형 - Java / Kotlin (동적 계획법 바텀업 DP)"
 date: "2021-09-17"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","삼각형","Java"]
+tags: ["BOJ","DP","동적계획법","삼각형","Java","Kotlin"]
 summary: "삼각형 꼭대기부터 아래로 내려가며 인접한 대각선 왼쪽/오른쪽 중 더 큰 값을 누적하여 바닥에서 최대 합 경로를 구하는 DP 풀이"
 ---
 
@@ -27,23 +27,29 @@ summary: "삼각형 꼭대기부터 아래로 내려가며 인접한 대각선 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        int[][] triangle = new int[n][n];
+        int[][] triangle = new int[n][];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int j = 0; j <= i; j++) {
-                triangle[i][j] = Integer.parseInt(st.nextToken());
-            }
+            triangle[i] = IntStream.rangeClosed(0, i)
+                    .map(j -> Integer.parseInt(st.nextToken()))
+                    .toArray();
         }
 
         for (int i = 1; i < n; i++) {
@@ -58,13 +64,40 @@ public class Main {
             }
         }
 
-        int maxVal = 0;
-        for (int j = 0; j < n; j++) {
-            maxVal = Math.max(maxVal, triangle[n - 1][j]);
-        }
-
+        int maxVal = Arrays.stream(triangle[n - 1]).max().orElse(0);
         System.out.println(maxVal);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val triangle = Array(n) { i ->
+        val st = StringTokenizer(br.readLine())
+        IntArray(i + 1) { st.nextToken().toInt() }
+    }
+
+    for (i in 1 until n) {
+        for (j in 0..i) {
+            triangle[i][j] += when (j) {
+                0 -> triangle[i - 1][j]
+                i -> triangle[i - 1][j - 1]
+                else -> max(triangle[i - 1][j - 1], triangle[i - 1][j])
+            }
+        }
+    }
+
+    println(triangle[n - 1].maxOrNull() ?: 0)
 }
 ```
 

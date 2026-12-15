@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1303] 전쟁 - 전투 - Java (BFS / DFS 연결 요소 뭉치 크기 제곱 합)"
+title: "[BOJ 1303] 전쟁 - 전투 - Java / Kotlin (BFS / DFS 연결 요소 뭉치 크기 제곱 합)"
 date: "2021-08-21"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","DFS","그래프","Java"]
+tags: ["BOJ","BFS","DFS","그래프","Java","Kotlin"]
 summary: "우리 편(W)과 적국(B) 병사들이 상하좌우로 뭉쳐있을 때 N명이 뭉치면 N^2의 위력을 낼 때, BFS로 연결 컴포넌트 크기를 구해 각 진영의 위력 합을 계산"
 ---
 
@@ -28,11 +28,16 @@ summary: "우리 편(W)과 적국(B) 병사들이 상하좌우로 뭉쳐있을 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n, m;
@@ -54,44 +59,84 @@ public class Main {
         }
 
         visited = new boolean[m][n];
-        int whitePower = 0;
-        int bluePower = 0;
+        int[] powers = new int[2]; // [0]: W, [1]: B
 
-        for (int i = 0; i < m; i++) {
-            for (int j = 0; j < n; j++) {
-                if (!visited[i][j]) {
+        IntStream.range(0, m).forEach(i ->
+            IntStream.range(0, n)
+                .filter(j -> !visited[i][j])
+                .forEach(j -> {
                     int count = dfs(i, j, map[i][j]);
                     int power = count * count;
+                    powers[map[i][j] == 'W' ? 0 : 1] += power;
+                })
+        );
 
-                    if (map[i][j] == 'W') {
-                        whitePower += power;
-                    } else {
-                        bluePower += power;
-                    }
-                }
-            }
-        }
-
-        System.out.println(whitePower + " " + bluePower);
+        System.out.println(powers[0] + " " + powers[1]);
     }
 
     private static int dfs(int y, int x, char team) {
         visited[y][x] = true;
-        int count = 1;
-
-        for (int i = 0; i < 4; i++) {
-            int ny = y + dy[i];
-            int nx = x + dx[i];
-
-            if (ny >= 0 && ny < m && nx >= 0 && nx < n) {
-                if (!visited[ny][nx] && map[ny][nx] == team) {
-                    count += dfs(ny, nx, team);
+        return 1 + IntStream.range(0, 4)
+            .map(i -> {
+                int ny = y + dy[i];
+                int nx = x + dx[i];
+                if (ny >= 0 && ny < m && nx >= 0 && nx < n
+                        && !visited[ny][nx] && map[ny][nx] == team) {
+                    return dfs(ny, nx, team);
                 }
+                return 0;
+            })
+            .sum();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt() // 가로 (열)
+    val m = st.nextToken().toInt() // 세로 (행)
+
+    val map = Array(m) { br.readLine().toCharArray() }
+    val visited = Array(m) { BooleanArray(n) }
+    val dy = intArrayOf(-1, 1, 0, 0)
+    val dx = intArrayOf(0, 0, -1, 1)
+
+    fun dfs(y: Int, x: Int, team: Char): Int {
+        visited[y][x] = true
+        var count = 1
+        for (dir in 0 until 4) {
+            val ny = y + dy[dir]
+            val nx = x + dx[dir]
+            if (ny in 0 until m && nx in 0 until n && !visited[ny][nx] && map[ny][nx] == team) {
+                count += dfs(ny, nx, team)
             }
         }
-
-        return count;
+        return count
     }
+
+    var whitePower = 0
+    var bluePower = 0
+
+    for (i in 0 until m) {
+        for (j in 0 until n) {
+            if (!visited[i][j]) {
+                val count = dfs(i, j, map[i][j])
+                val power = count * count
+                if (map[i][j] == 'W') whitePower += power else bluePower += power
+            }
+        }
+    }
+
+    println("$whitePower $bluePower")
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2293] 동전 1 - Java (동적 계획법 중복 방지 1차원 DP)"
+title: "[BOJ 2293] 동전 1 - Java / Kotlin (동적 계획법 중복 방지 1차원 DP)"
 date: "2021-09-18"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "n가지 종류의 동전으로 k원을 만드는 경우의 수를 구할 때, 동전 종류를 바깥쪽 루프로 두어 조합(순서 무관) 중복을 방지하는 1차원 DP 풀이"
 ---
 
@@ -29,11 +29,16 @@ summary: "n가지 종류의 동전으로 k원을 만드는 경우의 수를 구�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -47,14 +52,39 @@ public class Main {
         dp[0] = 1; // 0원을 만드는 경우의 수 1가지 (아무 동전도 안 쓰기)
 
         for (int i = 0; i < n; i++) {
-            int coin = Integer.parseInt(br.readLine());
-            for (int j = coin; j <= k; j++) {
-                dp[j] += dp[j - coin];
-            }
+            int coin = Integer.parseInt(br.readLine().trim());
+            IntStream.rangeClosed(coin, k).forEach(j -> dp[j] += dp[j - coin]);
         }
 
         System.out.println(dp[k]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val dp = IntArray(k + 1)
+    dp[0] = 1
+
+    repeat(n) {
+        val coin = br.readLine().trim().toInt()
+        for (j in coin..k) {
+            dp[j] += dp[j - coin]
+        }
+    }
+
+    println(dp[k])
 }
 ```
 

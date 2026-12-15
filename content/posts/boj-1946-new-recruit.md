@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1946] 신입 사원 - Java (그리디 정렬 & 1차원 커트라인 갱신)"
+title: "[BOJ 1946] 신입 사원 - Java / Kotlin (그리디 정렬 & 1차원 커트라인 갱신)"
 date: "2021-09-13"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","Java"]
+tags: ["BOJ","그리디","정렬","Java","Kotlin"]
 summary: "서류 성적 순위로 지원자들을 정렬한 뒤, 면접 성적의 역대 최고 순위(최솟값)를 갱신하며 다른 모든 지원자에게 뒤처지지 않는 선발 인원을 세는 그리디 풀이"
 ---
 
@@ -29,40 +29,48 @@ summary: "서류 성적 순위로 지원자들을 정렬한 뒤, 면접 성적�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Applicant implements Comparable<Applicant> {
-        int doc, interview;
+    static class Applicant {
+        final int doc;
+        final int interview;
+
         Applicant(int doc, int interview) {
             this.doc = doc;
             this.interview = interview;
-        }
-        @Override
-        public int compareTo(Applicant o) {
-            return this.doc - o.doc; // 서류 순위 오름차순
         }
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
-            int n = Integer.parseInt(br.readLine());
+            int n = Integer.parseInt(br.readLine().trim());
             Applicant[] list = new Applicant[n];
 
             for (int i = 0; i < n; i++) {
                 StringTokenizer st = new StringTokenizer(br.readLine());
-                list[i] = new Applicant(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+                list[i] = new Applicant(
+                        Integer.parseInt(st.nextToken()),
+                        Integer.parseInt(st.nextToken())
+                );
             }
 
-            Arrays.sort(list);
+            // 서류 순위 오름차순 정렬
+            Arrays.sort(list, Comparator.comparingInt(a -> a.doc));
 
             int count = 1; // 서류 1등 선발
             int minInterviewRank = list[0].interview;
@@ -74,11 +82,49 @@ public class Main {
                 }
             }
 
-            sb.append(count).append("\n");
+            sb.append(count).append('\n');
         }
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Applicant(val doc: Int, val interview: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val n = br.readLine().trim().toInt()
+        val list = Array(n) {
+            val st = StringTokenizer(br.readLine())
+            Applicant(st.nextToken().toInt(), st.nextToken().toInt())
+        }.sortedBy { it.doc }
+
+        var count = 1
+        var minInterviewRank = list[0].interview
+
+        for (i in 1 until n) {
+            if (list[i].interview < minInterviewRank) {
+                count++
+                minInterviewRank = list[i].interview
+            }
+        }
+
+        sb.appendLine(count)
+    }
+
+    print(sb)
 }
 ```
 

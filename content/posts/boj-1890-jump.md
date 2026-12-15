@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1890] 점프 - Java (2차원 동적 계획법 DP)"
+title: "[BOJ 1890] 점프 - Java / Kotlin (2차원 동적 계획법 DP)"
 date: "2021-08-22"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "칸에 적힌 수만큼 오른쪽 또는 아래쪽으로만 점프할 수 있을 때, (0, 0)에서 (N-1, N-1)까지 도달 가능한 경로의 총 개수를 long DP로 누적 합산"
 ---
 
@@ -35,41 +35,42 @@ summary: "칸에 적힌 수만큼 오른쪽 또는 아래쪽으로만 점프할 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        int[][] map = new int[n][n];
+        int[][] map = new int[n][];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int j = 0; j < n; j++) {
-                map[i][j] = Integer.parseInt(st.nextToken());
-            }
+            map[i] = IntStream.range(0, n)
+                    .map(j -> Integer.parseInt(st.nextToken()))
+                    .toArray();
         }
 
         // 경로의 수가 2^63 - 1까지 가능하므로 long 타입 필수
         long[][] dp = new long[n][n];
-        dp[0][0] = 1;
+        dp[0][0] = 1L;
 
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                if (dp[i][j] == 0) continue;
-                if (i == n - 1 && j == n - 1) continue; // 종점 도착
+                if (dp[i][j] == 0 || (i == n - 1 && j == n - 1)) continue;
 
                 int jump = map[i][j];
-
-                // 오른쪽 점프
                 if (j + jump < n) {
                     dp[i][j + jump] += dp[i][j];
                 }
-                // 아래쪽 점프
                 if (i + jump < n) {
                     dp[i + jump][j] += dp[i][j];
                 }
@@ -78,6 +79,43 @@ public class Main {
 
         System.out.println(dp[n - 1][n - 1]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val map = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        IntArray(n) { st.nextToken().toInt() }
+    }
+
+    val dp = Array(n) { LongArray(n) }
+    dp[0][0] = 1L
+
+    for (i in 0 until n) {
+        for (j in 0 until n) {
+            if (dp[i][j] == 0L || (i == n - 1 && j == n - 1)) continue
+
+            val jump = map[i][j]
+            if (j + jump < n) {
+                dp[i][j + jump] += dp[i][j]
+            }
+            if (i + jump < n) {
+                dp[i + jump][j] += dp[i][j]
+            }
+        }
+    }
+
+    println(dp[n - 1][n - 1])
 }
 ```
 

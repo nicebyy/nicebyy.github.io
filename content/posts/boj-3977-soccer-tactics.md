@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 3977] 축구 전술 - Java (SCC 강한 연결 요소 & 진입차수 0 판별)"
+title: "[BOJ 3977] 축구 전술 - Java / Kotlin (SCC 강한 연결 요소 & 진입차수 0 판별)"
 date: "2021-11-25"
 category: "PS/BOJ"
-tags: ["BOJ","SCC","강한 연결 요소","타잔","위상 정렬","Java"]
+tags: ["BOJ","SCC","강한 연결 요소","타잔","위상 정렬","Java","Kotlin"]
 summary: "모든 구역에 도달할 수 있는 시작 구역을 찾기 위해, SCC 압축 후 진입차수(in-degree)가 0인 컴포넌트가 유일한지 판별하는 문제"
 ---
 
@@ -34,23 +34,33 @@ summary: "모든 구역에 도달할 수 있는 시작 구역을 찾기 위해, 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n, m;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] order, sccId;
     static boolean[] finished;
-    static Stack<Integer> stack;
+    static Deque<Integer> stack;
     static int timer, sccCount;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
@@ -64,20 +74,21 @@ public class Main {
             n = Integer.parseInt(st.nextToken());
             m = Integer.parseInt(st.nextToken());
 
-            adj = new ArrayList[n];
-            for (int i = 0; i < n; i++) adj[i] = new ArrayList<>();
+            adj = IntStream.range(0, n)
+                    .mapToObj(i -> new ArrayList<Integer>())
+                    .collect(Collectors.toList());
 
             for (int i = 0; i < m; i++) {
                 st = new StringTokenizer(br.readLine());
                 int u = Integer.parseInt(st.nextToken());
                 int v = Integer.parseInt(st.nextToken());
-                adj[u].add(v);
+                adj.get(u).add(v);
             }
 
             order = new int[n];
             sccId = new int[n];
             finished = new boolean[n];
-            stack = new Stack<>();
+            stack = new ArrayDeque<>();
             timer = 1;
             sccCount = 0;
 
@@ -89,32 +100,27 @@ public class Main {
             // 2. SCC 그래프 진입차수(in-degree) 계산
             int[] inDegree = new int[sccCount + 1];
             for (int u = 0; u < n; u++) {
-                for (int v : adj[u]) {
+                for (int v : adj.get(u)) {
                     if (sccId[u] != sccId[v]) {
                         inDegree[sccId[v]]++;
                     }
                 }
             }
 
-            // 3. in-degree가 0인 SCC 카운트
-            int zeroInCount = 0;
-            int targetScc = -1;
-            for (int i = 1; i <= sccCount; i++) {
-                if (inDegree[i] == 0) {
-                    zeroInCount++;
-                    targetScc = i;
-                }
-            }
+            // 3. in-degree가 0인 SCC 수집
+            List<Integer> zeroInSccs = IntStream.rangeClosed(1, sccCount)
+                    .filter(i -> inDegree[i] == 0)
+                    .boxed()
+                    .collect(Collectors.toList());
 
             // 4. 결과 판정
-            if (zeroInCount != 1) {
+            if (zeroInSccs.size() != 1) {
                 sb.append("Confused\n");
             } else {
-                for (int i = 0; i < n; i++) {
-                    if (sccId[i] == targetScc) {
-                        sb.append(i).append("\n");
-                    }
-                }
+                int targetScc = zeroInSccs.get(0);
+                IntStream.range(0, n)
+                        .filter(i -> sccId[i] == targetScc)
+                        .forEach(i -> sb.append(i).append("\n"));
             }
             sb.append("\n");
         }
@@ -127,7 +133,7 @@ public class Main {
         stack.push(u);
         int parent = order[u];
 
-        for (int v : adj[u]) {
+        for (int v : adj.get(u)) {
             if (order[v] == 0) parent = Math.min(parent, dfs(v));
             else if (!finished[v]) parent = Math.min(parent, order[v]);
         }
@@ -144,6 +150,101 @@ public class Main {
 
         return parent;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        var line = br.readLine()
+        while (line != null && line.trim().isEmpty()) {
+            line = br.readLine()
+        }
+        if (line == null) return@repeat
+
+        var st = StringTokenizer(line)
+        val n = st.nextToken().toInt()
+        val m = st.nextToken().toInt()
+
+        val adj = Array(n) { mutableListOf<Int>() }
+        repeat(m) {
+            st = StringTokenizer(br.readLine())
+            val u = st.nextToken().toInt()
+            val v = st.nextToken().toInt()
+            adj[u].add(v)
+        }
+
+        val order = IntArray(n)
+        val sccId = IntArray(n)
+        val finished = BooleanArray(n)
+        val stack = ArrayDeque<Int>()
+        var timer = 1
+        var sccCount = 0
+
+        fun dfs(u: Int): Int {
+            order[u] = timer++
+            stack.addLast(u)
+            var parent = order[u]
+
+            for (v in adj[u]) {
+                if (order[v] == 0) {
+                    parent = min(parent, dfs(v))
+                } else if (!finished[v]) {
+                    parent = min(parent, order[v])
+                }
+            }
+
+            if (parent == order[u]) {
+                sccCount++
+                while (true) {
+                    val node = stack.removeLast()
+                    finished[node] = true
+                    sccId[node] = sccCount
+                    if (node == u) break
+                }
+            }
+            return parent
+        }
+
+        for (i in 0 until n) {
+            if (order[i] == 0) dfs(i)
+        }
+
+        val inDegree = IntArray(sccCount + 1)
+        for (u in 0 until n) {
+            for (v in adj[u]) {
+                if (sccId[u] != sccId[v]) {
+                    inDegree[sccId[v]]++
+                }
+            }
+        }
+
+        val zeroInSccs = (1..sccCount).filter { inDegree[it] == 0 }
+        if (zeroInSccs.size != 1) {
+            sb.append("Confused\n")
+        } else {
+            val targetScc = zeroInSccs[0]
+            for (i in 0 until n) {
+                if (sccId[i] == targetScc) {
+                    sb.append(i).append('\n')
+                }
+            }
+        }
+        sb.append('\n')
+    }
+
+    print(sb)
 }
 ```
 

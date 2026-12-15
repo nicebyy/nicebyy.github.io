@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 15681] 트리와 쿼리 - Java (트리 DP & 서브트리 정점 수 메모이제이션)"
+title: "[BOJ 15681] 트리와 쿼리 - Java / Kotlin (트리 DP & 서브트리 정점 수 메모이제이션)"
 date: "2021-11-10"
 category: "PS/BOJ"
-tags: ["BOJ","트리","트리DP","DFS","Java"]
+tags: ["BOJ","트리","트리DP","DFS","Java","Kotlin"]
 summary: "루트가 있는 트리에서 후위 순회 DFS를 통해 각 정점을 루트로 하는 서브트리의 크기를 $O(V)$에 전처리하고 $O(1)$ 쿼리를 처리하는 트리 DP 풀이"
 ---
 
@@ -29,15 +29,23 @@ summary: "루트가 있는 트리에서 후위 순회 DFS를 통해 각 정점�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n, r, q;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] subSize;
     static boolean[] visited;
 
@@ -49,15 +57,16 @@ public class Main {
         r = Integer.parseInt(st.nextToken());
         q = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+            .<List<Integer>>mapToObj(i -> new ArrayList<>())
+            .collect(Collectors.toList());
 
         for (int i = 0; i < n - 1; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
-            adj[u].add(v);
-            adj[v].add(u);
+            adj.get(u).add(v);
+            adj.get(v).add(u);
         }
 
         subSize = new int[n + 1];
@@ -69,7 +78,7 @@ public class Main {
         // 2. 쿼리 O(1) 처리
         StringBuilder sb = new StringBuilder();
         while (q-- > 0) {
-            int queryNode = Integer.parseInt(br.readLine());
+            int queryNode = Integer.parseInt(br.readLine().trim());
             sb.append(subSize[queryNode]).append("\n");
         }
 
@@ -78,16 +87,59 @@ public class Main {
 
     static int dfs(int u) {
         visited[u] = true;
-        subSize[u] = 1; // 자기 자신 포함
-
-        for (int v : adj[u]) {
-            if (!visited[v]) {
-                subSize[u] += dfs(v);
-            }
-        }
+        subSize[u] = 1 + adj.get(u).stream()
+            .filter(v -> !visited[v])
+            .mapToInt(Main::dfs)
+            .sum();
 
         return subSize[u];
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val r = st.nextToken().toInt()
+    val q = st.nextToken().toInt()
+
+    val adj = List(n + 1) { mutableListOf<Int>() }
+    repeat(n - 1) {
+        st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        adj[u].add(v)
+        adj[v].add(u)
+    }
+
+    val subSize = IntArray(n + 1)
+    val visited = BooleanArray(n + 1)
+
+    fun dfs(u: Int): Int {
+        visited[u] = true
+        subSize[u] = 1 + adj[u]
+            .filter { !visited[it] }
+            .sumOf { dfs(it) }
+        return subSize[u]
+    }
+
+    dfs(r)
+
+    val sb = StringBuilder()
+    repeat(q) {
+        val queryNode = br.readLine().trim().toInt()
+        sb.append(subSize[queryNode]).append('\n')
+    }
+    print(sb)
 }
 ```
 

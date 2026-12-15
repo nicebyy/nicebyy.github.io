@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 양과 늑대 (Level 3, Java) - 방문 가능 후보 리스트 기반 상태 DFS'
+title: '[프로그래머스] 양과 늑대 (Level 3, Java / Kotlin) - 방문 가능 후보 리스트 기반 상태 DFS'
 date: '2022-02-08'
 category: PS/Programmers
 tags:
@@ -9,6 +9,7 @@ tags:
   - 트리
   - 카카오기출
   - Java
+  - Kotlin
   - Level 3
 summary: >-
   2022 카카오 블라인드 공채 기출 '양과 늑대' 문제에서 부모 노드를 다시 거슬러 올라갈 수 있는 트리 탐색 특성을 해결하기 위해, 현재 방문 가능한 후보 노드 집합(nextPlan)을 상태로 전달하는 DFS 풀이를 정리합니다.
@@ -47,32 +48,30 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.IntStream;
+import java.util.*;
+import java.util.stream.*;
 
 class Solution {
 
-    ArrayList<ArrayList<Integer>> graph;
-    int answer;
-    int[] info;
+    private List<List<Integer>> graph;
+    private int answer;
+    private int[] info;
 
     public int solution(int[] info, int[][] edges) {
         initGraph(info, edges);
         answer = 0;
 
-        List<Integer> plan = new ArrayList<>();
-        plan.add(0);
-        dfs(0, 0, 0, plan);
+        dfs(0, 0, 0, List.of(0));
 
         return answer;
     }
 
-    public void dfs(int cur, int sheep, int wolf, List<Integer> curPlan) {
+    private void dfs(int cur, int sheep, int wolf, List<Integer> curPlan) {
         if (info[cur] == 0) {
             sheep++;
         } else {
@@ -86,9 +85,11 @@ class Solution {
         answer = Math.max(sheep, answer);
 
         // 현재 방문 가능한 후보 목록 갱신: 자기 자신 제거 + 현재 노드의 자식 노드 추가
-        List<Integer> nextPlan = new ArrayList<>(curPlan);
-        nextPlan.remove((Integer) cur);
-        nextPlan.addAll(graph.get(cur));
+        List<Integer> nextPlan = Stream.concat(
+                        curPlan.stream().filter(node -> node != cur),
+                        graph.get(cur).stream()
+                )
+                .collect(Collectors.toList());
 
         for (Integer next : nextPlan) {
             dfs(next, sheep, wolf, nextPlan);
@@ -96,9 +97,9 @@ class Solution {
     }
 
     private void initGraph(int[] info, int[][] edges) {
-        graph = new ArrayList<>();
-        IntStream.range(0, info.length)
-                .forEach(e -> graph.add(new ArrayList<>()));
+        graph = IntStream.range(0, info.length)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
 
         Arrays.stream(edges)
                 .forEach(e -> graph.get(e[0]).add(e[1]));
@@ -108,6 +109,39 @@ class Solution {
 ```
 
 > **참고**: `visited[bitmask]`를 추가로 두어 동일한 방문 노드 집합(`mask`)을 중복 방문하지 않도록 가지치기하면, `17`개 노드에서도 상태 수를 최대 `2^17` 이하로 제한해 훨씬 빠르게 동작합니다.
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private lateinit var graph: List<MutableList<Int>>
+    private lateinit var nodeInfo: IntArray
+    private var answer = 0
+
+    fun solution(info: IntArray, edges: Array<IntArray>): Int {
+        graph = List(info.size) { mutableListOf() }
+        edges.forEach { (parent, child) -> graph[parent].add(child) }
+        nodeInfo = info
+        answer = 0
+
+        dfs(0, 0, 0, listOf(0))
+        return answer
+    }
+
+    private fun dfs(cur: Int, sheep: Int, wolf: Int, curPlan: List<Int>) {
+        val nextSheep = if (nodeInfo[cur] == 0) sheep + 1 else sheep
+        val nextWolf = if (nodeInfo[cur] == 1) wolf + 1 else wolf
+
+        if (nextWolf >= nextSheep) return
+        answer = maxOf(answer, nextSheep)
+
+        val nextPlan = curPlan.filter { it != cur } + graph[cur]
+        for (next in nextPlan) {
+            dfs(next, nextSheep, nextWolf, nextPlan)
+        }
+    }
+}
+```
 
 ---
 

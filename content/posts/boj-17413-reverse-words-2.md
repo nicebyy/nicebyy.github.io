@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 17413] 단어 뒤집기 2 (Java) - 상태 플래그와 StringBuilder를 활용한 O(N) 파싱'
+title: '[BOJ 17413] 단어 뒤집기 2 (Java / Kotlin) - 상태 플래그와 StringBuilder를 활용한 O(N) 파싱'
 date: '2022-05-05'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - 파싱
   - Java
+  - Kotlin
   - Silver III
 summary: >-
   백준 17413번(단어 뒤집기 2) 문제에서 <태그> 내부 문자열은 유지하고 태그 외부 단어만 공백과 태그 경계에서 뒤집어 출력하는 O(N) 문자열 파싱 풀이를 정리합니다.
@@ -42,7 +43,9 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
@@ -92,6 +95,42 @@ public class Main {
 ```
 
 > **개선 포인트**: `br.readLine().split("")`로 길이 `100,000`짜리 `String[]` 배열을 만드는 대신 `input.charAt(i)`로 순회하고, `new StringBuilder()`를 매번 새로 할당하는 대신 `reverseStr.setLength(0)`으로 버퍼를 재사용하면 불필요한 GC와 메모리 사용량을 크게 줄일 수 있습니다.
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val input = br.readLine()
+
+    var inTag = false
+    val sb = StringBuilder()
+    val word = StringBuilder()
+
+    for (ch in input) {
+        when {
+            ch == '<' -> {
+                sb.append(word.reverse()).append(ch)
+                word.setLength(0)
+                inTag = true
+            }
+            ch == '>' -> {
+                sb.append(ch)
+                inTag = false
+            }
+            inTag -> sb.append(ch)
+            ch == ' ' -> {
+                sb.append(word.reverse()).append(ch)
+                word.setLength(0)
+            }
+            else -> word.append(ch)
+        }
+    }
+
+    sb.append(word.reverse())
+    println(sb)
+}
+```
 
 ---
 

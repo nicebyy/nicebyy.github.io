@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 3055] 탈출 - Java (너비 우선 탐색 BFS & 동시 시뮬레이션)"
+title: "[BOJ 3055] 탈출 - Java / Kotlin (너비 우선 탐색 BFS & 동시 시뮬레이션)"
 date: "2021-11-07"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","너비우선탐색","시뮬레이션","그래프","Java"]
+tags: ["BOJ","BFS","너비우선탐색","시뮬레이션","그래프","Java","Kotlin"]
 summary: "매 분마다 물이 먼저 번진 뒤 고슴도치가 이동 가능한 인접 칸으로 피신하며 비버의 굴로 탈출하는 최단 시간 2중 BFS 풀이"
 ---
 
@@ -24,24 +24,31 @@ summary: "매 분마다 물이 먼저 번진 뒤 고슴도치가 이동 가능�
 ### 물 번짐 우선의 원칙
 - 문제의 핵심 조건: **"고슴도치는 물이 찰 예정인 칸으로 이동할 수 없다."**
 - 따라서 각 턴마다 **물이 먼저 1칸씩 번진 뒤, 고슴도치가 이동**해야 합니다.
-- 큐 2개(`waterQ`, `hedgehogQ`)를 두고 턴 단위(레벨 단위)로 BFS를 교대로 수행합니다.
+- 큐 2개(`waterQ`, `hedgeQ`)를 두고 턴 단위(레벨 단위)로 BFS를 교대로 수행합니다.
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Queue;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int r, c;
     static char[][] map;
-    static Queue<int[]> waterQ = new LinkedList<>();
-    static Queue<int[]> hedgeQ = new LinkedList<>();
+    static final Queue<int[]> waterQ = new ArrayDeque<>();
+    static final Queue<int[]> hedgeQ = new ArrayDeque<>();
     static boolean[][] visited;
-    static int[] dx = {1, -1, 0, 0};
-    static int[] dy = {0, 0, 1, -1};
+    static final int[] dx = {1, -1, 0, 0};
+    static final int[] dy = {0, 0, 1, -1};
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -54,24 +61,21 @@ public class Main {
         visited = new boolean[r][c];
 
         for (int i = 0; i < r; i++) {
-            String line = br.readLine();
-            for (int j = 0; j < c; j++) {
-                map[i][j] = line.charAt(j);
-                if (map[i][j] == '*') {
-                    waterQ.add(new int[]{i, j});
-                } else if (map[i][j] == 'S') {
-                    hedgeQ.add(new int[]{i, j, 0});
-                    visited[i][j] = true;
+            String line = br.readLine().trim();
+            final int row = i;
+            IntStream.range(0, c).forEach(col -> {
+                map[row][col] = line.charAt(col);
+                if (map[row][col] == '*') {
+                    waterQ.offer(new int[]{row, col});
+                } else if (map[row][col] == 'S') {
+                    hedgeQ.offer(new int[]{row, col, 0});
+                    visited[row][col] = true;
                 }
-            }
+            });
         }
 
         int result = bfs();
-        if (result == -1) {
-            System.out.println("KAKTUS");
-        } else {
-            System.out.println(result);
-        }
+        System.out.println(result == -1 ? "KAKTUS" : result);
     }
 
     static int bfs() {
@@ -85,7 +89,7 @@ public class Main {
                     int ny = cur[1] + dy[d];
                     if (nx >= 0 && nx < r && ny >= 0 && ny < c && map[nx][ny] == '.') {
                         map[nx][ny] = '*';
-                        waterQ.add(new int[]{nx, ny});
+                        waterQ.offer(new int[]{nx, ny});
                     }
                 }
             }
@@ -106,7 +110,7 @@ public class Main {
                         }
                         if (map[nx][ny] == '.' && !visited[nx][ny]) {
                             visited[nx][ny] = true;
-                            hedgeQ.add(new int[]{nx, ny, time + 1});
+                            hedgeQ.offer(new int[]{nx, ny, time + 1});
                         }
                     }
                 }
@@ -115,6 +119,80 @@ public class Main {
 
         return -1; // 도달 불가
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Pos(val x: Int, val y: Int, val time: Int = 0)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val r = st.nextToken().toInt()
+    val c = st.nextToken().toInt()
+
+    val map = Array(r) { CharArray(c) }
+    val visited = Array(r) { BooleanArray(c) }
+    val waterQ = ArrayDeque<Pos>()
+    val hedgeQ = ArrayDeque<Pos>()
+
+    for (i in 0 until r) {
+        val line = br.readLine().trim()
+        for (j in 0 until c) {
+            map[i][j] = line[j]
+            when (map[i][j]) {
+                '*' -> waterQ.addLast(Pos(i, j))
+                'S' -> {
+                    hedgeQ.addLast(Pos(i, j, 0))
+                    visited[i][j] = true
+                }
+            }
+        }
+    }
+
+    val dx = intArrayOf(1, -1, 0, 0)
+    val dy = intArrayOf(0, 0, 1, -1)
+
+    fun bfs(): Int {
+        while (hedgeQ.isNotEmpty()) {
+            repeat(waterQ.size) {
+                val cur = waterQ.removeFirst()
+                for (d in 0 until 4) {
+                    val nx = cur.x + dx[d]
+                    val ny = cur.y + dy[d]
+                    if (nx in 0 until r && ny in 0 until c && map[nx][ny] == '.') {
+                        map[nx][ny] = '*'
+                        waterQ.addLast(Pos(nx, ny))
+                    }
+                }
+            }
+
+            repeat(hedgeQ.size) {
+                val cur = hedgeQ.removeFirst()
+                for (d in 0 until 4) {
+                    val nx = cur.x + dx[d]
+                    val ny = cur.y + dy[d]
+                    if (nx in 0 until r && ny in 0 until c) {
+                        if (map[nx][ny] == 'D') return cur.time + 1
+                        if (map[nx][ny] == '.' && !visited[nx][ny]) {
+                            visited[nx][ny] = true
+                            hedgeQ.addLast(Pos(nx, ny, cur.time + 1))
+                        }
+                    }
+                }
+            }
+        }
+        return -1
+    }
+
+    val result = bfs()
+    println(if (result == -1) "KAKTUS" else result)
 }
 ```
 

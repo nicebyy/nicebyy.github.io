@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1365] 꼬인 전깃줄 - Java (LIS 이분 탐색 Binary Search O(N log N))"
+title: "[BOJ 1365] 꼬인 전깃줄 - Java / Kotlin (LIS 이분 탐색 Binary Search O(N log N))"
 date: "2021-09-24"
 category: "PS/BOJ"
-tags: ["BOJ","LIS","이분탐색","그리디","Java"]
+tags: ["BOJ","LIS","이분탐색","그리디","Java","Kotlin"]
 summary: "전깃줄이 서로 꼬이지 않으려면 연결 번호가 증가 수열을 이루어야 하므로, O(N log N) 이분 탐색(lower bound) LIS를 구해 N - LIS_len을 잘라내는 풀이"
 ---
 
@@ -28,24 +28,32 @@ summary: "전깃줄이 서로 꼬이지 않으려면 연결 번호가 증가 수
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
+
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int[] arr = IntStream.range(0, n)
+            .map(i -> Integer.parseInt(st.nextToken()))
+            .toArray();
 
         int[] lis = new int[n];
         int len = 0;
 
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            int val = Integer.parseInt(st.nextToken());
-
+        for (int val : arr) {
             int idx = Arrays.binarySearch(lis, 0, len, val);
             if (idx < 0) idx = -(idx + 1);
 
@@ -55,6 +63,33 @@ public class Main {
 
         System.out.println(n - len);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val st = StringTokenizer(br.readLine())
+
+    val arr = IntArray(n) { st.nextToken().toInt() }
+    val lis = IntArray(n)
+    var len = 0
+
+    for (value in arr) {
+        var idx = lis.binarySearch(value, 0, len)
+        if (idx < 0) idx = -(idx + 1)
+        lis[idx] = value
+        if (idx == len) len++
+    }
+
+    println(n - len)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2109] 순회강연 - Java (그리디 & 우선순위 큐)"
+title: "[BOJ 2109] 순회강연 - Java / Kotlin (그리디 & 우선순위 큐)"
 date: "2021-11-25"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","정렬","Java"]
+tags: ["BOJ","그리디","우선순위 큐","정렬","Java","Kotlin"]
 summary: "제한 날짜가 급한 순서로 정렬 후, 날짜별 최대 강연료를 최소 힙(PriorityQueue)으로 유지하며 최적의 강연을 선택하는 그리디 풀이"
 ---
 
@@ -42,60 +42,95 @@ flowchart TD
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Lecture implements Comparable<Lecture> {
-        int pay, day;
+    static class Lecture {
+        final int pay;
+        final int day;
 
         Lecture(int pay, int day) {
             this.pay = pay;
             this.day = day;
         }
-
-        @Override
-        public int compareTo(Lecture o) {
-            if (this.day == o.day) {
-                return o.pay - this.pay;
-            }
-            return this.day - o.day; // 기한 오름차순 정렬
-        }
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
         Lecture[] lectures = new Lecture[n];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            lectures[i] = new Lecture(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+            lectures[i] = new Lecture(
+                    Integer.parseInt(st.nextToken()),
+                    Integer.parseInt(st.nextToken())
+            );
         }
 
-        Arrays.sort(lectures);
+        // 기한 오름차순, 기한이 같으면 강연료 내림차순 정렬
+        Arrays.sort(
+                lectures,
+                Comparator.comparingInt((Lecture l) -> l.day)
+                        .thenComparing(Comparator.comparingInt((Lecture l) -> l.pay).reversed())
+        );
 
         // 강연료를 담을 최소 힙
         PriorityQueue<Integer> pq = new PriorityQueue<>();
 
         for (Lecture lec : lectures) {
-            pq.add(lec.pay);
+            pq.offer(lec.pay);
             // 선택된 강연 수가 기한을 넘어가면 가장 싼 강연을 포기
             if (pq.size() > lec.day) {
                 pq.poll();
             }
         }
 
-        int total = 0;
-        while (!pq.isEmpty()) {
-            total += pq.poll();
-        }
-
+        int total = pq.stream().mapToInt(Integer::intValue).sum();
         System.out.println(total);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Lecture(val pay: Int, val day: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val lectures = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        Lecture(st.nextToken().toInt(), st.nextToken().toInt())
+    }.sortedWith(compareBy<Lecture> { it.day }.thenByDescending { it.pay })
+
+    val pq = PriorityQueue<Int>()
+    for (lec in lectures) {
+        pq.offer(lec.pay)
+        if (pq.size > lec.day) {
+            pq.poll()
+        }
+    }
+
+    println(pq.sum())
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2579] 계단 오르기 - Java (연속 3계단 방지 동적 계획법)"
+title: "[BOJ 2579] 계단 오르기 - Java / Kotlin (연속 3계단 방지 동적 계획법)"
 date: "2021-09-16"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "연속된 세 계단을 밟을 수 없고 마지막 계단을 반드시 밟아야 할 때, 1칸 전+2칸 전 또는 2칸 전에서 도약하는 2가지 전이를 고려한 DP 풀이"
 ---
 
@@ -29,20 +29,24 @@ summary: "연속된 세 계단을 밟을 수 없고 마지막 계단을 반드�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
         int[] score = new int[n + 1];
         for (int i = 1; i <= n; i++) {
-            score[i] = Integer.parseInt(br.readLine());
+            score[i] = Integer.parseInt(br.readLine().trim());
         }
 
         if (n == 1) {
@@ -54,12 +58,43 @@ public class Main {
         dp[1] = score[1];
         dp[2] = score[1] + score[2];
 
-        for (int i = 3; i <= n; i++) {
-            dp[i] = Math.max(dp[i - 2], dp[i - 3] + score[i - 1]) + score[i];
-        }
+        IntStream.rangeClosed(3, n)
+                .forEach(i -> dp[i] = Math.max(dp[i - 2], dp[i - 3] + score[i - 1]) + score[i]);
 
         System.out.println(dp[n]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val score = IntArray(n + 1)
+    for (i in 1..n) {
+        score[i] = br.readLine().trim().toInt()
+    }
+
+    if (n == 1) {
+        println(score[1])
+        return
+    }
+
+    val dp = IntArray(n + 1)
+    dp[1] = score[1]
+    dp[2] = score[1] + score[2]
+
+    (3..n).forEach { i ->
+        dp[i] = max(dp[i - 2], dp[i - 3] + score[i - 1]) + score[i]
+    }
+
+    println(dp[n])
 }
 ```
 

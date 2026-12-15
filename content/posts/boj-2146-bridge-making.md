@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2146] 다리 만들기 - Java (BFS 섬 라벨링 & 최단 다리 건설)"
+title: "[BOJ 2146] 다리 만들기 - Java / Kotlin (BFS 섬 라벨링 & 최단 다리 건설)"
 date: "2021-10-14"
 category: "PS/BOJ"
-tags: ["BOJ","BFS","그래프","최단거리","Java"]
+tags: ["BOJ","BFS","그래프","최단거리","Java","Kotlin"]
 summary: "DFS/BFS로 각 섬을 고유 번호로 라벨링한 뒤, 모든 섬의 해안선에서 동시 멀티 소스 BFS를 확장하여 서로 다른 섬을 잇는 가장 짧은 다리 길이를 구하는 풀이"
 ---
 
@@ -32,30 +32,37 @@ summary: "DFS/BFS로 각 섬을 고유 번호로 라벨링한 뒤, 모든 섬의
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
     static int[][] map;
     static boolean[][] visited;
-    static int[] dx = {1, -1, 0, 0};
-    static int[] dy = {0, 0, 1, -1};
+    static final int[] dx = {1, -1, 0, 0};
+    static final int[] dy = {0, 0, 1, -1};
     static int minBridge = Integer.MAX_VALUE;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
-        map = new int[n][n];
+        n = Integer.parseInt(br.readLine().trim());
+        map = new int[n][];
 
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int j = 0; j < n; j++) {
-                map[i][j] = Integer.parseInt(st.nextToken());
-            }
+            map[i] = IntStream.range(0, n)
+                    .map(j -> Integer.parseInt(st.nextToken()))
+                    .toArray();
         }
 
         // 1. 섬 라벨링 (2번부터 번호 부여)
@@ -82,8 +89,8 @@ public class Main {
     }
 
     static void labelIsland(int startX, int startY, int id) {
-        Queue<int[]> q = new LinkedList<>();
-        q.add(new int[]{startX, startY});
+        Deque<int[]> q = new ArrayDeque<>();
+        q.offer(new int[]{startX, startY});
         visited[startX][startY] = true;
         map[startX][startY] = id;
 
@@ -92,22 +99,20 @@ public class Main {
             for (int d = 0; d < 4; d++) {
                 int nx = cur[0] + dx[d];
                 int ny = cur[1] + dy[d];
-                if (nx >= 0 && nx < n && ny >= 0 && ny < n) {
-                    if (map[nx][ny] == 1 && !visited[nx][ny]) {
-                        visited[nx][ny] = true;
-                        map[nx][ny] = id;
-                        q.add(new int[]{nx, ny});
-                    }
+                if (nx >= 0 && nx < n && ny >= 0 && ny < n && map[nx][ny] == 1 && !visited[nx][ny]) {
+                    visited[nx][ny] = true;
+                    map[nx][ny] = id;
+                    q.offer(new int[]{nx, ny});
                 }
             }
         }
     }
 
     static void findBridge(int startX, int startY, int myIsland) {
-        Queue<int[]> q = new LinkedList<>();
+        Deque<int[]> q = new ArrayDeque<>();
         boolean[][] v = new boolean[n][n];
 
-        q.add(new int[]{startX, startY, 0});
+        q.offer(new int[]{startX, startY, 0});
         v[startX][startY] = true;
 
         while (!q.isEmpty()) {
@@ -131,12 +136,106 @@ public class Main {
 
                     // 바다인 경우 계속 다리 건설
                     if (map[nx][ny] == 0) {
-                        q.add(new int[]{nx, ny, dist + 1});
+                        q.offer(new int[]{nx, ny, dist + 1});
                     }
                 }
             }
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.min
+
+data class Point(val x: Int, val y: Int, val dist: Int = 0)
+
+private val dx = intArrayOf(1, -1, 0, 0)
+private val dy = intArrayOf(0, 0, 1, -1)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val map = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        IntArray(n) { st.nextToken().toInt() }
+    }
+
+    val visited = Array(n) { BooleanArray(n) }
+    var islandId = 2
+
+    fun labelIsland(startX: Int, startY: Int, id: Int) {
+        val queue = ArrayDeque<Point>()
+        queue.addLast(Point(startX, startY))
+        visited[startX][startY] = true
+        map[startX][startY] = id
+
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+            for (d in 0 until 4) {
+                val nx = cur.x + dx[d]
+                val ny = cur.y + dy[d]
+                if (nx in 0 until n && ny in 0 until n && map[nx][ny] == 1 && !visited[nx][ny]) {
+                    visited[nx][ny] = true
+                    map[nx][ny] = id
+                    queue.addLast(Point(nx, ny))
+                }
+            }
+        }
+    }
+
+    for (i in 0 until n) {
+        for (j in 0 until n) {
+            if (map[i][j] == 1 && !visited[i][j]) {
+                labelIsland(i, j, islandId++)
+            }
+        }
+    }
+
+    var minBridge = Int.MAX_VALUE
+
+    fun findBridge(startX: Int, startY: Int, myIsland: Int) {
+        val queue = ArrayDeque<Point>()
+        val seen = Array(n) { BooleanArray(n) }
+        queue.addLast(Point(startX, startY, 0))
+        seen[startX][startY] = true
+
+        while (queue.isNotEmpty()) {
+            val (x, y, dist) = queue.removeFirst()
+            if (dist >= minBridge) break
+
+            for (d in 0 until 4) {
+                val nx = x + dx[d]
+                val ny = y + dy[d]
+                if (nx in 0 until n && ny in 0 until n && !seen[nx][ny]) {
+                    seen[nx][ny] = true
+                    if (map[nx][ny] > 0 && map[nx][ny] != myIsland) {
+                        minBridge = min(minBridge, dist)
+                        return
+                    }
+                    if (map[nx][ny] == 0) {
+                        queue.addLast(Point(nx, ny, dist + 1))
+                    }
+                }
+            }
+        }
+    }
+
+    for (i in 0 until n) {
+        for (j in 0 until n) {
+            if (map[i][j] > 1) {
+                findBridge(i, j, map[i][j])
+            }
+        }
+    }
+
+    println(minBridge)
 }
 ```
 

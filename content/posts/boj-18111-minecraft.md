@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 18111] 마인크래프트 (Java) - 높이 범위 최적화 완전 탐색(Brute Force)'
+title: '[BOJ 18111] 마인크래프트 (Java / Kotlin) - 높이 범위 최적화 완전 탐색(Brute Force)'
 date: '2022-04-20'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - 브루트포스
   - 구현
   - Java
+  - Kotlin
   - Silver II
 summary: >-
   백준 18111번(마인크래프트) 문제에서 땅의 최소·최대 높이 범위(fromHeight ~ toHeight)로 탐색 구간을 좁히고, 인벤토리 잔여 블록 조건과 최소 시간 타이브레이킹(가장 높은 땅)을 처리하는 풀이를 정리합니다.
@@ -53,14 +54,16 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
 
@@ -71,20 +74,19 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        h = input[0];
-        w = input[1];
-        b = input[2];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        h = Integer.parseInt(st.nextToken());
+        w = Integer.parseInt(st.nextToken());
+        b = Integer.parseInt(st.nextToken());
         map = new int[h][w];
 
         for (int y = 0; y < h; y++) {
-            map[y] = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            fromHeight = Math.min(stream(map[y]).min().getAsInt(), fromHeight);
-            toHeight = Math.max(stream(map[y]).max().getAsInt(), toHeight);
+            StringTokenizer rowSt = new StringTokenizer(br.readLine());
+            for (int x = 0; x < w; x++) {
+                map[y][x] = Integer.parseInt(rowSt.nextToken());
+            }
+            fromHeight = Math.min(Arrays.stream(map[y]).min().orElse(fromHeight), fromHeight);
+            toHeight = Math.max(Arrays.stream(map[y]).max().orElse(toHeight), toHeight);
         }
 
         for (int height = fromHeight; height <= toHeight; height++) {
@@ -127,6 +129,65 @@ public class Main {
 ```
 
 > **최적화 팁**: `map[y][x]`의 높이가 `0 ~ 256`뿐이므로, 각 높이별 칸 개수를 세는 **빈도수 배열 `count[257]`**을 미리 만들어 두면 내부 루프가 `500 × 500`이 아닌 `257`번으로 줄어 시간 복잡도를 **`O(N × M + 257^2)`**까지 극적으로 낮출 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.max
+import kotlin.math.min
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+    val b = st.nextToken().toInt()
+
+    var fromHeight = Int.MAX_VALUE
+    var toHeight = 0
+
+    val map = Array(h) {
+        val row = StringTokenizer(br.readLine())
+        IntArray(w) {
+            val height = row.nextToken().toInt()
+            fromHeight = min(fromHeight, height)
+            toHeight = max(toHeight, height)
+            height
+        }
+    }
+
+    var minTime = Int.MAX_VALUE
+    var maxHeight = 0
+
+    for (height in fromHeight..toHeight) {
+        var time = 0
+        var inventory = b
+
+        outer@ for (y in 0 until h) {
+            for (x in 0 until w) {
+                if (time > minTime) break@outer
+
+                val diff = map[y][x] - height
+                if (diff > 0) {
+                    time += diff * 2
+                    inventory += diff
+                } else if (diff < 0) {
+                    time -= diff
+                    inventory += diff
+                }
+            }
+        }
+
+        if (inventory >= 0 && time <= minTime) {
+            minTime = time
+            maxHeight = height
+        }
+    }
+
+    println("$minTime $maxHeight")
+}
+```
 
 ---
 

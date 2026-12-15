@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1966] 프린터 큐 - Java (큐 Queue 시뮬레이션)"
+title: "[BOJ 1966] 프린터 큐 - Java / Kotlin (큐 Queue 시뮬레이션)"
 date: "2021-08-26"
 category: "PS/BOJ"
-tags: ["BOJ","자료구조","큐","시뮬레이션","Java"]
+tags: ["BOJ","자료구조","큐","시뮬레이션","Java","Kotlin"]
 summary: "대기 중인 문서들 중 중요도가 더 높은 문서가 있다면 큐의 뒤로 재배치하는 우선순위 인쇄 큐 시뮬레이션 풀이"
 ---
 
@@ -23,7 +23,7 @@ summary: "대기 중인 문서들 중 중요도가 더 높은 문서가 있다�
 
 ### 단순 우선순위 큐(PQ)의 함정과 해결책
 - 단순 PriorityQueue를 사용하면 동일한 중요도를 가진 문서 간의 **FIFO(선입선출) 순서 보장**이 깨지게 됩니다.
-- 따라서 문서의 원래 위치와 중요도를 담는 `Doc(index, priority)` 객체를 정의하고, **`LinkedList` 기반 큐**를 사용합니다:
+- 따라서 문서의 원래 위치와 중요도를 담는 `Doc(index, priority)` 객체를 정의하고, **`ArrayDeque` 기반 큐**를 사용합니다:
   1. 큐의 맨 앞 문서 `cur`를 `poll()`합니다.
   2. 큐에 남아 있는 문서들 중 `cur`보다 높은 중요도를 가진 문서가 하나라도 존재하는지 검사합니다.
   3. 더 높은 문서가 있다면 `cur`를 큐의 맨 뒤에 다시 `offer()`합니다.
@@ -31,18 +31,25 @@ summary: "대기 중인 문서들 중 중요도가 더 높은 문서가 있다�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static class Doc {
-        int index;
-        int priority;
+        final int index;
+        final int priority;
 
-        public Doc(int index, int priority) {
+        Doc(int index, int priority) {
             this.index = index;
             this.priority = priority;
         }
@@ -50,7 +57,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
 
         StringBuilder sb = new StringBuilder();
         while (tc-- > 0) {
@@ -58,34 +65,24 @@ public class Main {
             int n = Integer.parseInt(st.nextToken());
             int m = Integer.parseInt(st.nextToken());
 
-            LinkedList<Doc> queue = new LinkedList<>();
-            st = new StringTokenizer(br.readLine());
-
-            for (int i = 0; i < n; i++) {
-                int priority = Integer.parseInt(st.nextToken());
-                queue.offer(new Doc(i, priority));
-            }
+            StringTokenizer prioritySt = new StringTokenizer(br.readLine());
+            Deque<Doc> queue = new ArrayDeque<>();
+            IntStream.range(0, n)
+                    .forEach(i -> queue.offer(new Doc(i, Integer.parseInt(prioritySt.nextToken()))));
 
             int printOrder = 0;
 
             while (!queue.isEmpty()) {
                 Doc cur = queue.poll();
-                boolean hasHigher = false;
-
-                // 큐에 더 높은 중요도의 문서가 있는지 선형 탐색
-                for (Doc doc : queue) {
-                    if (doc.priority > cur.priority) {
-                        hasHigher = true;
-                        break;
-                    }
-                }
+                // 큐에 더 높은 중요도의 문서가 있는지 검사
+                boolean hasHigher = queue.stream().anyMatch(doc -> doc.priority > cur.priority);
 
                 if (hasHigher) {
                     queue.offer(cur); // 뒤로 재배치
                 } else {
                     printOrder++;
                     if (cur.index == m) {
-                        sb.append(printOrder).append("\n");
+                        sb.append(printOrder).append('\n');
                         break;
                     }
                 }
@@ -94,6 +91,50 @@ public class Main {
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Doc(val index: Int, val priority: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        var st = StringTokenizer(br.readLine())
+        val n = st.nextToken().toInt()
+        val m = st.nextToken().toInt()
+
+        st = StringTokenizer(br.readLine())
+        val queue = ArrayDeque<Doc>()
+        repeat(n) { idx ->
+            queue.addLast(Doc(idx, st.nextToken().toInt()))
+        }
+
+        var printOrder = 0
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+            if (queue.any { it.priority > cur.priority }) {
+                queue.addLast(cur)
+            } else {
+                printOrder++
+                if (cur.index == m) {
+                    sb.appendLine(printOrder)
+                    break
+                }
+            }
+        }
+    }
+
+    print(sb)
 }
 ```
 

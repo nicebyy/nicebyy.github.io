@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 15787] 기차가 어둠을 헤치고 은하수를 (Java) - 20비트 마스킹 시뮬레이션'
+title: '[BOJ 15787] 기차가 어둠을 헤치고 은하수를 (Java / Kotlin) - 20비트 마스킹 시뮬레이션'
 date: '2022-05-19'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - 시뮬레이션
   - Java
+  - Kotlin
   - Silver II
 summary: >-
   백준 15787번(기차가 어둠을 헤치고 은하수를) 문제에서 N과 M이 최대 100,000일 때 기차 20개 좌석 상태를 int 비트마스크 하나로 압축해 4가지 명령을 O(1)로 처리하는 풀이를 정리합니다.
@@ -67,59 +68,97 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
 
-    static int n, m;
-    static int[] trains;
-
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        n = input[0];
-        m = input[1];
-        trains = new int[n + 1];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        int[] trains = new int[n + 1];
 
         for (int i = 0; i < m; i++) {
-            input = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-
-            int command = input[0];
-            int index = input[1];
-            int seat = input.length == 2 ? 0 : input[2];
+            st = new StringTokenizer(br.readLine());
+            int command = Integer.parseInt(st.nextToken());
+            int index = Integer.parseInt(st.nextToken());
+            int seat = (command == 1 || command == 2) ? Integer.parseInt(st.nextToken()) : 0;
 
             switch (command) {
-                case 1 -> trains[index] |= (1 << seat);
-                case 2 -> trains[index] &= ~(1 << seat);
-                case 3 -> {
+                case 1:
+                    trains[index] |= (1 << seat);
+                    break;
+                case 2:
+                    trains[index] &= ~(1 << seat);
+                    break;
+                case 3:
                     trains[index] <<= 1;
                     trains[index] &= ((1 << 21) - 1); // 20번 좌석 초과 비트(21번 비트 이상) 제거
-                }
-                case 4 -> {
+                    break;
+                case 4:
                     trains[index] >>= 1;
                     trains[index] &= ~1; // 1번 좌석에서 0번 비트로 밀려난 승객 하차 처리
-                }
+                    break;
             }
         }
 
         // 1번부터 N번 기차까지 중복되지 않은 상태의 개수 카운트
-        int ans = (int) stream(trains, 1, n + 1)
+        long ans = Arrays.stream(trains, 1, n + 1)
                 .distinct()
                 .count();
 
         System.out.println(ans);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+    val trains = IntArray(n + 1)
+
+    repeat(m) {
+        val cmdSt = StringTokenizer(br.readLine())
+        val command = cmdSt.nextToken().toInt()
+        val index = cmdSt.nextToken().toInt()
+
+        when (command) {
+            1 -> {
+                val seat = cmdSt.nextToken().toInt()
+                trains[index] = trains[index] or (1 shl seat)
+            }
+            2 -> {
+                val seat = cmdSt.nextToken().toInt()
+                trains[index] = trains[index] and (1 shl seat).inv()
+            }
+            3 -> {
+                trains[index] = (trains[index] shl 1) and ((1 shl 21) - 1)
+            }
+            4 -> {
+                trains[index] = (trains[index] shr 1) and 1.inv()
+            }
+        }
+    }
+
+    val ans = (1..n).map { trains[it] }.distinct().size
+    println(ans)
 }
 ```
 

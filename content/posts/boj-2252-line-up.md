@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2252] 줄 세우기 - Java (위상 정렬 Topological Sort)"
+title: "[BOJ 2252] 줄 세우기 - Java / Kotlin (위상 정렬 Topological Sort)"
 date: "2021-09-09"
 category: "PS/BOJ"
-tags: ["BOJ","위상정렬","그래프","큐","Java"]
+tags: ["BOJ","위상정렬","그래프","큐","Java","Kotlin"]
 summary: "키 비교 결과로 주어지는 학생 간 선후 관계(DAG)에서 진입차수가 0인 학생부터 큐에 넣고 순서대로 방문하여 전체 학생을 일렬로 줄 세우는 기본 위상 정렬 풀이"
 ---
 
@@ -27,11 +27,21 @@ summary: "키 비교 결과로 주어지는 학생 간 선후 관계(DAG)에서 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -41,38 +51,86 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
 
-        List<Integer>[] adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        List<List<Integer>> adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
         int[] inDegree = new int[n + 1];
 
         for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
-            adj[u].add(v);
+            adj.get(u).add(v);
             inDegree[v]++;
         }
 
-        Queue<Integer> q = new LinkedList<>();
-        for (int i = 1; i <= n; i++) {
-            if (inDegree[i] == 0) q.add(i);
-        }
+        Deque<Integer> q = new ArrayDeque<>();
+        IntStream.rangeClosed(1, n)
+                .filter(i -> inDegree[i] == 0)
+                .forEach(q::offer);
 
-        StringBuilder sb = new StringBuilder();
+        List<Integer> order = new ArrayList<>(n);
         while (!q.isEmpty()) {
             int cur = q.poll();
-            sb.append(cur).append(" ");
+            order.add(cur);
 
-            for (int next : adj[cur]) {
-                inDegree[next]--;
-                if (inDegree[next] == 0) {
-                    q.add(next);
+            for (int next : adj.get(cur)) {
+                if (--inDegree[next] == 0) {
+                    q.offer(next);
                 }
             }
         }
 
-        System.out.println(sb.toString().trim());
+        String result = order.stream()
+                .map(String::valueOf)
+                .collect(Collectors.joining(" "));
+        System.out.println(result);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val firstSt = StringTokenizer(br.readLine())
+    val n = firstSt.nextToken().toInt()
+    val m = firstSt.nextToken().toInt()
+
+    val adj = List(n + 1) { mutableListOf<Int>() }
+    val inDegree = IntArray(n + 1)
+
+    repeat(m) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        adj[u].add(v)
+        inDegree[v]++
+    }
+
+    val queue = ArrayDeque<Int>()
+    for (i in 1..n) {
+        if (inDegree[i] == 0) queue.addLast(i)
+    }
+
+    val result = mutableListOf<Int>()
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+        result.add(cur)
+
+        for (next in adj[cur]) {
+            if (--inDegree[next] == 0) {
+                queue.addLast(next)
+            }
+        }
+    }
+
+    println(result.joinToString(" "))
 }
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1865] 웜홀 (Java) - 벨만-포드(Bellman-Ford)로 그래프 전체 음수 사이클 탐지하기'
+title: '[BOJ 1865] 웜홀 (Java / Kotlin) - 벨만-포드(Bellman-Ford)로 그래프 전체 음수 사이클 탐지하기'
 date: '2022-04-04'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 그래프
   - 음수사이클
   - Java
+  - Kotlin
   - Gold III
 summary: >-
   백준 1865번(웜홀) 문제에서 시작점이 정해지지 않은 그래프 전체의 음수 사이클 존재 여부를 판별하기 위해 벨만-포드 거리 배열 distance[]를 INF가 아닌 0으로 초기화하는 원리를 정리합니다.
@@ -43,52 +44,60 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static java.util.Arrays.stream;
 
 public class Main {
 
-    static ArrayList<ArrayList<Node>> graph = new ArrayList<>();
+    static List<List<Node>> graph;
     static int n;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
+        StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
-            int[] input = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            n = input[0];
-            int m = input[1], w = input[2];
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            n = Integer.parseInt(st.nextToken());
+            int m = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
 
-            graph = new ArrayList<>();
-            IntStream.rangeClosed(0, n).forEach(e -> graph.add(new ArrayList<>()));
+            graph = IntStream.rangeClosed(0, n)
+                    .mapToObj(i -> new ArrayList<Node>())
+                    .collect(Collectors.toList());
 
             for (int i = 0; i < m + w; i++) {
-                input = stream(br.readLine().split(" "))
-                        .mapToInt(Integer::parseInt)
-                        .toArray();
+                st = new StringTokenizer(br.readLine());
+                int s = Integer.parseInt(st.nextToken());
+                int e = Integer.parseInt(st.nextToken());
+                int t = Integer.parseInt(st.nextToken());
+
                 if (i < m) {
                     // 도로는 무방향(양방향) 양수 가중치
-                    graph.get(input[0]).add(new Node(input[1], input[2]));
-                    graph.get(input[1]).add(new Node(input[0], input[2]));
+                    graph.get(s).add(new Node(e, t));
+                    graph.get(e).add(new Node(s, t));
                 } else {
                     // 웜홀은 단방향 음수 가중치
-                    graph.get(input[0]).add(new Node(input[1], -input[2]));
+                    graph.get(s).add(new Node(e, -t));
                 }
             }
 
-            System.out.println(bellmanFord() ? "YES" : "NO");
+            sb.append(bellmanFord() ? "YES" : "NO").append('\n');
         }
+
+        System.out.print(sb);
     }
 
     private static boolean bellmanFord() {
@@ -116,13 +125,77 @@ public class Main {
     }
 
     static class Node {
-        int node, weight;
+        final int node;
+        final int weight;
 
-        public Node(int node, int weight) {
+        Node(int node, int weight) {
             this.node = node;
             this.weight = weight;
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Node(val node: Int, val weight: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        var st = StringTokenizer(br.readLine())
+        val n = st.nextToken().toInt()
+        val m = st.nextToken().toInt()
+        val w = st.nextToken().toInt()
+
+        val graph = List(n + 1) { mutableListOf<Node>() }
+
+        repeat(m + w) { idx ->
+            st = StringTokenizer(br.readLine())
+            val s = st.nextToken().toInt()
+            val e = st.nextToken().toInt()
+            val t = st.nextToken().toInt()
+
+            if (idx < m) {
+                graph[s].add(Node(e, t))
+                graph[e].add(Node(s, t))
+            } else {
+                graph[s].add(Node(e, -t))
+            }
+        }
+
+        sb.appendLine(if (hasNegativeCycle(n, graph)) "YES" else "NO")
+    }
+
+    print(sb)
+}
+
+private fun hasNegativeCycle(n: Int, graph: List<List<Node>>): Boolean {
+    val distance = IntArray(n + 1)
+    var updated = false
+
+    for (round in 1..n) {
+        updated = false
+        for (cur in 1..n) {
+            for (next in graph[cur]) {
+                if (distance[next.node] > distance[cur] + next.weight) {
+                    distance[next.node] = distance[cur] + next.weight
+                    updated = true
+                }
+            }
+        }
+        if (!updated) break
+    }
+
+    return updated
 }
 ```
 

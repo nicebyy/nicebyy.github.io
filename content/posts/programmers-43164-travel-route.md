@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 여행경로 - Java (DFS 백트래킹 & 알파벳 사전순 경로)"
+title: "[프로그래머스] 여행경로 - Java / Kotlin (DFS 백트래킹 & 알파벳 사전순 경로)"
 date: "2021-11-03"
 category: "PS/Programmers"
-tags: ["Programmers","DFS","백트래킹","정렬","Java"]
+tags: ["Programmers","DFS","백트래킹","정렬","Java","Kotlin"]
 summary: "주어진 모든 항공권을 남김없이 사용하여 'ICN'에서 출발하는 여행 경로 중 알파벳 순서가 가장 앞서는 완주 경로를 DFS로 탐색하는 풀이"
 ---
 
@@ -30,11 +30,13 @@ summary: "주어진 모든 항공권을 남김없이 사용하여 'ICN'에서 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     private boolean[] visited;
@@ -42,40 +44,90 @@ class Solution {
     private boolean found = false;
 
     public String[] solution(String[][] tickets) {
-        // 도착지 기준 사전순 정렬
-        Arrays.sort(tickets, (a, b) -> {
-            if (a[0].equals(b[0])) return a[1].compareTo(b[1]);
-            return a[0].compareTo(b[0]);
-        });
+        // 출발지 및 도착지 기준 사전순 정렬
+        List<String[]> sortedTickets = Arrays.stream(tickets)
+                .sorted(Comparator.comparing((String[] t) -> t[0])
+                        .thenComparing(t -> t[1]))
+                .collect(Collectors.toList());
 
-        visited = new boolean[tickets.length];
+        visited = new boolean[sortedTickets.size()];
+        found = false;
         List<String> path = new ArrayList<>();
         path.add("ICN");
 
-        dfs(tickets, "ICN", 0, path);
+        dfs(sortedTickets, "ICN", 0, path);
 
         return answer.toArray(new String[0]);
     }
 
-    private void dfs(String[][] tickets, String current, int count, List<String> path) {
+    private void dfs(List<String[]> tickets, String current, int count, List<String> path) {
         if (found) return;
 
         // 모든 티켓을 사용 완료한 경우
-        if (count == tickets.length) {
+        if (count == tickets.size()) {
             answer = new ArrayList<>(path);
             found = true;
             return;
         }
 
-        for (int i = 0; i < tickets.length; i++) {
-            if (!visited[i] && tickets[i][0].equals(current)) {
+        for (int i = 0; i < tickets.size(); i++) {
+            String[] ticket = tickets.get(i);
+            if (!visited[i] && ticket[0].equals(current)) {
                 visited[i] = true;
-                path.add(tickets[i][1]);
+                path.add(ticket[1]);
 
-                dfs(tickets, tickets[i][1], count + 1, path);
+                dfs(tickets, ticket[1], count + 1, path);
 
                 visited[i] = false;
                 path.remove(path.size() - 1);
+            }
+        }
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private lateinit var visited: BooleanArray
+    private var answer: List<String> = emptyList()
+    private var found = false
+
+    fun solution(tickets: Array<Array<String>>): Array<String> {
+        val sortedTickets = tickets.sortedWith(compareBy({ it[0] }, { it[1] }))
+        visited = BooleanArray(sortedTickets.size)
+        found = false
+
+        val path = mutableListOf("ICN")
+        dfs(sortedTickets, "ICN", 0, path)
+
+        return answer.toTypedArray()
+    }
+
+    private fun dfs(
+        tickets: List<Array<String>>,
+        current: String,
+        count: Int,
+        path: MutableList<String>
+    ) {
+        if (found) return
+
+        if (count == tickets.size) {
+            answer = path.toList()
+            found = true
+            return
+        }
+
+        for (i in tickets.indices) {
+            if (!visited[i] && tickets[i][0] == current) {
+                visited[i] = true
+                path.add(tickets[i][1])
+
+                dfs(tickets, tickets[i][1], count + 1, path)
+
+                visited[i] = false
+                path.removeAt(path.lastIndex)
             }
         }
     }

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1916] 최소비용 구하기 - Java (다익스트라 Dijkstra 최단경로)"
+title: "[BOJ 1916] 최소비용 구하기 - Java / Kotlin (다익스트라 Dijkstra 최단경로)"
 date: "2021-09-02"
 category: "PS/BOJ"
-tags: ["BOJ","다익스트라","최단경로","그래프","Java"]
+tags: ["BOJ","다익스트라","최단경로","그래프","Java","Kotlin"]
 summary: "도시 간 버스 비용이 주어졌을 때, 출발 도시에서 도착 도시까지 이동하는 최소 비용을 우선순위 큐(PriorityQueue) 기반 다익스트라로 해결하는 기본 풀이"
 ---
 
@@ -28,47 +28,52 @@ summary: "도시 간 버스 비용이 주어졌을 때, 출발 도시에서 도�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
-    static class Edge implements Comparable<Edge> {
-        int to, cost;
+    static class Edge {
+        final int to;
+        final int cost;
 
-        public Edge(int to, int cost) {
+        Edge(int to, int cost) {
             this.to = to;
             this.cost = cost;
-        }
-
-        @Override
-        public int compareTo(Edge o) {
-            return Integer.compare(this.cost, o.cost);
         }
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
-        int m = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
+        int m = Integer.parseInt(br.readLine().trim());
 
-        List<List<Edge>> graph = new ArrayList<>();
-        for (int i = 0; i <= n; i++) {
-            graph.add(new ArrayList<>());
-        }
+        List<List<Edge>> graph = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Edge>())
+                .collect(Collectors.toList());
 
-        StringTokenizer st;
         for (int i = 0; i < m; i++) {
-            st = new StringTokenizer(br.readLine());
+            StringTokenizer st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int w = Integer.parseInt(st.nextToken());
             graph.get(u).add(new Edge(v, w));
         }
 
-        st = new StringTokenizer(br.readLine());
+        StringTokenizer st = new StringTokenizer(br.readLine());
         int start = Integer.parseInt(st.nextToken());
         int end = Integer.parseInt(st.nextToken());
 
@@ -76,7 +81,7 @@ public class Main {
         Arrays.fill(dist, Integer.MAX_VALUE);
         dist[start] = 0;
 
-        PriorityQueue<Edge> pq = new PriorityQueue<>();
+        PriorityQueue<Edge> pq = new PriorityQueue<>(Comparator.comparingInt(e -> e.cost));
         pq.offer(new Edge(start, 0));
 
         while (!pq.isEmpty()) {
@@ -86,15 +91,70 @@ public class Main {
             if (cur.to == end) break; // 도착지 도달 시 조기 종료 가능
 
             for (Edge next : graph.get(cur.to)) {
-                if (dist[next.to] > cur.cost + next.cost) {
-                    dist[next.to] = cur.cost + next.cost;
-                    pq.offer(new Edge(next.to, dist[next.to]));
+                int nextCost = cur.cost + next.cost;
+                if (dist[next.to] > nextCost) {
+                    dist[next.to] = nextCost;
+                    pq.offer(new Edge(next.to, nextCost));
                 }
             }
         }
 
         System.out.println(dist[end]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Edge(val to: Int, val cost: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val m = br.readLine().trim().toInt()
+
+    val graph = List(n + 1) { mutableListOf<Edge>() }
+
+    repeat(m) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val w = st.nextToken().toInt()
+        graph[u].add(Edge(v, w))
+    }
+
+    val st = StringTokenizer(br.readLine())
+    val start = st.nextToken().toInt()
+    val end = st.nextToken().toInt()
+
+    val dist = IntArray(n + 1) { Int.MAX_VALUE }
+    dist[start] = 0
+
+    val pq = PriorityQueue<Edge>(compareBy { it.cost })
+    pq.offer(Edge(start, 0))
+
+    while (pq.isNotEmpty()) {
+        val cur = pq.poll()
+
+        if (dist[cur.to] < cur.cost) continue
+        if (cur.to == end) break
+
+        for (next in graph[cur.to]) {
+            val nextCost = cur.cost + next.cost
+            if (dist[next.to] > nextCost) {
+                dist[next.to] = nextCost
+                pq.offer(Edge(next.to, nextCost))
+            }
+        }
+    }
+
+    println(dist[end])
 }
 ```
 

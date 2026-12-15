@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 8979] 올림픽 (Java) - Comparable과 TreeMap을 활용한 공동 등수 산출'
+title: '[BOJ 8979] 올림픽 (Java / Kotlin) - Comparable과 TreeMap을 활용한 공동 등수 산출'
 date: '2022-04-07'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - TreeMap
   - Java
+  - Kotlin
   - Silver V
 summary: >-
   백준 8979번(올림픽) 문제에서 금·은·동 메달 기준 내림차순 정렬을 Comparable과 TreeMap으로 구성해 공동 등수와 다음 등수 건너뛰기를 깔끔하게 처리하는 풀이를 정리합니다.
@@ -30,27 +31,31 @@ summary: >-
 ## 접근 아이디어
 
 1. `Medal` 클래스에 `Comparable<Medal>`을 구현해 `(금, 은, 동)` 내림차순 기준을 정의합니다.
-2. `TreeMap<Medal, ArrayList<Integer>>`을 사용하면 **메달 점수가 동일한 국가들이 자동으로 같은 Key의 리스트에 묶이고**, Key 순서 역시 높은 점수부터 정렬됩니다!
+2. `TreeMap<Medal, List<Integer>>`을 사용하면 **메달 점수가 동일한 국가들이 자동으로 같은 Key의 리스트에 묶이고**, Key 순서 역시 높은 점수부터 정렬됩니다!
 3. `TreeMap`을 앞에서부터 순회하며 현재 묶음(`nations`)에 `query` 국가가 포함되어 있다면 `ans + 1`을 출력하고, 아니라면 `ans += nations.size()`로 공동 등수 수만큼 등수를 건너뛰면 됩니다.
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
-
-import static java.util.Arrays.stream;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
                 .mapToInt(Integer::parseInt)
                 .toArray();
 
@@ -58,34 +63,42 @@ public class Main {
         int query = input[1];
 
         // 메달 순위 내림차순으로 동점 국가들을 그룹핑
-        TreeMap<Medal, ArrayList<Integer>> ranking = new TreeMap<>();
+        TreeMap<Medal, List<Integer>> ranking = new TreeMap<>();
 
-        for (int i = 0; i < n; i++) {
-            int[] info = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            Medal score = new Medal(info[1], info[2], info[3]);
-
-            ranking.computeIfAbsent(score, k -> new ArrayList<>()).add(info[0]);
-        }
+        br.lines()
+                .limit(n)
+                .map(line -> Arrays.stream(line.trim().split("\\s+"))
+                        .mapToInt(Integer::parseInt)
+                        .toArray())
+                .forEach(info -> {
+                    Medal score = new Medal(info[1], info[2], info[3]);
+                    ranking.computeIfAbsent(score, k -> new ArrayList<>()).add(info[0]);
+                });
 
         int ans = 0;
-        for (var entry : ranking.entrySet()) {
-            ArrayList<Integer> nations = entry.getValue();
+        for (Map.Entry<Medal, List<Integer>> entry : ranking.entrySet()) {
+            List<Integer> nations = entry.getValue();
 
             if (nations.contains(query)) {
                 System.out.println(ans + 1);
                 break;
-            } else {
-                ans += nations.size();
             }
+            ans += nations.size();
         }
     }
 
     static class Medal implements Comparable<Medal> {
-        int gold, silver, bronze;
+        private static final Comparator<Medal> DESC_ORDER =
+                Comparator.comparingInt((Medal m) -> m.gold)
+                        .thenComparingInt(m -> m.silver)
+                        .thenComparingInt(m -> m.bronze)
+                        .reversed();
 
-        public Medal(int gold, int silver, int bronze) {
+        final int gold;
+        final int silver;
+        final int bronze;
+
+        Medal(int gold, int silver, int bronze) {
             this.gold = gold;
             this.silver = silver;
             this.bronze = bronze;
@@ -93,19 +106,56 @@ public class Main {
 
         @Override
         public int compareTo(Medal o) {
-            if (o.gold == this.gold) {
-                if (o.silver == this.silver) {
-                    return Integer.compare(o.bronze, this.bronze);
-                }
-                return Integer.compare(o.silver, this.silver);
-            }
-            return Integer.compare(o.gold, this.gold);
+            return DESC_ORDER.compare(this, o);
         }
     }
 }
 ```
 
 > **더 간단한 대안 (`O(N)`)**: 한 국가의 등수는 **"자신보다 잘한 나라의 수 + 1"**과 같으므로, `K`번 국가의 메달 수만 기억해 둔 뒤 나머지 모든 국가와 1:1 비교해 `K`보다 성적이 높은 나라 개수만 세면 정렬 없이 `O(N)`에 해결할 수도 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import java.util.TreeMap
+
+data class Medal(val gold: Int, val silver: Int, val bronze: Int) : Comparable<Medal> {
+    override fun compareTo(other: Medal): Int =
+        compareValuesBy(other, this, Medal::gold, Medal::silver, Medal::bronze)
+}
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val first = StringTokenizer(br.readLine())
+    val n = first.nextToken().toInt()
+    val query = first.nextToken().toInt()
+
+    val ranking = TreeMap<Medal, MutableList<Int>>()
+
+    repeat(n) {
+        val st = StringTokenizer(br.readLine())
+        val nation = st.nextToken().toInt()
+        val score = Medal(
+            st.nextToken().toInt(),
+            st.nextToken().toInt(),
+            st.nextToken().toInt()
+        )
+        ranking.getOrPut(score) { mutableListOf() }.add(nation)
+    }
+
+    var ans = 0
+    for (nations in ranking.values) {
+        if (query in nations) {
+            println(ans + 1)
+            break
+        }
+        ans += nations.size
+    }
+}
+```
 
 ---
 

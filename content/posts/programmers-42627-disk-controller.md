@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 디스크 컨트롤러 - Java (SJF 스케줄링 & 최소 힙 PriorityQueue)"
+title: "[프로그래머스] 디스크 컨트롤러 - Java / Kotlin (SJF 스케줄링 & 최소 힙 PriorityQueue)"
 date: "2021-10-11"
 category: "PS/Programmers"
-tags: ["Programmers","우선순위 큐","그리디","스케줄링","Java"]
+tags: ["Programmers","우선순위 큐","그리디","스케줄링","Java","Kotlin"]
 summary: "현재 시점에 요청이 들어와 있는 작업들 중 소요 시간이 가장 짧은 작업을 먼저 처리(SJF)하여 각 작업의 요청부터 종료까지 걸린 시간의 평균을 최소화하는 풀이"
 ---
 
@@ -28,44 +28,76 @@ summary: "현재 시점에 요청이 들어와 있는 작업들 중 소요 시�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     public int solution(int[][] jobs) {
-        // 요청 시간 기준 오름차순 정렬
-        Arrays.sort(jobs, Comparator.comparingInt(a -> a[0]));
+        // 요청 시간 기준 오름차순 정렬 후 대기 큐(ArrayDeque)로 변환
+        ArrayDeque<int[]> jobQueue = Arrays.stream(jobs)
+                .sorted(Comparator.comparingInt(a -> a[0]))
+                .collect(Collectors.toCollection(ArrayDeque::new));
 
         // 소요 시간 기준 최소 힙
         PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[1]));
 
         int totalWaitTime = 0;
         int currentTime = 0;
-        int jobIdx = 0;
-        int completed = 0;
 
-        while (completed < jobs.length) {
+        while (!jobQueue.isEmpty() || !pq.isEmpty()) {
             // 현재 시점까지 요청된 모든 작업을 힙에 추가
-            while (jobIdx < jobs.length && jobs[jobIdx][0] <= currentTime) {
-                pq.add(jobs[jobIdx]);
-                jobIdx++;
+            while (!jobQueue.isEmpty() && jobQueue.peek()[0] <= currentTime) {
+                pq.add(jobQueue.poll());
             }
 
             if (pq.isEmpty()) {
                 // 대기 중인 작업이 없다면 다음 작업의 요청 시점으로 시간 점프
-                currentTime = jobs[jobIdx][0];
+                currentTime = jobQueue.peek()[0];
             } else {
                 int[] cur = pq.poll();
                 currentTime += cur[1];
                 totalWaitTime += (currentTime - cur[0]);
-                completed++;
             }
         }
 
         return totalWaitTime / jobs.length;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+
+class Solution {
+    fun solution(jobs: Array<IntArray>): Int {
+        val jobQueue = ArrayDeque(jobs.sortedBy { it[0] })
+        val pq = PriorityQueue<IntArray>(compareBy { it[1] })
+
+        var totalWaitTime = 0
+        var currentTime = 0
+
+        while (jobQueue.isNotEmpty() || pq.isNotEmpty()) {
+            while (jobQueue.isNotEmpty() && jobQueue.first()[0] <= currentTime) {
+                pq.add(jobQueue.removeFirst())
+            }
+
+            if (pq.isEmpty()) {
+                currentTime = jobQueue.first()[0]
+            } else {
+                val cur = pq.poll()
+                currentTime += cur[1]
+                totalWaitTime += currentTime - cur[0]
+            }
+        }
+
+        return totalWaitTime / jobs.size
     }
 }
 ```

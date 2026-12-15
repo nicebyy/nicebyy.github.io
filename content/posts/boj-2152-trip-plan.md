@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2152] 여행 계획 세우기 - Java (SCC 강한 연결 요소 & 위상 정렬 DP)"
+title: "[BOJ 2152] 여행 계획 세우기 - Java / Kotlin (SCC 강한 연결 요소 & 위상 정렬 DP)"
 date: "2021-12-01"
 category: "PS/BOJ"
-tags: ["BOJ","SCC","강한 연결 요소","타잔","위상 정렬","DP","Java"]
+tags: ["BOJ","SCC","강한 연결 요소","타잔","위상 정렬","DP","Java","Kotlin"]
 summary: "단방향 도시 그래프에서 사이클을 SCC로 묶어 DAG로 변환한 뒤, 출발 SCC에서 도착 SCC까지 방문 가능한 최대 도시 수를 구하는 DP"
 ---
 
@@ -33,24 +33,29 @@ summary: "단방향 도시 그래프에서 사이클을 SCC로 묶어 DAG로 변
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n, m, s, t;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] order, sccId, sccSize;
     static boolean[] finished;
-    static Stack<Integer> stack = new Stack<>();
+    static final Deque<Integer> stack = new ArrayDeque<>();
     static int timer = 1, sccCount = 0;
-
-    // 압축된 SCC DAG 그래프
-    static List<Integer>[] sccAdj;
-    static int[] inDegree;
-    static int[] dp;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -61,14 +66,15 @@ public class Main {
         s = Integer.parseInt(st.nextToken());
         t = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
-            adj[u].add(v);
+            adj.get(u).add(v);
         }
 
         order = new int[n + 1];
@@ -91,40 +97,39 @@ public class Main {
         }
 
         // 2. SCC DAG 구축
-        sccAdj = new ArrayList[sccCount + 1];
-        for (int i = 1; i <= sccCount; i++) sccAdj[i] = new ArrayList<>();
-        inDegree = new int[sccCount + 1];
+        List<List<Integer>> sccAdj = IntStream.rangeClosed(0, sccCount)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
+        int[] inDegree = new int[sccCount + 1];
 
         for (int u = 1; u <= n; u++) {
-            for (int v : adj[u]) {
+            for (int v : adj.get(u)) {
                 if (sccId[u] != sccId[v]) {
-                    sccAdj[sccId[u]].add(sccId[v]);
+                    sccAdj.get(sccId[u]).add(sccId[v]);
                     inDegree[sccId[v]]++;
                 }
             }
         }
 
         // 3. 위상 정렬 기반 DP 수행
-        dp = new int[sccCount + 1];
-        Queue<Integer> q = new LinkedList<>();
-
-        for (int i = 1; i <= sccCount; i++) {
-            if (inDegree[i] == 0) q.add(i);
-        }
+        int[] dp = new int[sccCount + 1];
+        Deque<Integer> q = new ArrayDeque<>();
+        IntStream.rangeClosed(1, sccCount)
+                .filter(i -> inDegree[i] == 0)
+                .forEach(q::offer);
 
         dp[startScc] = sccSize[startScc];
 
         while (!q.isEmpty()) {
             int cur = q.poll();
 
-            for (int next : sccAdj[cur]) {
+            for (int next : sccAdj.get(cur)) {
                 // 출발 SCC로부터 도달 가능한 경로만 전파
                 if (dp[cur] > 0) {
                     dp[next] = Math.max(dp[next], dp[cur] + sccSize[next]);
                 }
-                inDegree[next]--;
-                if (inDegree[next] == 0) {
-                    q.add(next);
+                if (--inDegree[next] == 0) {
+                    q.offer(next);
                 }
             }
         }
@@ -137,7 +142,7 @@ public class Main {
         stack.push(u);
         int parent = order[u];
 
-        for (int v : adj[u]) {
+        for (int v : adj.get(u)) {
             if (order[v] == 0) parent = Math.min(parent, dfs(v));
             else if (!finished[v]) parent = Math.min(parent, order[v]);
         }
@@ -157,6 +162,117 @@ public class Main {
 
         return parent;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val firstSt = StringTokenizer(br.readLine())
+    val n = firstSt.nextToken().toInt()
+    val m = firstSt.nextToken().toInt()
+    val s = firstSt.nextToken().toInt()
+    val t = firstSt.nextToken().toInt()
+
+    val adj = List(n + 1) { mutableListOf<Int>() }
+    repeat(m) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        adj[u].add(v)
+    }
+
+    val order = IntArray(n + 1)
+    val sccId = IntArray(n + 1)
+    val sccSize = IntArray(n + 1)
+    val finished = BooleanArray(n + 1)
+    val stack = ArrayDeque<Int>()
+    var timer = 1
+    var sccCount = 0
+
+    fun dfs(u: Int): Int {
+        order[u] = timer++
+        stack.addLast(u)
+        var parent = order[u]
+
+        for (v in adj[u]) {
+            parent = when {
+                order[v] == 0 -> min(parent, dfs(v))
+                !finished[v] -> min(parent, order[v])
+                else -> parent
+            }
+        }
+
+        if (parent == order[u]) {
+            sccCount++
+            var count = 0
+            while (true) {
+                val node = stack.removeLast()
+                finished[node] = true
+                sccId[node] = sccCount
+                count++
+                if (node == u) break
+            }
+            sccSize[sccCount] = count
+        }
+
+        return parent
+    }
+
+    for (i in 1..n) {
+        if (order[i] == 0) dfs(i)
+    }
+
+    val startScc = sccId[s]
+    val endScc = sccId[t]
+
+    if (startScc == endScc) {
+        println(sccSize[startScc])
+        return
+    }
+
+    val sccAdj = List(sccCount + 1) { mutableListOf<Int>() }
+    val inDegree = IntArray(sccCount + 1)
+
+    for (u in 1..n) {
+        for (v in adj[u]) {
+            if (sccId[u] != sccId[v]) {
+                sccAdj[sccId[u]].add(sccId[v])
+                inDegree[sccId[v]]++
+            }
+        }
+    }
+
+    val dp = IntArray(sccCount + 1)
+    val queue = ArrayDeque<Int>()
+    for (i in 1..sccCount) {
+        if (inDegree[i] == 0) queue.addLast(i)
+    }
+
+    dp[startScc] = sccSize[startScc]
+
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+
+        for (next in sccAdj[cur]) {
+            if (dp[cur] > 0) {
+                dp[next] = max(dp[next], dp[cur] + sccSize[next])
+            }
+            if (--inDegree[next] == 0) {
+                queue.addLast(next)
+            }
+        }
+    }
+
+    println(dp[endScc])
 }
 ```
 

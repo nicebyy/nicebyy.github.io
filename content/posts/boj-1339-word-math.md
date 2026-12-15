@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1339] 단어 수학 - Java (자릿수 가중치 계산 & 그리디)"
+title: "[BOJ 1339] 단어 수학 - Java / Kotlin (자릿수 가중치 계산 & 그리디)"
 date: "2021-10-25"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","문자열","Java"]
+tags: ["BOJ","그리디","정렬","문자열","Java","Kotlin"]
 summary: "각 알파벳이 등장하는 자릿수의 합을 10의 거듭제곱 가중치로 환산하여, 가중치가 가장 큰 알파벳부터 9부터 0까지 높은 숫자를 부여하는 풀이"
 ---
 
@@ -35,11 +35,17 @@ summary: "각 알파벳이 등장하는 자릿수의 합을 10의 거듭제곱 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -59,20 +65,50 @@ public class Main {
             }
         }
 
-        Arrays.sort(weight); // 오름차순 정렬
+        // 가중치가 0보다 큰 알파벳을 내림차순 정렬 후 9부터 순차 배정
+        int[] sortedWeights = Arrays.stream(weight)
+            .filter(w -> w > 0)
+            .boxed()
+            .sorted(Comparator.reverseOrder())
+            .mapToInt(Integer::intValue)
+            .toArray();
 
-        int sum = 0;
-        int digit = 9;
-
-        // 가장 가중치가 큰 25번 인덱스부터 역순으로 9, 8, ... 배정
-        for (int i = 25; i >= 0; i--) {
-            if (weight[i] == 0) break;
-            sum += weight[i] * digit;
-            digit--;
-        }
+        int sum = IntStream.range(0, sortedWeights.length)
+            .map(i -> sortedWeights[i] * (9 - i))
+            .sum();
 
         System.out.println(sum);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().toInt()
+    val weight = IntArray(26)
+
+    repeat(n) {
+        val word = br.readLine()
+        var pow = 1
+        for (i in word.length - 1 downTo 0) {
+            weight[word[i] - 'A'] += pow
+            pow *= 10
+        }
+    }
+
+    val sum = weight
+        .filter { it > 0 }
+        .sortedDescending()
+        .mapIndexed { idx, w -> w * (9 - idx) }
+        .sum()
+
+    println(sum)
 }
 ```
 

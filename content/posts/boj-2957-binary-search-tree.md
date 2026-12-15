@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2957] 이진 탐색 트리 - Java (TreeSet 기반 삽입 깊이 계산)"
+title: "[BOJ 2957] 이진 탐색 트리 - Java / Kotlin (TreeSet 기반 삽입 깊이 계산)"
 date: "2021-11-11"
 category: "PS/BOJ"
-tags: ["BOJ","이진탐색트리","TreeSet","자료구조","Java"]
+tags: ["BOJ","이진탐색트리","TreeSet","자료구조","Java","Kotlin"]
 summary: "실제 이진 탐색 트리를 생성하지 않고, TreeSet의 lower/higher 연산으로 부모 후보를 찾아 깊이(depth)를 $O(log N)$에 갱신하는 문제"
 ---
 
@@ -35,45 +35,89 @@ summary: "실제 이진 탐색 트리를 생성하지 않고, TreeSet의 lower/h
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringBuilder sb = new StringBuilder();
 
-        int n = Integer.parseInt(br.readLine());
-        long totalCount = 0;
+        int n = Integer.parseInt(br.readLine().trim());
+        long[] totalCount = {0L};
 
         TreeSet<Integer> set = new TreeSet<>();
         int[] depth = new int[n + 2];
 
-        // 경계값 0과 n+1을 depth 0으로 세팅 (Null 방지)
+        // 경계값 0과 n+1을 depth -1로 세팅 (Null 방지)
         depth[0] = -1;
         depth[n + 1] = -1;
-        set.add(0);
-        set.add(n + 1);
+        IntStream.of(0, n + 1).forEach(set::add);
 
-        for (int i = 0; i < n; i++) {
-            int val = Integer.parseInt(br.readLine());
+        br.lines()
+                .limit(n)
+                .map(String::trim)
+                .mapToInt(Integer::parseInt)
+                .forEach(val -> {
+                    int lower = set.lower(val);
+                    int higher = set.higher(val);
 
-            int lower = set.lower(val);
-            int higher = set.higher(val);
+                    // 두 후보 중 더 깊은 노드의 자식으로 삽입
+                    depth[val] = Math.max(depth[lower], depth[higher]) + 1;
+                    set.add(val);
 
-            // 두 후보 중 더 깊은 노드의 자식으로 삽입
-            depth[val] = Math.max(depth[lower], depth[higher]) + 1;
-            set.add(val);
-
-            totalCount += depth[val];
-            sb.append(totalCount).append("\n");
-        }
+                    totalCount[0] += depth[val];
+                    sb.append(totalCount[0]).append("\n");
+                });
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.TreeSet
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    val set = TreeSet<Int>().apply {
+        add(0)
+        add(n + 1)
+    }
+    val depth = IntArray(n + 2)
+    depth[0] = -1
+    depth[n + 1] = -1
+
+    var totalCount = 0L
+    repeat(n) {
+        val value = br.readLine().trim().toInt()
+        val lower = set.lower(value)!!
+        val higher = set.higher(value)!!
+
+        depth[value] = max(depth[lower], depth[higher]) + 1
+        set.add(value)
+
+        totalCount += depth[value]
+        sb.append(totalCount).append('\n')
+    }
+
+    print(sb)
 }
 ```
 

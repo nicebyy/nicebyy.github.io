@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 19236] 청소년 상어 (Java) - 2차원 상태 복제와 백트래킹 시뮬레이션'
+title: '[BOJ 19236] 청소년 상어 (Java / Kotlin) - 2차원 상태 복제와 백트래킹 시뮬레이션'
 date: '2022-05-11'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - DFS
   - 백트래킹
   - Java
+  - Kotlin
   - Gold II
 summary: >-
   백준 19236번(청소년 상어) 문제에서 번호순 물고기 이동과 상어의 다중 칸 이동을 DFS 백트래킹으로 구현할 때, 2차원 map 배열과 Fish 객체 배열을 깊은 복사로 원상 복구하는 방법을 정리합니다.
@@ -47,10 +48,17 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
 
@@ -59,47 +67,44 @@ public class Main {
     static int max = 0;
 
     // 1~8번 방향: ↑, ↖, ←, ↙, ↓, ↘, →, ↗ (행/열 기준 반시계 45도 회전)
-    static int[] dx = {0, -1, -1, 0, 1, 1, 1, 0, -1};
-    static int[] dy = {0, 0, -1, -1, -1, 0, 1, 1, 1};
+    static final int[] dx = {0, -1, -1, 0, 1, 1, 1, 0, -1};
+    static final int[] dy = {0, 0, -1, -1, -1, 0, 1, 1, 1};
 
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         for (int i = 0; i < 4; i++) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
             for (int j = 0; j < 4; j++) {
-                int fishNum = sc.nextInt();
-                int fishDir = sc.nextInt();
+                int fishNum = Integer.parseInt(st.nextToken());
+                int fishDir = Integer.parseInt(st.nextToken());
                 map[i][j] = fishNum;
                 fish[fishNum] = new Fish(i, j, fishDir, true);
             }
         }
 
         // (0, 0) 위치의 물고기를 먹고 시작
-        int fishNum = map[0][0];
-        fish[fishNum].alive = false;
+        int firstFish = map[0][0];
+        fish[firstFish].alive = false;
         map[0][0] = -1;
 
-        dfs(0, 0, fish[fishNum].dir, fishNum);
+        dfs(0, 0, fish[firstFish].dir, firstFish);
         System.out.println(max);
     }
 
     // 상어 현재 위치 (x, y)
-    public static void moveFish(int x, int y) {
+    static void moveFish(int x, int y) {
         for (int i = 1; i <= 16; i++) {
             Fish moveFish = fish[i];
-            if (!moveFish.alive) {
-                continue;
-            }
+            if (!moveFish.alive) continue;
 
             // 현재 방향부터 최대 8방향 회전하며 이동 가능한 칸 탐색
             for (int j = 0; j < 8; j++) {
-                int nextDir = (moveFish.dir + j) >= 9 ? (moveFish.dir + j) % 8 : (moveFish.dir + j);
+                int nextDir = (moveFish.dir + j - 1) % 8 + 1;
                 int nextX = moveFish.x + dx[nextDir];
                 int nextY = moveFish.y + dy[nextDir];
 
                 // 격자 밖이거나 상어가 있는 칸이면 회전
-                if (!isRange(nextX, nextY) || (nextX == x && nextY == y)) {
-                    continue;
-                }
+                if (!isRange(nextX, nextY) || (nextX == x && nextY == y)) continue;
 
                 if (map[nextX][nextY] != -1) {
                     // 다른 살아있는 물고기와 위치 교환(swap)
@@ -122,20 +127,16 @@ public class Main {
         }
     }
 
-    public static void dfs(int x, int y, int d, int sum) {
-        if (max < sum) {
-            max = sum;
-        }
+    static void dfs(int x, int y, int d, int sum) {
+        max = Math.max(max, sum);
 
         // 물고기 이동 전 상태 스냅샷 저장 (깊은 복사)
-        Fish[] cloneFish = new Fish[17];
-        for (int i = 1; i < 17; i++) {
-            cloneFish[i] = new Fish(fish[i].x, fish[i].y, fish[i].dir, fish[i].alive);
-        }
-        int[][] cloneMap = new int[4][4];
-        for (int i = 0; i < 4; i++) {
-            cloneMap[i] = map[i].clone();
-        }
+        Fish[] cloneFish = IntStream.range(0, 17)
+                .mapToObj(i -> fish[i] == null ? null : new Fish(fish[i]))
+                .toArray(Fish[]::new);
+        int[][] cloneMap = Arrays.stream(map)
+                .map(int[]::clone)
+                .toArray(int[][]::new);
 
         moveFish(x, y);
 
@@ -144,9 +145,7 @@ public class Main {
             int nextX = x + dx[d] * i;
             int nextY = y + dy[d] * i;
 
-            if (!isRange(nextX, nextY)) {
-                continue;
-            }
+            if (!isRange(nextX, nextY)) continue;
 
             int fishNum = map[nextX][nextY];
             if (fishNum != -1) {
@@ -162,31 +161,137 @@ public class Main {
         }
 
         // 물고기 이동 전 상태로 완전 복구
-        fish = cloneFish.clone();
-        for (int i = 0; i < 4; i++) {
-            map[i] = cloneMap[i].clone();
-        }
+        fish = cloneFish;
+        map = cloneMap;
     }
 
     static boolean isRange(int x, int y) {
         return x >= 0 && y >= 0 && x < 4 && y < 4;
     }
 
-    public static class Fish {
+    static class Fish {
         int x, y, dir;
         boolean alive;
 
-        public Fish(int x, int y, int dir, boolean alive) {
+        Fish(int x, int y, int dir, boolean alive) {
             this.x = x;
             this.y = y;
             this.dir = dir;
             this.alive = alive;
+        }
+
+        Fish(Fish other) {
+            this(other.x, other.y, other.dir, other.alive);
         }
     }
 }
 ```
 
 > **주의할 점 (2차원 배열과 객체 배열 복사)**: Java에서 `map.clone()`은 1차원 행 참조만 복사하는 얕은 복사(Shallow Copy)이고, `fish.clone()` 역시 내부 `Fish` 인스턴스를 공유합니다. 반드시 행 단위 `.clone()`과 `new Fish(...)` 재생성으로 깊은 복사를 해야 백트래킹 시 상태 오염이 발생하지 않습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class Fish(var x: Int, var y: Int, var dir: Int, var alive: Boolean)
+
+private val dx = intArrayOf(0, -1, -1, 0, 1, 1, 1, 0, -1)
+private val dy = intArrayOf(0, 0, -1, -1, -1, 0, 1, 1, 1)
+
+private var fish = arrayOfNulls<Fish>(17)
+private var map = Array(4) { IntArray(4) }
+private var maxScore = 0
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    for (i in 0 until 4) {
+        val st = StringTokenizer(br.readLine())
+        for (j in 0 until 4) {
+            val fishNum = st.nextToken().toInt()
+            val fishDir = st.nextToken().toInt()
+            map[i][j] = fishNum
+            fish[fishNum] = Fish(i, j, fishDir, true)
+        }
+    }
+
+    val firstFish = map[0][0]
+    val first = fish[firstFish]!!
+    first.alive = false
+    map[0][0] = -1
+
+    dfs(0, 0, first.dir, firstFish)
+    println(maxScore)
+}
+
+private fun isRange(x: Int, y: Int): Boolean = x in 0..3 && y in 0..3
+
+private fun moveFish(sharkX: Int, sharkY: Int) {
+    for (i in 1..16) {
+        val moveFish = fish[i] ?: continue
+        if (!moveFish.alive) continue
+
+        for (j in 0 until 8) {
+            val nextDir = (moveFish.dir + j - 1) % 8 + 1
+            val nextX = moveFish.x + dx[nextDir]
+            val nextY = moveFish.y + dy[nextDir]
+
+            if (!isRange(nextX, nextY) || (nextX == sharkX && nextY == sharkY)) continue
+
+            if (map[nextX][nextY] != -1) {
+                val otherNum = map[nextX][nextY]
+                val otherFish = fish[otherNum]!!
+                map[moveFish.x][moveFish.y] = otherNum
+                map[nextX][nextY] = i
+                otherFish.x = moveFish.x
+                otherFish.y = moveFish.y
+            } else {
+                map[moveFish.x][moveFish.y] = -1
+                map[nextX][nextY] = i
+            }
+
+            moveFish.x = nextX
+            moveFish.y = nextY
+            moveFish.dir = nextDir
+            break
+        }
+    }
+}
+
+private fun dfs(x: Int, y: Int, dir: Int, sum: Int) {
+    maxScore = max(maxScore, sum)
+
+    val cloneFish = Array(17) { idx -> fish[idx]?.copy() }
+    val cloneMap = Array(4) { row -> map[row].clone() }
+
+    moveFish(x, y)
+
+    for (step in 1..3) {
+        val nextX = x + dx[dir] * step
+        val nextY = y + dy[dir] * step
+
+        if (!isRange(nextX, nextY)) continue
+
+        val fishNum = map[nextX][nextY]
+        if (fishNum != -1) {
+            val target = fish[fishNum]!!
+            target.alive = false
+            map[nextX][nextY] = -1
+
+            dfs(nextX, nextY, target.dir, sum + fishNum)
+
+            target.alive = true
+            map[nextX][nextY] = fishNum
+        }
+    }
+
+    fish = cloneFish
+    map = cloneMap
+}
+```
 
 ---
 

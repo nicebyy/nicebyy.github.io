@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1826] 연료 채우기 - Java (그리디 & 최대 힙 PriorityQueue)"
+title: "[BOJ 1826] 연료 채우기 - Java / Kotlin (그리디 & 최대 힙 PriorityQueue)"
 date: "2021-12-03"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","PriorityQueue","Java"]
+tags: ["BOJ","그리디","우선순위 큐","PriorityQueue","Java","Kotlin"]
 summary: "이동 가능한 거리 내의 모든 주유소 연료량을 최대 힙에 저장하고, 연료 소진 시 가장 많은 연료를 공급받는 그리디 접근법"
 ---
 
@@ -38,22 +38,25 @@ flowchart TD
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Station implements Comparable<Station> {
+    static class Station {
         int dist, fuel;
         Station(int dist, int fuel) {
             this.dist = dist;
             this.fuel = fuel;
-        }
-        @Override
-        public int compareTo(Station o) {
-            return this.dist - o.dist; // 거리 오름차순 정렬
         }
     }
 
@@ -64,7 +67,10 @@ public class Main {
         Station[] stations = new Station[n];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            stations[i] = new Station(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+            stations[i] = new Station(
+                    Integer.parseInt(st.nextToken()),
+                    Integer.parseInt(st.nextToken())
+            );
         }
 
         StringTokenizer st = new StringTokenizer(br.readLine());
@@ -72,10 +78,10 @@ public class Main {
         int curFuel = Integer.parseInt(st.nextToken());
 
         // 주유소를 거리순 정렬
-        Arrays.sort(stations);
+        Arrays.sort(stations, Comparator.comparingInt(s -> s.dist));
 
         // 지나친 주유소 중 가장 많은 연료를 주는 주유소를 꺼낼 최대 힙
-        PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+        PriorityQueue<Integer> pq = new PriorityQueue<>(Comparator.reverseOrder());
 
         int stopCount = 0;
         int idx = 0;
@@ -100,6 +106,53 @@ public class Main {
 
         System.out.println(stopCount);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.Collections
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Station(val dist: Int, val fuel: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+
+    val stations = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        Station(st.nextToken().toInt(), st.nextToken().toInt())
+    }
+
+    val st = StringTokenizer(br.readLine())
+    val targetDist = st.nextToken().toInt()
+    var curFuel = st.nextToken().toInt()
+
+    stations.sortBy { it.dist }
+
+    val pq = PriorityQueue<Int>(Collections.reverseOrder())
+    var stopCount = 0
+    var idx = 0
+
+    while (curFuel < targetDist) {
+        while (idx < n && stations[idx].dist <= curFuel) {
+            pq.add(stations[idx].fuel)
+            idx++
+        }
+
+        if (pq.isEmpty()) {
+            println(-1)
+            return
+        }
+
+        curFuel += pq.poll()
+        stopCount++
+    }
+
+    println(stopCount)
 }
 ```
 

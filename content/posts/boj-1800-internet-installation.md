@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1800] 인터넷 설치 (Java) - 이분 탐색(Parametric Search) + 다익스트라'
+title: '[BOJ 1800] 인터넷 설치 (Java / Kotlin) - 이분 탐색(Parametric Search) + 다익스트라'
 date: '2022-04-13'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - 매개변수탐색
   - 그래프
   - Java
+  - Kotlin
   - Gold I
 summary: >-
   백준 1800번(인터넷 설치) 문제에서 경로 비용의 합이 아니라 'K개의 무료 케이블을 제외하고 남은 최대 케이블 비용'을 최소화하기 위해 이분 탐색과 다익스트라(dist = 상한선 초과 간선 수)를 결합하는 방법을 정리합니다.
@@ -56,7 +57,9 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
@@ -65,36 +68,37 @@ import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import java.util.PriorityQueue;
-
-import static java.util.Arrays.stream;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
 
     static int n, e, k;
     static int minEstimate = 0, maxEstimate = 0;
-    static ArrayList<ArrayList<Node>> graph = new ArrayList<>();
+    static List<List<Node>> graph;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        n = input[0];
-        e = input[1];
-        k = input[2];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        n = Integer.parseInt(st.nextToken());
+        e = Integer.parseInt(st.nextToken());
+        k = Integer.parseInt(st.nextToken());
 
-        for (int i = 0; i <= n; i++) {
-            graph.add(new ArrayList<>());
-        }
+        graph = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Node>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < e; i++) {
-            input = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            graph.get(input[0]).add(new Node(input[1], input[2]));
-            graph.get(input[1]).add(new Node(input[0], input[2]));
-            maxEstimate = Math.max(maxEstimate, input[2]);
+            st = new StringTokenizer(br.readLine());
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
+            graph.get(u).add(new Node(v, w));
+            graph.get(v).add(new Node(u, w));
+            maxEstimate = Math.max(maxEstimate, w);
         }
 
         int ans = -1;
@@ -160,6 +164,75 @@ public class Main {
 ```
 
 > **심화 팁 (0-1 BFS)**: 간선 가중치가 오직 `0` (`w <= estimate`) 또는 `1` (`w > estimate`)뿐이므로, 우선순위 큐(`PriorityQueue`) 대신 **`Deque`를 이용한 0-1 BFS**(`0`이면 `addFirst`, `1`이면 `addLast`)를 적용하면 다익스트라의 `log P` 계수를 없애 `O((N + P) log W)`로 더욱 최적화할 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class Node(val node: Int, val weight: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val p = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val graph = List(n + 1) { mutableListOf<Node>() }
+    var maxEstimate = 0
+
+    repeat(p) {
+        st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val w = st.nextToken().toInt()
+        graph[u].add(Node(v, w))
+        graph[v].add(Node(u, w))
+        maxEstimate = max(maxEstimate, w)
+    }
+
+    fun isArrive(estimate: Int): Boolean {
+        val dist = IntArray(n + 1) { Int.MAX_VALUE }
+        dist[1] = 0
+
+        val pq = PriorityQueue(compareBy<Node> { it.weight })
+        pq.add(Node(1, 0))
+
+        while (pq.isNotEmpty()) {
+            val cur = pq.poll()
+            if (dist[cur.node] < cur.weight) continue
+
+            for (next in graph[cur.node]) {
+                val nextCount = cur.weight + if (next.weight > estimate) 1 else 0
+                if (dist[next.node] > nextCount) {
+                    dist[next.node] = nextCount
+                    pq.add(Node(next.node, nextCount))
+                }
+            }
+        }
+
+        return dist[n] <= k
+    }
+
+    var minEstimate = 0
+    var ans = -1
+
+    while (minEstimate <= maxEstimate) {
+        val midEstimate = (minEstimate + maxEstimate) / 2
+        if (isArrive(midEstimate)) {
+            ans = midEstimate
+            maxEstimate = midEstimate - 1
+        } else {
+            minEstimate = midEstimate + 1
+        }
+    }
+
+    println(ans)
+}
+```
 
 ---
 

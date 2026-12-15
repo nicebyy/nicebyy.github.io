@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1197] 최소 스패닝 트리 - Java (크루스칼 Kruskal & 프림 Prim MST)"
+title: "[BOJ 1197] 최소 스패닝 트리 - Java / Kotlin (크루스칼 Kruskal & 프림 Prim MST)"
 date: "2021-09-09"
 category: "PS/BOJ"
-tags: ["BOJ","MST","크루스칼","프림","UnionFind","Java"]
+tags: ["BOJ","MST","크루스칼","프림","UnionFind","Java","Kotlin"]
 summary: "그래프의 모든 정점을 최소 비용으로 연결하는 최소 신장 트리(MST)를 간선 가중치 오름차순 정렬 및 Union-Find를 활용한 크루스칼(Kruskal) 알고리즘으로 해결"
 ---
 
@@ -30,23 +30,29 @@ summary: "그래프의 모든 정점을 최소 비용으로 연결하는 최소 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
-    static class Edge implements Comparable<Edge> {
+    static class Edge {
         int u, v, cost;
+
         Edge(int u, int v, int cost) {
             this.u = u;
             this.v = v;
             this.cost = cost;
-        }
-        @Override
-        public int compareTo(Edge o) {
-            return this.cost - o.cost;
         }
     }
 
@@ -59,20 +65,21 @@ public class Main {
         int v = Integer.parseInt(st.nextToken());
         int e = Integer.parseInt(st.nextToken());
 
-        Edge[] edges = new Edge[e];
+        List<Edge> rawEdges = new ArrayList<>(e);
         for (int i = 0; i < e; i++) {
             st = new StringTokenizer(br.readLine());
-            edges[i] = new Edge(
+            rawEdges.add(new Edge(
                 Integer.parseInt(st.nextToken()),
                 Integer.parseInt(st.nextToken()),
                 Integer.parseInt(st.nextToken())
-            );
+            ));
         }
 
-        Arrays.sort(edges);
+        List<Edge> edges = rawEdges.stream()
+            .sorted(Comparator.comparingInt(edge -> edge.cost))
+            .collect(Collectors.toList());
 
-        parent = new int[v + 1];
-        for (int i = 1; i <= v; i++) parent[i] = i;
+        parent = IntStream.rangeClosed(0, v).toArray();
 
         int totalWeight = 0;
         int count = 0;
@@ -100,6 +107,62 @@ public class Main {
         parent[rootB] = rootA;
         return true;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Edge(val u: Int, val v: Int, val cost: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+
+    val v = st.nextToken().toInt()
+    val e = st.nextToken().toInt()
+
+    val edges = List(e) {
+        st = StringTokenizer(br.readLine())
+        Edge(
+            st.nextToken().toInt(),
+            st.nextToken().toInt(),
+            st.nextToken().toInt()
+        )
+    }.sortedBy { it.cost }
+
+    val parent = IntArray(v + 1) { it }
+
+    fun find(x: Int): Int {
+        if (parent[x] == x) return x
+        parent[x] = find(parent[x])
+        return parent[x]
+    }
+
+    fun union(a: Int, b: Int): Boolean {
+        val rootA = find(a)
+        val rootB = find(b)
+        if (rootA == rootB) return false
+        parent[rootB] = rootA
+        return true
+    }
+
+    var totalWeight = 0
+    var count = 0
+
+    for (edge in edges) {
+        if (union(edge.u, edge.v)) {
+            totalWeight += edge.cost
+            count++
+            if (count == v - 1) break
+        }
+    }
+
+    println(totalWeight)
 }
 ```
 

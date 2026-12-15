@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1654] 랜선 자르기 - Java (매개 변수 탐색 Parametric Search & 이분 탐색)"
+title: "[BOJ 1654] 랜선 자르기 - Java / Kotlin (매개 변수 탐색 Parametric Search & 이분 탐색)"
 date: "2021-09-06"
 category: "PS/BOJ"
-tags: ["BOJ","이분탐색","매개변수탐색","Java"]
+tags: ["BOJ","이분탐색","매개변수탐색","Java","Kotlin"]
 summary: "길이 L로 랜선을 잘랐을 때 N개 이상을 만들 수 있는가?라는 결정 문제로 변환하여, L의 최댓값을 1부터 2^31-1까지 long 범위 이분 탐색으로 구하는 풀이"
 ---
 
@@ -27,11 +27,16 @@ summary: "길이 L로 랜선을 잘랐을 때 N개 이상을 만들 수 있는�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -42,24 +47,19 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
 
         long[] lines = new long[k];
-        long maxLen = 0;
-
         for (int i = 0; i < k; i++) {
             lines[i] = Long.parseLong(br.readLine());
-            maxLen = Math.max(maxLen, lines[i]);
         }
 
         long left = 1;
-        long right = maxLen;
+        long right = Arrays.stream(lines).max().orElse(0L);
         long answer = 0;
 
         while (left <= right) {
             long mid = (left + right) / 2;
-            long count = 0;
-
-            for (long line : lines) {
-                count += (line / mid);
-            }
+            long count = Arrays.stream(lines)
+                    .map(line -> line / mid)
+                    .sum();
 
             if (count >= n) {
                 answer = mid; // N개 이상 생성 가능 -> 길이 늘리기
@@ -71,6 +71,39 @@ public class Main {
 
         System.out.println(answer);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val k = st.nextToken().toInt()
+    val n = st.nextToken().toInt()
+
+    val lines = LongArray(k) { br.readLine().trim().toLong() }
+
+    var left = 1L
+    var right = lines.maxOrNull() ?: 0L
+    var answer = 0L
+
+    while (left <= right) {
+        val mid = (left + right) / 2
+        val count = lines.sumOf { it / mid }
+
+        if (count >= n) {
+            answer = mid
+            left = mid + 1
+        } else {
+            right = mid - 1
+        }
+    }
+
+    println(answer)
 }
 ```
 

@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 배달 (Level 2, Java) - 1번 마을 출발 다익스트라(Dijkstra)'
+title: '[프로그래머스] 배달 (Level 2, Java / Kotlin) - 1번 마을 출발 다익스트라(Dijkstra)'
 date: '2022-03-28'
 category: PS/Programmers
 tags:
@@ -8,6 +8,7 @@ tags:
   - 최단경로
   - 그래프
   - Java
+  - Kotlin
   - Level 2
 summary: >-
   프로그래머스 Level 2 배달 문제에서 1번 마을을 시작점으로 모든 마을까지의 최단 배달 시간을 다익스트라(PriorityQueue)로 구한 뒤 K 이하인 마을의 개수를 카운트하는 풀이를 정리합니다.
@@ -37,35 +38,31 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.PriorityQueue;
-
-import static java.util.Arrays.stream;
+import java.util.*;
+import java.util.stream.*;
 
 class Solution {
 
-    ArrayList<ArrayList<Node>> graph = new ArrayList<>();
-
     public int solution(int N, int[][] road, int K) {
-        for (int i = 0; i <= N; i++) {
-            graph.add(new ArrayList<>());
-        }
+        List<List<Node>> graph = IntStream.rangeClosed(0, N)
+                .mapToObj(i -> new ArrayList<Node>())
+                .collect(Collectors.toList());
 
         // 양방향 도로 정보 구성
-        for (int[] edge : road) {
+        Arrays.stream(road).forEach(edge -> {
             graph.get(edge[0]).add(new Node(edge[1], edge[2]));
             graph.get(edge[1]).add(new Node(edge[0], edge[2]));
-        }
+        });
 
         return getTownCount(1, graph, K);
     }
 
-    private int getTownCount(int start, ArrayList<ArrayList<Node>> graph, int k) {
+    private int getTownCount(int start, List<List<Node>> graph, int k) {
         int[] distance = new int[graph.size()];
         Arrays.fill(distance, Integer.MAX_VALUE);
 
@@ -82,14 +79,15 @@ class Solution {
             }
 
             for (Node next : graph.get(cur.node)) {
-                if (distance[next.node] > distance[cur.node] + next.weight) {
-                    distance[next.node] = distance[cur.node] + next.weight;
-                    pq.add(new Node(next.node, distance[next.node]));
+                int nextDist = distance[cur.node] + next.weight;
+                if (distance[next.node] > nextDist) {
+                    distance[next.node] = nextDist;
+                    pq.add(new Node(next.node, nextDist));
                 }
             }
         }
 
-        return (int) stream(distance)
+        return (int) Arrays.stream(distance)
                 .filter(dist -> dist <= k)
                 .count();
     }
@@ -97,7 +95,7 @@ class Solution {
     static class Node {
         int node, weight;
 
-        public Node(int node, int weight) {
+        Node(int node, int weight) {
             this.node = node;
             this.weight = weight;
         }
@@ -106,6 +104,45 @@ class Solution {
 ```
 
 > **참고**: `N ≤ 50`으로 정점 수가 매우 작기 때문에 다익스트라 외에도 `O(N^3)` 플로이드-워셜(Floyd-Warshall)로도 간단하게 풀 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+
+class Solution {
+    data class Node(val to: Int, val weight: Int)
+
+    fun solution(N: Int, road: Array<IntArray>, K: Int): Int {
+        val graph = List(N + 1) { mutableListOf<Node>() }
+        for ((u, v, w) in road) {
+            graph[u].add(Node(v, w))
+            graph[v].add(Node(u, w))
+        }
+
+        val distance = IntArray(N + 1) { Int.MAX_VALUE }
+        val pq = PriorityQueue<Node>(compareBy { it.weight })
+
+        distance[1] = 0
+        pq.add(Node(1, 0))
+
+        while (pq.isNotEmpty()) {
+            val (cur, weight) = pq.poll()
+            if (distance[cur] < weight) continue
+
+            for (next in graph[cur]) {
+                val nextDist = distance[cur] + next.weight
+                if (distance[next.to] > nextDist) {
+                    distance[next.to] = nextDist
+                    pq.add(Node(next.to, nextDist))
+                }
+            }
+        }
+
+        return distance.count { it <= K }
+    }
+}
+```
 
 ---
 
