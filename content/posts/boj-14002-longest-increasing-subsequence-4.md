@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 14002] 가장 긴 증가하는 부분 수열 4 - Java (LIS DP & 역추적)"
+title: "[BOJ 14002] 가장 긴 증가하는 부분 수열 4 - Java / Kotlin (LIS DP & 역추적)"
 date: "2021-09-27"
 category: "PS/BOJ"
-tags: ["BOJ","DP","LIS","역추적","Java"]
+tags: ["BOJ","DP","LIS","역추적","Java","Kotlin"]
 summary: "O(N^2) 동적 계획법으로 최장 증가 부분 수열의 길이와 각 원소의 이전 인덱스(prev)를 기록한 뒤, 역추적 스택을 통해 실제 LIS 원소들을 출력하는 풀이"
 ---
 
@@ -27,32 +27,40 @@ summary: "O(N^2) 동적 계획법으로 최장 증가 부분 수열의 길이와
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        int[] a = new int[n];
         StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            a[i] = Integer.parseInt(st.nextToken());
-        }
+        int[] a = IntStream.range(0, n)
+            .map(i -> Integer.parseInt(st.nextToken()))
+            .toArray();
 
         int[] dp = new int[n];
         int[] prev = new int[n];
+        Arrays.fill(dp, 1);
+        Arrays.fill(prev, -1);
+
         int maxLen = 0;
         int maxIdx = 0;
 
         for (int i = 0; i < n; i++) {
-            dp[i] = 1;
-            prev[i] = -1;
-
             for (int j = 0; j < i; j++) {
                 if (a[j] < a[i] && dp[i] < dp[j] + 1) {
                     dp[i] = dp[j] + 1;
@@ -68,20 +76,63 @@ public class Main {
 
         System.out.println(maxLen);
 
-        // 스택을 이용한 역추적
-        Stack<Integer> stack = new Stack<>();
+        // ArrayDeque를 이용한 역추적 (push는 head에 삽입하므로 stream 순회 시 정방향 출력)
+        Deque<Integer> stack = new ArrayDeque<>();
         int curr = maxIdx;
         while (curr != -1) {
             stack.push(a[curr]);
             curr = prev[curr];
         }
 
-        StringBuilder sb = new StringBuilder();
-        while (!stack.isEmpty()) {
-            sb.append(stack.pop()).append(" ");
-        }
-        System.out.println(sb.toString().trim());
+        String result = stack.stream()
+            .map(String::valueOf)
+            .collect(Collectors.joining(" "));
+        System.out.println(result);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val st = StringTokenizer(br.readLine())
+
+    val a = IntArray(n) { st.nextToken().toInt() }
+    val dp = IntArray(n) { 1 }
+    val prev = IntArray(n) { -1 }
+
+    var maxLen = 0
+    var maxIdx = 0
+
+    for (i in 0 until n) {
+        for (j in 0 until i) {
+            if (a[j] < a[i] && dp[i] < dp[j] + 1) {
+                dp[i] = dp[j] + 1
+                prev[i] = j
+            }
+        }
+        if (dp[i] > maxLen) {
+            maxLen = dp[i]
+            maxIdx = i
+        }
+    }
+
+    val stack = ArrayDeque<Int>()
+    var curr = maxIdx
+    while (curr != -1) {
+        stack.addFirst(a[curr])
+        curr = prev[curr]
+    }
+
+    println(maxLen)
+    println(stack.joinToString(" "))
 }
 ```
 

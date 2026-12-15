@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1202] 보석 도둑 - Java (그리디 정렬 & 최대 힙 PriorityQueue)"
+title: "[BOJ 1202] 보석 도둑 - Java / Kotlin (그리디 정렬 & 최대 힙 PriorityQueue)"
 date: "2021-10-26"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","정렬","Java"]
+tags: ["BOJ","그리디","우선순위 큐","정렬","Java","Kotlin"]
 summary: "가방과 보석을 무게 오름차순으로 정렬한 뒤, 작은 가방부터 담을 수 있는 모든 보석을 최대 힙에 모아 가장 비싼 보석을 매칭하는 전형적인 탐욕법"
 ---
 
@@ -34,22 +34,26 @@ summary: "가방과 보석을 무게 오름차순으로 정렬한 뒤, 작은 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Jewel implements Comparable<Jewel> {
+    static class Jewel {
         int weight, value;
+
         Jewel(int weight, int value) {
             this.weight = weight;
             this.value = value;
-        }
-        @Override
-        public int compareTo(Jewel o) {
-            return this.weight - o.weight; // 무게 오름차순
         }
     }
 
@@ -60,22 +64,27 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(st.nextToken());
 
-        Jewel[] jewels = new Jewel[n];
+        Jewel[] rawJewels = new Jewel[n];
         for (int i = 0; i < n; i++) {
             st = new StringTokenizer(br.readLine());
-            jewels[i] = new Jewel(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+            rawJewels[i] = new Jewel(
+                Integer.parseInt(st.nextToken()),
+                Integer.parseInt(st.nextToken())
+            );
         }
 
-        int[] bags = new int[k];
+        int[] rawBags = new int[k];
         for (int i = 0; i < k; i++) {
-            bags[i] = Integer.parseInt(br.readLine());
+            rawBags[i] = Integer.parseInt(br.readLine());
         }
 
-        Arrays.sort(jewels);
-        Arrays.sort(bags);
+        Jewel[] jewels = Arrays.stream(rawJewels)
+            .sorted(Comparator.comparingInt(j -> j.weight))
+            .toArray(Jewel[]::new);
+        int[] bags = Arrays.stream(rawBags).sorted().toArray();
 
         // 현재 가방에 들어갈 수 있는 보석의 가치를 저장할 최대 힙
-        PriorityQueue<Integer> pq = new PriorityQueue<>(Collections.reverseOrder());
+        PriorityQueue<Integer> pq = new PriorityQueue<>(Comparator.reverseOrder());
 
         long totalValue = 0;
         int jewelIdx = 0;
@@ -95,6 +104,48 @@ public class Main {
 
         System.out.println(totalValue);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Jewel(val weight: Int, val value: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val jewels = Array(n) {
+        st = StringTokenizer(br.readLine())
+        Jewel(st.nextToken().toInt(), st.nextToken().toInt())
+    }.apply { sortBy { it.weight } }
+
+    val bags = IntArray(k) { br.readLine().toInt() }.apply { sort() }
+
+    val pq = PriorityQueue<Int>(reverseOrder())
+    var totalValue = 0L
+    var jewelIdx = 0
+
+    for (bagCap in bags) {
+        while (jewelIdx < n && jewels[jewelIdx].weight <= bagCap) {
+            pq.add(jewels[jewelIdx].value)
+            jewelIdx++
+        }
+        if (pq.isNotEmpty()) {
+            totalValue += pq.poll()
+        }
+    }
+
+    println(totalValue)
 }
 ```
 

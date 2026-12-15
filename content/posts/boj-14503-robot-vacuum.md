@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 14503] 로봇 청소기 - Java (시뮬레이션 & 방향 전환 구현)"
+title: "[BOJ 14503] 로봇 청소기 - Java / Kotlin (시뮬레이션 & 방향 전환 구현)"
 date: "2021-08-27"
 category: "PS/BOJ"
-tags: ["BOJ","시뮬레이션","구현","Java"]
+tags: ["BOJ","시뮬레이션","구현","Java","Kotlin"]
 summary: "현재 위치 청소, 반시계 90도 회전 탐색, 4방향 청소 불가 시 후진 또는 종료 규칙을 충실히 구현하는 삼성 SW 역량테스트 기출 시뮬레이션"
 ---
 
@@ -32,11 +32,16 @@ summary: "현재 위치 청소, 반시계 90도 회전 탐색, 4방향 청소 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     // 북(0), 동(1), 남(2), 서(3)
@@ -60,10 +65,10 @@ public class Main {
 
         map = new int[n][m];
         for (int i = 0; i < n; i++) {
-            st = new StringTokenizer(br.readLine());
-            for (int j = 0; j < m; j++) {
-                map[i][j] = Integer.parseInt(st.nextToken());
-            }
+            StringTokenizer rowSt = new StringTokenizer(br.readLine());
+            map[i] = IntStream.range(0, m)
+                .map(j -> Integer.parseInt(rowSt.nextToken()))
+                .toArray();
         }
 
         clean(r, c, d);
@@ -98,6 +103,64 @@ public class Main {
             clean(by, bx, dir); // 방향 유지한 채 후진
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    st = StringTokenizer(br.readLine())
+    val r = st.nextToken().toInt()
+    val c = st.nextToken().toInt()
+    val d = st.nextToken().toInt()
+
+    val map = Array(n) {
+        st = StringTokenizer(br.readLine())
+        IntArray(m) { st.nextToken().toInt() }
+    }
+
+    // 북(0), 동(1), 남(2), 서(3)
+    val dy = intArrayOf(-1, 0, 1, 0)
+    val dx = intArrayOf(0, 1, 0, -1)
+    var cleanCount = 0
+
+    fun clean(y: Int, x: Int, startDir: Int) {
+        if (map[y][x] == 0) {
+            map[y][x] = 2
+            cleanCount++
+        }
+
+        var dir = startDir
+        repeat(4) {
+            dir = (dir + 3) % 4
+            val ny = y + dy[dir]
+            val nx = x + dx[dir]
+            if (ny in 0 until n && nx in 0 until m && map[ny][nx] == 0) {
+                clean(ny, nx, dir)
+                return
+            }
+        }
+
+        val backDir = (dir + 2) % 4
+        val by = y + dy[backDir]
+        val bx = x + dx[backDir]
+        if (by in 0 until n && bx in 0 until m && map[by][bx] != 1) {
+            clean(by, bx, dir)
+        }
+    }
+
+    clean(r, c, d)
+    println(cleanCount)
 }
 ```
 

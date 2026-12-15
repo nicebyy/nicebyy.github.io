@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1463 & 12852] 1로 만들기 1, 2 - Java (동적 계획법 & 경로 역추적)"
+title: "[BOJ 1463 & 12852] 1로 만들기 1, 2 - Java / Kotlin (동적 계획법 & 경로 역추적)"
 date: "2021-09-14"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","역추적","Java"]
+tags: ["BOJ","DP","동적계획법","역추적","Java","Kotlin"]
 summary: "정수 N을 3으로 나누기, 2로 나누기, 1 빼기 3가지 연산으로 1을 만드는 최소 연산 횟수 DP와 이전 숫자를 역추적하여 실제 연산 경로를 출력하는 풀이"
 ---
 
@@ -27,16 +27,21 @@ summary: "정수 N을 3으로 나누기, 2로 나누기, 1 빼기 3가지 연산
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
         int[] dp = new int[n + 1];
         int[] prev = new int[n + 1];
@@ -59,17 +64,53 @@ public class Main {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        sb.append(dp[n]).append("\n");
+        String path = IntStream.iterate(n, curr -> curr > 0, curr -> prev[curr])
+            .mapToObj(String::valueOf)
+            .collect(Collectors.joining(" "));
 
-        int curr = n;
-        while (curr > 0) {
-            sb.append(curr).append(" ");
-            curr = prev[curr];
+        System.out.println(dp[n]);
+        System.out.println(path);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val dp = IntArray(n + 1)
+    val prev = IntArray(n + 1)
+
+    for (i in 2..n) {
+        dp[i] = dp[i - 1] + 1
+        prev[i] = i - 1
+
+        if (i % 2 == 0 && dp[i] > dp[i / 2] + 1) {
+            dp[i] = dp[i / 2] + 1
+            prev[i] = i / 2
         }
 
-        System.out.println(sb.toString().trim());
+        if (i % 3 == 0 && dp[i] > dp[i / 3] + 1) {
+            dp[i] = dp[i / 3] + 1
+            prev[i] = i / 3
+        }
     }
+
+    val path = mutableListOf<Int>()
+    var curr = n
+    while (curr > 0) {
+        path.add(curr)
+        curr = prev[curr]
+    }
+
+    println(dp[n])
+    println(path.joinToString(" "))
 }
 ```
 

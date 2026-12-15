@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 14500] 테트로미노 (Java) - 깊이 4 DFS와 T(ㅗ) 블록 별도 탐색 기법'
+title: '[BOJ 14500] 테트로미노 (Java / Kotlin) - 깊이 4 DFS와 T(ㅗ) 블록 별도 탐색 기법'
 date: '2022-04-14'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - DFS
   - 구현
   - Java
+  - Kotlin
   - Gold IV
 summary: >-
   백준 14500번(테트로미노) 문제에서 5가지 테트로미노 중 4가지는 깊이 4 DFS로 탐색하고, 일필휘지로 그릴 수 없는 T(ㅗ, ㅜ, ㅏ, ㅓ) 블록만 중심 칸 기준 4방 합산에서 1칸을 빼는 방식으로 구하는 풀이를 정리합니다.
@@ -44,15 +45,17 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
 
@@ -64,17 +67,16 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        h = input[0];
-        w = input[1];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        h = Integer.parseInt(st.nextToken());
+        w = Integer.parseInt(st.nextToken());
 
         map = new int[h][w];
         visit = new boolean[h][w];
         for (int i = 0; i < h; i++) {
-            map[i] = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
+            StringTokenizer rowSt = new StringTokenizer(br.readLine());
+            map[i] = IntStream.range(0, w)
+                    .map(j -> Integer.parseInt(rowSt.nextToken()))
                     .toArray();
         }
 
@@ -111,27 +113,19 @@ public class Main {
     }
 
     private static void checkTBlock(int x, int y) {
-        int sum = map[y][x];
-        LinkedList<Integer> tBlocks = new LinkedList<>();
+        int[] neighbors = IntStream.range(0, dx.length)
+                .mapToObj(dir -> new int[]{x + dx[dir], y + dy[dir]})
+                .filter(pos -> isRange(pos[0], pos[1]))
+                .mapToInt(pos -> map[pos[1]][pos[0]])
+                .toArray();
 
-        for (int dir = 0; dir < dx.length; dir++) {
-            int nextX = dx[dir] + x;
-            int nextY = dy[dir] + y;
+        int sum = map[y][x] + Arrays.stream(neighbors).sum();
 
-            if (!isRange(nextX, nextY)) {
-                continue;
-            }
-
-            tBlocks.add(map[nextY][nextX]);
-            sum += map[nextY][nextX];
-        }
-
-        if (tBlocks.size() == 4) {
-            // 4방향 모두 범위 내라면 그중 한 칸을 제외한 4가지 T 모양 확인
-            for (Integer t : tBlocks) {
-                max = Math.max(max, sum - t);
-            }
-        } else if (tBlocks.size() == 3) {
+        if (neighbors.length == 4) {
+            // 4방향 모두 범위 내라면 그중 최솟값 한 칸을 제외한 T 모양이 최댓값
+            int minNeighbor = Arrays.stream(neighbors).min().orElse(0);
+            max = Math.max(max, sum - minNeighbor);
+        } else if (neighbors.length == 3) {
             // 경계선에 붙어 3방향만 가능하면 T 모양은 1가지
             max = Math.max(max, sum);
         }
@@ -144,6 +138,73 @@ public class Main {
 ```
 
 > **최적화 팁**: 입력 단계에서 종이 전체 칸의 최댓값 `maxCell`을 기록해 두고, `dfs`에서 `if (sum + maxCell * (4 - depth) <= max) return;` 가지치기를 추가하면 실행 속도가 수 배 빨라집니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+
+    val map = Array(h) {
+        st = StringTokenizer(br.readLine())
+        IntArray(w) { st.nextToken().toInt() }
+    }
+    val visit = Array(h) { BooleanArray(w) }
+    val dx = intArrayOf(0, 0, 1, -1)
+    val dy = intArrayOf(1, -1, 0, 0)
+    var maxSum = 0
+
+    fun isRange(x: Int, y: Int): Boolean = x in 0 until w && y in 0 until h
+
+    fun dfs(x: Int, y: Int, depth: Int, sum: Int) {
+        if (depth == 4) {
+            maxSum = max(maxSum, sum)
+            return
+        }
+        for (dir in 0 until 4) {
+            val nx = x + dx[dir]
+            val ny = y + dy[dir]
+            if (!isRange(nx, ny) || visit[ny][nx]) continue
+
+            visit[ny][nx] = true
+            dfs(nx, ny, depth + 1, sum + map[ny][nx])
+            visit[ny][nx] = false
+        }
+    }
+
+    fun checkTBlock(x: Int, y: Int) {
+        val neighbors = (0 until 4).mapNotNull { dir ->
+            val nx = x + dx[dir]
+            val ny = y + dy[dir]
+            if (isRange(nx, ny)) map[ny][nx] else null
+        }
+        val total = map[y][x] + neighbors.sum()
+        when (neighbors.size) {
+            4 -> maxSum = max(maxSum, total - (neighbors.minOrNull() ?: 0))
+            3 -> maxSum = max(maxSum, total)
+        }
+    }
+
+    for (y in 0 until h) {
+        for (x in 0 until w) {
+            visit[y][x] = true
+            dfs(x, y, 1, map[y][x])
+            checkTBlock(x, y)
+            visit[y][x] = false
+        }
+    }
+
+    println(maxSum)
+}
+```
 
 ---
 

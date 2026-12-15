@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1406] 에디터 (Java) - 0.3초 시간 초과 해결을 위한 두 개의 스택(Two Stacks)'
+title: '[BOJ 1406] 에디터 (Java / Kotlin) - 0.3초 시간 초과 해결을 위한 두 개의 스택(Two Stacks)'
 date: '2022-04-26'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 자료구조
   - 구현
   - Java
+  - Kotlin
   - Silver II
 summary: >-
   백준 1406번(에디터) 문제에서 0.3초의 빡빡한 시간 제한으로 인해 LinkedList 인덱스 접근이 시간 초과되는 이유를 분석하고, 커서 기준 좌·우 두 개의 스택으로 모든 명령을 O(1)에 처리하는 풀이를 정리합니다.
@@ -63,51 +64,49 @@ right 스택 (top → bottom): [d, e]
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        Stack<Character> left = new Stack<>();
-        Stack<Character> right = new Stack<>();
+        // left: bottom -> top 순서 유지(addLast/pollLast)
+        // right: top -> bottom 순서 유지(addFirst/pollFirst)
+        Deque<Character> left = new ArrayDeque<>();
+        Deque<Character> right = new ArrayDeque<>();
 
-        String init = br.readLine();
-        for (int i = 0; i < init.length(); i++) {
-            left.push(init.charAt(i));
-        }
+        br.readLine().chars().forEach(ch -> left.addLast((char) ch));
 
-        int queryCount = Integer.parseInt(br.readLine());
+        int queryCount = Integer.parseInt(br.readLine().trim());
 
         for (int i = 0; i < queryCount; i++) {
             String line = br.readLine();
             char query = line.charAt(0);
 
             if (query == 'L' && !left.isEmpty()) {
-                right.push(left.pop());
+                right.addFirst(left.pollLast());
             } else if (query == 'D' && !right.isEmpty()) {
-                left.push(right.pop());
+                left.addLast(right.pollFirst());
             } else if (query == 'B' && !left.isEmpty()) {
-                left.pop();
+                left.pollLast();
             } else if (query == 'P') {
-                left.push(line.charAt(2));
+                left.addLast(line.charAt(2));
             }
         }
 
-        StringBuilder ans = new StringBuilder();
-        for (Character ch : left) {
-            ans.append(ch);
-        }
-        while (!right.isEmpty()) {
-            ans.append(right.pop());
-        }
+        StringBuilder ans = new StringBuilder(left.size() + right.size());
+        left.forEach(ans::append);
+        right.forEach(ans::append);
 
         System.out.println(ans);
     }
@@ -115,6 +114,41 @@ public class Main {
 ```
 
 > **성능 팁**: `Stack<Character>` 대신 `ArrayDeque<Character>`를 쓰면 동기화(`synchronized`) 오버헤드가 없어 더 빠르고, `ListIterator`를 활용한 `LinkedList` 역시 커서 포인터를 직접 유지하므로 `O(M)`에 통과할 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+
+    val left = ArrayDeque<Char>()
+    val right = ArrayDeque<Char>()
+
+    for (ch in br.readLine()) {
+        left.addLast(ch)
+    }
+
+    val queryCount = br.readLine().trim().toInt()
+    repeat(queryCount) {
+        val line = br.readLine()
+        when (line[0]) {
+            'L' -> if (left.isNotEmpty()) right.addFirst(left.removeLast())
+            'D' -> if (right.isNotEmpty()) left.addLast(right.removeFirst())
+            'B' -> if (left.isNotEmpty()) left.removeLast()
+            'P' -> left.addLast(line[2])
+        }
+    }
+
+    val ans = StringBuilder(left.size + right.size)
+    left.forEach { ans.append(it) }
+    right.forEach { ans.append(it) }
+
+    println(ans)
+}
+```
 
 ---
 

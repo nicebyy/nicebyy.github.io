@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 13904] 과제 - Java (그리디 & 역순 배치 / 우선순위 큐)"
+title: "[BOJ 13904] 과제 - Java / Kotlin (그리디 & 역순 배치 / 우선순위 큐)"
 date: "2021-10-29"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","정렬","Java"]
+tags: ["BOJ","그리디","우선순위 큐","정렬","Java","Kotlin"]
 summary: "점수가 높은 과제부터 마감일에 가장 가까운 빈 날짜에 우선 배정하거나, 마감일 기준 최소 힙으로 최적 과제를 선별하는 탐욕법 풀이"
 ---
 
@@ -31,58 +31,100 @@ summary: "점수가 높은 과제부터 마감일에 가장 가까운 빈 날짜
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
 
 public class Main {
-    static class Task implements Comparable<Task> {
+    static class Task {
         int day, score;
+
         Task(int day, int score) {
             this.day = day;
             this.score = score;
-        }
-        @Override
-        public int compareTo(Task o) {
-            return o.score - this.score; // 점수 내림차순
         }
     }
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        Task[] tasks = new Task[n];
-        int maxDay = 0;
-
+        List<Task> rawTasks = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
             int d = Integer.parseInt(st.nextToken());
             int w = Integer.parseInt(st.nextToken());
-            tasks[i] = new Task(d, w);
-            maxDay = Math.max(maxDay, d);
+            rawTasks.add(new Task(d, w));
         }
 
-        Arrays.sort(tasks);
+        List<Task> tasks = rawTasks.stream()
+            .sorted(Comparator.comparingInt((Task t) -> t.score).reversed())
+            .collect(Collectors.toList());
+
+        int maxDay = tasks.stream()
+            .mapToInt(t -> t.day)
+            .max()
+            .orElse(0);
 
         int[] schedule = new int[maxDay + 1];
-        int totalScore = 0;
 
         for (Task t : tasks) {
             // 마감일부터 1일까지 거꾸로 빈 날짜 탐색
             for (int d = t.day; d >= 1; d--) {
                 if (schedule[d] == 0) {
                     schedule[d] = t.score;
-                    totalScore += t.score;
                     break;
                 }
             }
         }
 
-        System.out.println(totalScore);
+        System.out.println(Arrays.stream(schedule).sum());
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Task(val day: Int, val score: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val tasks = List(n) {
+        val st = StringTokenizer(br.readLine())
+        Task(st.nextToken().toInt(), st.nextToken().toInt())
+    }.sortedByDescending { it.score }
+
+    val maxDay = tasks.maxOfOrNull { it.day } ?: 0
+    val schedule = IntArray(maxDay + 1)
+
+    for (task in tasks) {
+        for (d in task.day downTo 1) {
+            if (schedule[d] == 0) {
+                schedule[d] = task.score
+                break
+            }
+        }
+    }
+
+    println(schedule.sum())
 }
 ```
 

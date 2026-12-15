@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 14442] 벽 부수고 이동하기 2 (Java) - 3차원 방문 배열 BFS와 큐 메모리 최적화'
+title: '[BOJ 14442] 벽 부수고 이동하기 2 (Java / Kotlin) - 3차원 방문 배열 BFS와 큐 메모리 최적화'
 date: '2022-03-09'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 그래프탐색
   - 최단경로
   - Java
+  - Kotlin
   - Gold III
 summary: >-
   백준 14442번(벽 부수고 이동하기 2) 문제에서 최대 K개의 벽을 부수는 상태를 3차원 visit[y][x][k] 배열로 관리하는 BFS 풀이와 큐 폭발(메모리 초과)을 막기 위한 삽입 직전 방문 마킹 최적화를 정리합니다.
@@ -40,16 +41,17 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
-import java.util.Queue;
-
-import static java.util.Arrays.stream;
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
 
 public class Main {
 
@@ -61,7 +63,7 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         h = input[0];
@@ -72,19 +74,18 @@ public class Main {
         map = new int[h][w];
 
         for (int i = 0; i < h; i++) {
-            String line = br.readLine();
-            for (int j = 0; j < w; j++) {
-                map[i][j] = line.charAt(j) - '0';
-            }
+            map[i] = br.readLine().chars()
+                    .map(c -> c - '0')
+                    .toArray();
         }
 
         System.out.println(bfs(new Node(0, 0, 1, 0)));
     }
 
     static int bfs(Node start) {
-        Queue<Node> q = new LinkedList<>();
+        Deque<Node> q = new ArrayDeque<>();
         visit[start.y][start.x][start.breakCount] = true;
-        q.add(start);
+        q.offer(start);
 
         while (!q.isEmpty()) {
             Node cur = q.poll();
@@ -103,12 +104,12 @@ public class Main {
                 // 빈 칸(0): 현재 부순 횟수 유지
                 if (map[nextY][nextX] == 0 && !visit[nextY][nextX][cur.breakCount]) {
                     visit[nextY][nextX][cur.breakCount] = true;
-                    q.add(new Node(nextX, nextY, cur.depth + 1, cur.breakCount));
+                    q.offer(new Node(nextX, nextY, cur.depth + 1, cur.breakCount));
                 }
                 // 벽(1): 아직 K번 미만 부쉈다면 벽을 부수고 이동
                 else if (map[nextY][nextX] == 1 && cur.breakCount < k && !visit[nextY][nextX][cur.breakCount + 1]) {
                     visit[nextY][nextX][cur.breakCount + 1] = true;
-                    q.add(new Node(nextX, nextY, cur.depth + 1, cur.breakCount + 1));
+                    q.offer(new Node(nextX, nextY, cur.depth + 1, cur.breakCount + 1));
                 }
             }
         }
@@ -129,6 +130,60 @@ public class Main {
             this.breakCount = breakCount;
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Node(val x: Int, val y: Int, val depth: Int, val breakCount: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val st = StringTokenizer(br.readLine())
+    val h = st.nextToken().toInt()
+    val w = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val map = Array(h) {
+        val line = br.readLine()
+        IntArray(w) { j -> line[j] - '0' }
+    }
+    val visit = Array(h) { Array(w) { BooleanArray(k + 1) } }
+    val dx = intArrayOf(0, 1, 0, -1)
+    val dy = intArrayOf(1, 0, -1, 0)
+
+    fun bfs(): Int {
+        val q = ArrayDeque<Node>()
+        visit[0][0][0] = true
+        q.addLast(Node(0, 0, 1, 0))
+
+        while (q.isNotEmpty()) {
+            val cur = q.removeFirst()
+            if (cur.x == w - 1 && cur.y == h - 1) return cur.depth
+
+            for (dir in 0 until 4) {
+                val nx = cur.x + dx[dir]
+                val ny = cur.y + dy[dir]
+                if (nx !in 0 until w || ny !in 0 until h) continue
+
+                if (map[ny][nx] == 0 && !visit[ny][nx][cur.breakCount]) {
+                    visit[ny][nx][cur.breakCount] = true
+                    q.addLast(Node(nx, ny, cur.depth + 1, cur.breakCount))
+                } else if (map[ny][nx] == 1 && cur.breakCount < k && !visit[ny][nx][cur.breakCount + 1]) {
+                    visit[ny][nx][cur.breakCount + 1] = true
+                    q.addLast(Node(nx, ny, cur.depth + 1, cur.breakCount + 1))
+                }
+            }
+        }
+        return -1
+    }
+
+    println(bfs())
 }
 ```
 

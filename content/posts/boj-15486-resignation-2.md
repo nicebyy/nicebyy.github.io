@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 15486] 퇴사 2 (Java) - O(N) 상향식 동적 계획법(DP) 풀이'
+title: '[BOJ 15486] 퇴사 2 (Java / Kotlin) - O(N) 상향식 동적 계획법(DP) 풀이'
 date: '2023-10-06'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - DP
   - 다이나믹프로그래밍
   - Java
+  - Kotlin
   - Gold V
 summary: >-
   백준 15486번(퇴사 2) 문제에서 N이 최대 1,500,000일 때 브루트포스 대신 O(N) 상향식 DP와 누적 최대 수익(maxPay)으로 최대 수익을 구하는 점화식 설계를 정리합니다.
@@ -59,13 +60,16 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
+import java.util.StringTokenizer;
 
 public class Main {
 
@@ -76,22 +80,24 @@ public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
         dp = new int[n + 2];
         arr = new Consult[n + 2];
 
         for (int i = 1; i <= n; i++) {
-            arr[i] = new Consult(br.readLine());
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            arr[i] = new Consult(
+                    Integer.parseInt(st.nextToken()),
+                    Integer.parseInt(st.nextToken())
+            );
         }
         // N + 1일(퇴사일) 정산 시 NullPointerException 방지를 위한 센티넬 더미
-        arr[n + 1] = new Consult("0 0");
+        arr[n + 1] = new Consult(0, 0);
 
-        int maxPay = Integer.MIN_VALUE;
+        int maxPay = 0;
         for (int i = 1; i <= n + 1; i++) {
             // 현재 i일까지 도달 가능한 최대 수익 갱신
-            if (maxPay < dp[i]) {
-                maxPay = dp[i];
-            }
+            maxPay = Math.max(maxPay, dp[i]);
 
             // 퇴사일(n + 1)을 넘어가는 상담은 진행 불가
             if (arr[i].days + i > n + 1) {
@@ -102,25 +108,57 @@ public class Main {
             dp[arr[i].days + i] = Math.max(dp[arr[i].days + i], maxPay + arr[i].pays);
         }
 
-        System.out.println(maxPay);
+        System.out.println(Arrays.stream(dp).max().orElse(0));
     }
 
     static class Consult {
         int days;
         int pays;
 
-        public Consult(String in) {
-            int[] input = Arrays.stream(in.split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            this.days = input[0];
-            this.pays = input[1];
+        public Consult(int days, int pays) {
+            this.days = days;
+            this.pays = pays;
         }
     }
 }
 ```
 
-> **성능 개선 팁**: `N = 1,500,000`으로 입력 줄 수가 매우 많기 때문에 `Arrays.stream(in.split(" "))` 대신 `StringTokenizer`를 사용하면 메모리 사용량(현재 약 360MB)과 실행 시간(1500ms)을 크게 줄일 수 있습니다.
+> **성능 개선 팁**: `N = 1,500,000`으로 입력 줄 수가 매우 많기 때문에 `Arrays.stream(in.split(" "))` 대신 `StringTokenizer`를 사용하면 메모리 사용량과 실행 시간을 크게 줄일 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val days = IntArray(n + 2)
+    val pays = IntArray(n + 2)
+    val dp = IntArray(n + 2)
+
+    for (i in 1..n) {
+        val st = StringTokenizer(br.readLine())
+        days[i] = st.nextToken().toInt()
+        pays[i] = st.nextToken().toInt()
+    }
+
+    var maxPay = 0
+    for (i in 1..n + 1) {
+        maxPay = max(maxPay, dp[i])
+        val nextDay = i + days[i]
+        if (nextDay <= n + 1) {
+            dp[nextDay] = max(dp[nextDay], maxPay + pays[i])
+        }
+    }
+
+    println(dp.maxOrNull() ?: 0)
+}
+```
 
 ---
 

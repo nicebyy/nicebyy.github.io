@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 14889] 스타트와 링크 - Java (백트래킹 & 팀 조합 시뮬레이션)"
+title: "[BOJ 14889] 스타트와 링크 - Java / Kotlin (백트래킹 & 팀 조합 시뮬레이션)"
 date: "2021-11-29"
 category: "PS/BOJ"
-tags: ["BOJ","백트래킹","브루트포스","조합","Java"]
+tags: ["BOJ","백트래킹","브루트포스","조합","Java","Kotlin"]
 summary: "N명의 사람을 N/2명씩 두 팀으로 나누는 모든 조합을 백트래킹으로 생성하고 팀 능력치 차이의 최솟값을 구하는 풀이"
 ---
 
@@ -32,11 +32,16 @@ summary: "N명의 사람을 N/2명씩 두 팀으로 나누는 모든 조합을 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
@@ -46,14 +51,14 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
 
         s = new int[n][n];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int j = 0; j < n; j++) {
-                s[i][j] = Integer.parseInt(st.nextToken());
-            }
+            s[i] = IntStream.range(0, n)
+                .map(j -> Integer.parseInt(st.nextToken()))
+                .toArray();
         }
 
         selected = new boolean[n];
@@ -100,6 +105,70 @@ public class Main {
         }
         minDiff = Math.min(minDiff, diff);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.abs
+import kotlin.math.min
+import kotlin.system.exitProcess
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val s = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        IntArray(n) { st.nextToken().toInt() }
+    }
+
+    val selected = BooleanArray(n)
+    var minDiff = Int.MAX_VALUE
+
+    fun calculateDiff() {
+        var startTeam = 0
+        var linkTeam = 0
+
+        for (i in 0 until n - 1) {
+            for (j in i + 1 until n) {
+                if (selected[i] && selected[j]) {
+                    startTeam += s[i][j] + s[j][i]
+                } else if (!selected[i] && !selected[j]) {
+                    linkTeam += s[i][j] + s[j][i]
+                }
+            }
+        }
+
+        val diff = abs(startTeam - linkTeam)
+        if (diff == 0) {
+            println(0)
+            exitProcess(0)
+        }
+        minDiff = min(minDiff, diff)
+    }
+
+    fun comb(idx: Int, count: Int) {
+        if (count == n / 2) {
+            calculateDiff()
+            return
+        }
+        for (i in idx until n) {
+            if (!selected[i]) {
+                selected[i] = true
+                comb(i + 1, count + 1)
+                selected[i] = false
+            }
+        }
+    }
+
+    selected[0] = true
+    comb(1, 1)
+    println(minDiff)
 }
 ```
 

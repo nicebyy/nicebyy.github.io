@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1461] 도서관 - Java (그리디 정렬 & 양수/음수 분할 탐색)"
+title: "[BOJ 1461] 도서관 - Java / Kotlin (그리디 정렬 & 양수/음수 분할 탐색)"
 date: "2021-11-01"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","Java"]
+tags: ["BOJ","그리디","정렬","Java","Kotlin"]
 summary: "음수 좌표와 양수 좌표를 분리하여 절대값이 큰 책부터 $M$권씩 묶어 왕복하고, 가장 멀리 있는 책은 돌아오지 않는 편도로 처리하여 이동 걸음을 최소화"
 ---
 
@@ -32,11 +32,20 @@ summary: "음수 좌표와 양수 좌표를 분리하여 절대값이 큰 책부
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -46,43 +55,72 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
         int m = Integer.parseInt(st.nextToken());
 
-        List<Integer> positive = new ArrayList<>();
-        List<Integer> negative = new ArrayList<>();
+        StringTokenizer posSt = new StringTokenizer(br.readLine());
+        int[] positions = IntStream.range(0, n)
+            .map(i -> Integer.parseInt(posSt.nextToken()))
+            .toArray();
 
-        st = new StringTokenizer(br.readLine());
-        int maxDist = 0;
+        int maxDist = Arrays.stream(positions)
+            .map(Math::abs)
+            .max()
+            .orElse(0);
 
-        for (int i = 0; i < n; i++) {
-            int pos = Integer.parseInt(st.nextToken());
-            maxDist = Math.max(maxDist, Math.abs(pos));
-            if (pos > 0) {
-                positive.add(pos);
-            } else {
-                negative.add(-pos); // 양수로 변환하여 저장
-            }
-        }
+        List<Integer> positive = Arrays.stream(positions)
+            .filter(p -> p > 0)
+            .boxed()
+            .sorted(Comparator.reverseOrder())
+            .collect(Collectors.toList());
 
-        // 절대값 큰 순서(내림차순) 정렬
-        positive.sort(Collections.reverseOrder());
-        negative.sort(Collections.reverseOrder());
+        List<Integer> negative = Arrays.stream(positions)
+            .filter(p -> p <= 0)
+            .map(p -> -p)
+            .boxed()
+            .sorted(Comparator.reverseOrder())
+            .collect(Collectors.toList());
 
-        int totalSteps = 0;
-
-        // 양수 방향 처리
-        for (int i = 0; i < positive.size(); i += m) {
-            totalSteps += positive.get(i) * 2;
-        }
-
-        // 음수 방향 처리
-        for (int i = 0; i < negative.size(); i += m) {
-            totalSteps += negative.get(i) * 2;
-        }
-
-        // 가장 먼 곳은 돌아오지 않으므로 편도 1회분 차감
-        totalSteps -= maxDist;
-
+        int totalSteps = calcRoundTrip(positive, m) + calcRoundTrip(negative, m) - maxDist;
         System.out.println(totalSteps);
     }
+
+    private static int calcRoundTrip(List<Integer> dists, int m) {
+        return IntStream.range(0, (dists.size() + m - 1) / m)
+            .map(idx -> dists.get(idx * m) * 2)
+            .sum();
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.abs
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    st = StringTokenizer(br.readLine())
+    val positions = IntArray(n) { st.nextToken().toInt() }
+
+    val maxDist = positions.maxOfOrNull { abs(it) } ?: 0
+    val positive = positions.filter { it > 0 }.sortedDescending()
+    val negative = positions.filter { it <= 0 }.map { -it }.sortedDescending()
+
+    var totalSteps = 0
+    for (i in positive.indices step m) {
+        totalSteps += positive[i] * 2
+    }
+    for (i in negative.indices step m) {
+        totalSteps += negative[i] * 2
+    }
+
+    println(totalSteps - maxDist)
 }
 ```
 

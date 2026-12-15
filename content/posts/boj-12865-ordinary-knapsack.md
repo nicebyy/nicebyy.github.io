@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 12865] 평범한 배낭 - Java (0-1 배낭 문제 Knapsack DP)"
+title: "[BOJ 12865] 평범한 배낭 - Java / Kotlin (0-1 배낭 문제 Knapsack DP)"
 date: "2021-09-22"
 category: "PS/BOJ"
-tags: ["BOJ","DP","배낭문제","Knapsack","Java"]
+tags: ["BOJ","DP","배낭문제","Knapsack","Java","Kotlin"]
 summary: "무게 한도 K 이하로 담을 수 있는 보석 가치의 최댓값을 구하는 전형적인 0-1 Knapsack 1차원/2차원 동적 계획법 풀이"
 ---
 
@@ -29,13 +29,29 @@ summary: "무게 한도 K 이하로 담을 수 있는 보석 가치의 최댓값
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.StringTokenizer;
 
 public class Main {
+    static class Item {
+        int weight, value;
+
+        Item(int weight, int value) {
+            this.weight = weight;
+            this.value = value;
+        }
+    }
+
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         StringTokenizer st = new StringTokenizer(br.readLine());
@@ -43,21 +59,59 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(st.nextToken());
 
-        int[] dp = new int[k + 1];
-
+        List<Item> items = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             st = new StringTokenizer(br.readLine());
-            int w = Integer.parseInt(st.nextToken());
-            int v = Integer.parseInt(st.nextToken());
-
-            // 중복 방지를 위한 역순 순회
-            for (int weight = k; weight >= w; weight--) {
-                dp[weight] = Math.max(dp[weight], dp[weight - w] + v);
-            }
+            items.add(new Item(
+                Integer.parseInt(st.nextToken()),
+                Integer.parseInt(st.nextToken())
+            ));
         }
 
-        System.out.println(dp[k]);
+        int[] dp = new int[k + 1];
+
+        items.forEach(item -> {
+            // 중복 방지를 위한 역순 순회
+            for (int weight = k; weight >= item.weight; weight--) {
+                dp[weight] = Math.max(dp[weight], dp[weight - item.weight] + item.value);
+            }
+        });
+
+        System.out.println(Arrays.stream(dp).max().orElse(0));
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class Item(val weight: Int, val value: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    var st = StringTokenizer(br.readLine())
+
+    val n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val items = List(n) {
+        st = StringTokenizer(br.readLine())
+        Item(st.nextToken().toInt(), st.nextToken().toInt())
+    }
+
+    val dp = IntArray(k + 1)
+    items.forEach { (w, v) ->
+        for (weight in k downTo w) {
+            dp[weight] = max(dp[weight], dp[weight - w] + v)
+        }
+    }
+
+    println(dp.maxOrNull() ?: 0)
 }
 ```
 

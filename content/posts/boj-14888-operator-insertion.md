@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 14888] 연산자 끼워넣기 - Java (백트래킹 순열 & 최댓값/최솟값 갱신)"
+title: "[BOJ 14888] 연산자 끼워넣기 - Java / Kotlin (백트래킹 순열 & 최댓값/최솟값 갱신)"
 date: "2021-08-20"
 category: "PS/BOJ"
-tags: ["BOJ","백트래킹","브루트포스","Java"]
+tags: ["BOJ","백트래킹","브루트포스","Java","Kotlin"]
 summary: "덧셈, 뺄셈, 곱셈, 나눗셈 연산자 카드를 N-1개의 수 사이에 끼워넣는 모든 조합을 재귀 백트래킹으로 탐색하여 식의 계산 결과 최댓값과 최솟값을 구하는 풀이"
 ---
 
@@ -29,33 +29,37 @@ summary: "덧셈, 뺄셈, 곱셈, 나눗셈 연산자 카드를 N-1개의 수 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
     static int[] arr;
-    static int[] operators = new int[4]; // +, -, *, /
+    static int[] operators; // +, -, *, /
     static int maxVal = Integer.MIN_VALUE;
     static int minVal = Integer.MAX_VALUE;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
 
-        arr = new int[n];
-        StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            arr[i] = Integer.parseInt(st.nextToken());
-        }
+        StringTokenizer numSt = new StringTokenizer(br.readLine());
+        arr = IntStream.range(0, n)
+            .map(i -> Integer.parseInt(numSt.nextToken()))
+            .toArray();
 
-        st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < 4; i++) {
-            operators[i] = Integer.parseInt(st.nextToken());
-        }
+        StringTokenizer opSt = new StringTokenizer(br.readLine());
+        operators = IntStream.range(0, 4)
+            .map(i -> Integer.parseInt(opSt.nextToken()))
+            .toArray();
 
         dfs(1, arr[0]);
 
@@ -78,13 +82,63 @@ public class Main {
                 if (i == 0) nextVal = currentVal + arr[index];
                 else if (i == 1) nextVal = currentVal - arr[index];
                 else if (i == 2) nextVal = currentVal * arr[index];
-                else if (i == 3) nextVal = currentVal / arr[index];
+                else nextVal = currentVal / arr[index];
 
                 dfs(index + 1, nextVal);
                 operators[i]++; // 백트래킹 복원
             }
         }
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    var st = StringTokenizer(br.readLine())
+    val arr = IntArray(n) { st.nextToken().toInt() }
+
+    st = StringTokenizer(br.readLine())
+    val operators = IntArray(4) { st.nextToken().toInt() }
+
+    var maxVal = Int.MIN_VALUE
+    var minVal = Int.MAX_VALUE
+
+    fun dfs(index: Int, currentVal: Int) {
+        if (index == n) {
+            maxVal = max(maxVal, currentVal)
+            minVal = min(minVal, currentVal)
+            return
+        }
+
+        for (i in 0 until 4) {
+            if (operators[i] > 0) {
+                operators[i]--
+                val nextVal = when (i) {
+                    0 -> currentVal + arr[index]
+                    1 -> currentVal - arr[index]
+                    2 -> currentVal * arr[index]
+                    else -> currentVal / arr[index]
+                }
+                dfs(index + 1, nextVal)
+                operators[i]++
+            }
+        }
+    }
+
+    dfs(1, arr[0])
+    println(maxVal)
+    println(minVal)
 }
 ```
 
