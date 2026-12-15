@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 16198] 에너지 모으기 (Java) - 경로 압축(next[])을 접목한 백트래킹 풀이'
+title: '[BOJ 16198] 에너지 모으기 (Java / Kotlin) - 경로 압축(next[])을 접목한 백트래킹 풀이'
 date: '2022-04-27'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - DFS
   - 브루트포스
   - Java
+  - Kotlin
   - Silver I
 summary: >-
   백준 16198번(에너지 모으기) 문제에서 구슬 개수 N <= 10 제약을 이용한 DFS 백트래킹을 구현하면서, ArrayList 삭제 대신 Union-Find 방식의 좌우 인덱스 점프(next[])를 활용한 풀이를 정리합니다.
@@ -43,14 +44,16 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.stream.IntStream;
 
 public class Main {
 
@@ -64,15 +67,12 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         n = Integer.parseInt(br.readLine());
-        energy = stream(br.readLine().split(" "))
+        energy = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
 
         visit = new boolean[n];
-        next = new int[n];
-        for (int i = 0; i < n; i++) {
-            next[i] = i;
-        }
+        next = IntStream.range(0, n).toArray();
 
         getEnergy(0, 0);
         System.out.println(maxEnergy);
@@ -114,6 +114,57 @@ public class Main {
 ```
 
 > **주의 및 참고**: 위 `findLeft`/`findRight`에서 `next[x]`를 캐싱해 두었다면, 백트래킹 시 다른 중간 노드들의 `next` 값이 함께 갱신되어 있을 수 있지만 `if (!visit[x]) return x;`가 먼저 검사되고 양방향 모두 `visit[x] == true`일 때만 `x + 1`/`x - 1`로 이동하므로 항상 정상 동작합니다. (사실 `next[]` 캐싱 없이 `while (visit[left]) left--;`로 구현해도 `N <= 10`이라 동일하게 빠르고 더 단순합니다.)
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.max
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+    val st = StringTokenizer(br.readLine())
+    val energy = IntArray(n) { st.nextToken().toInt() }
+
+    val visit = BooleanArray(n)
+    val next = IntArray(n) { it }
+    var maxEnergy = Int.MIN_VALUE
+
+    fun findRight(x: Int): Int {
+        if (!visit[x]) return x
+        next[x] = findRight(x + 1)
+        return next[x]
+    }
+
+    fun findLeft(x: Int): Int {
+        if (!visit[x]) return x
+        next[x] = findLeft(x - 1)
+        return next[x]
+    }
+
+    fun getEnergy(depth: Int, totalEnergy: Int) {
+        if (depth == n - 2) {
+            maxEnergy = max(maxEnergy, totalEnergy)
+            return
+        }
+
+        for (i in 1 until n - 1) {
+            if (!visit[i]) {
+                visit[i] = true
+                val right = findRight(i)
+                val left = findLeft(i)
+                getEnergy(depth + 1, totalEnergy + energy[right] * energy[left])
+                visit[i] = false
+                next[i] = i
+            }
+        }
+    }
+
+    getEnergy(0, 0)
+    println(maxEnergy)
+}
+```
 
 ---
 

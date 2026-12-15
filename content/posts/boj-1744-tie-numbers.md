@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1744] 수 묶기 - Java (그리디 정렬 & 양수/음수/0/1 분류)"
+title: "[BOJ 1744] 수 묶기 - Java / Kotlin (그리디 정렬 & 양수/음수/0/1 분류)"
 date: "2021-10-26"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","정렬","수학","Java"]
+tags: ["BOJ","그리디","정렬","수학","Java","Kotlin"]
 summary: "양수는 큰 수끼리 곱하고, 1은 더하는 것이 이득이며, 음수는 절댓값이 큰 수끼리 곱하거나 0으로 상쇄시키는 수 묶기 최적화 풀이"
 ---
 
@@ -33,66 +33,89 @@ summary: "양수는 큰 수끼리 곱하고, 1은 더하는 것이 이득이며,
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        List<Integer> positives = new ArrayList<>();
-        List<Integer> negatives = new ArrayList<>();
-        int oneCount = 0;
-        int zeroCount = 0;
-
+        int[] nums = new int[n];
         for (int i = 0; i < n; i++) {
-            int val = Integer.parseInt(br.readLine());
-            if (val > 1) {
-                positives.add(val);
-            } else if (val == 1) {
-                oneCount++;
-            } else if (val < 0) {
-                negatives.add(val);
-            } else {
-                zeroCount++;
-            }
+            nums[i] = Integer.parseInt(br.readLine());
         }
 
         // 양수는 내림차순, 음수는 오름차순(절댓값 큰 순서) 정렬
-        positives.sort(Collections.reverseOrder());
-        Collections.sort(negatives);
+        List<Integer> positives = Arrays.stream(nums)
+                .filter(v -> v > 1)
+                .boxed()
+                .sorted(Comparator.reverseOrder())
+                .collect(Collectors.toList());
 
-        int totalSum = oneCount; // 1은 그대로 더함
+        List<Integer> negatives = Arrays.stream(nums)
+                .filter(v -> v < 0)
+                .boxed()
+                .sorted()
+                .collect(Collectors.toList());
 
-        // 양수 2개씩 묶기
-        int pSize = positives.size();
-        for (int i = 0; i < pSize; i += 2) {
-            if (i + 1 < pSize) {
-                totalSum += positives.get(i) * positives.get(i + 1);
-            } else {
-                totalSum += positives.get(i);
-            }
-        }
+        int oneCount = (int) Arrays.stream(nums)
+                .filter(v -> v == 1)
+                .count();
 
-        // 음수 2개씩 묶기
-        int nSize = negatives.size();
-        for (int i = 0; i < nSize; i += 2) {
-            if (i + 1 < nSize) {
-                totalSum += negatives.get(i) * negatives.get(i + 1);
-            } else {
-                // 음수가 1개 남았을 때 0이 없으면 더함 (0이 있으면 곱해서 0으로 상쇄)
-                if (zeroCount == 0) {
-                    totalSum += negatives.get(i);
-                }
-            }
-        }
+        boolean hasZero = Arrays.stream(nums)
+                .anyMatch(v -> v == 0);
 
-        System.out.println(totalSum);
+        int positiveSum = IntStream.iterate(0, i -> i < positives.size(), i -> i + 2)
+                .map(i -> i + 1 < positives.size()
+                        ? positives.get(i) * positives.get(i + 1)
+                        : positives.get(i))
+                .sum();
+
+        int negativeSum = IntStream.iterate(0, i -> i < negatives.size(), i -> i + 2)
+                .map(i -> i + 1 < negatives.size()
+                        ? negatives.get(i) * negatives.get(i + 1)
+                        : (hasZero ? 0 : negatives.get(i)))
+                .sum();
+
+        System.out.println(oneCount + positiveSum + negativeSum);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+    val nums = IntArray(n) { br.readLine().trim().toInt() }
+
+    val positives = nums.filter { it > 1 }.sortedDescending()
+    val negatives = nums.filter { it < 0 }.sorted()
+    val oneCount = nums.count { it == 1 }
+    val hasZero = nums.any { it == 0 }
+
+    val positiveSum = positives.chunked(2) { pair ->
+        if (pair.size == 2) pair[0] * pair[1] else pair[0]
+    }.sum()
+
+    val negativeSum = negatives.chunked(2) { pair ->
+        if (pair.size == 2) pair[0] * pair[1] else if (hasZero) 0 else pair[0]
+    }.sum()
+
+    println(oneCount + positiveSum + negativeSum)
 }
 ```
 

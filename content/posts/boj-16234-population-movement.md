@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 16234] 인구 이동 (Java) - 다중 BFS 연합 탐색과 평균 인구 분배 시뮬레이션'
+title: '[BOJ 16234] 인구 이동 (Java / Kotlin) - 다중 BFS 연합 탐색과 평균 인구 분배 시뮬레이션'
 date: '2022-03-10'
 category: PS/BOJ
 tags:
@@ -9,6 +9,7 @@ tags:
   - 시뮬레이션
   - 그래프탐색
   - Java
+  - Kotlin
   - Gold V
 summary: >-
   백준 16234번(인구 이동) 문제에서 하루 단위로 국경선이 열리는 모든 연합을 BFS로 찾아 인구를 평균값으로 재분배하고, 더 이상 연합이 생성되지 않을 때까지 반복하는 시뮬레이션 풀이를 정리합니다.
@@ -43,15 +44,19 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.LinkedList;
-
-import static java.util.Arrays.stream;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Queue;
 
 public class Main {
 
@@ -60,11 +65,10 @@ public class Main {
     static int[][] map;
     static boolean[][] visit;
     static int n, l, r;
-    static LinkedList<int[]> target, q;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         n = input[0];
@@ -73,7 +77,7 @@ public class Main {
 
         map = new int[n][n];
         for (int i = 0; i < n; i++) {
-            map[i] = stream(br.readLine().split(" "))
+            map[i] = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .toArray();
         }
@@ -101,11 +105,11 @@ public class Main {
     }
 
     static boolean bfs(int x, int y) {
-        target = new LinkedList<>();
+        List<int[]> target = new ArrayList<>();
         target.add(new int[]{x, y});
         int sum = map[y][x];
 
-        q = new LinkedList<>();
+        Queue<int[]> q = new ArrayDeque<>();
         visit[y][x] = true;
         q.add(new int[]{x, y});
 
@@ -132,10 +136,7 @@ public class Main {
         // 2개 이상의 나라가 연합을 이룬 경우에만 인구 갱신
         if (target.size() > 1) {
             int avg = sum / target.size();
-            while (!target.isEmpty()) {
-                int[] poll = target.poll();
-                map[poll[1]][poll[0]] = avg;
-            }
+            target.forEach(pos -> map[pos[1]][pos[0]] = avg);
             return true;
         }
         return false;
@@ -148,6 +149,82 @@ public class Main {
 ```
 
 > **참고**: `bfs()` 내부에서 `map` 값을 변경하더라도 이미 `visit[y][x] = true`로 마킹된 연합 칸들은 같은 날 다른 BFS에서 다시 방문하지 않으며, 아직 방문하지 않은 인접 칸들은 `visit` 여부가 아니라 방금 갱신되지 않은 기존 칸들과만 비교해야 할 때 주의가 필요합니다. 다행히 **연합 외부에서 연합 내부 칸으로 들어오려 할 때는 이미 `visit[nextY][nextX] == true`이므로 차단**되어, 같은 날 다른 연합에 영향을 주지 않고 안전하게 동작합니다!
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.abs
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val l = st.nextToken().toInt()
+    val r = st.nextToken().toInt()
+
+    val map = Array(n) {
+        val row = StringTokenizer(br.readLine())
+        IntArray(n) { row.nextToken().toInt() }
+    }
+
+    val dx = intArrayOf(0, 0, 1, -1)
+    val dy = intArrayOf(1, -1, 0, 0)
+
+    fun bfs(startX: Int, startY: Int, visit: Array<BooleanArray>): Boolean {
+        val target = mutableListOf(startX to startY)
+        var sum = map[startY][startX]
+
+        val q = ArrayDeque<Pair<Int, Int>>()
+        visit[startY][startX] = true
+        q.addLast(startX to startY)
+
+        while (q.isNotEmpty()) {
+            val (cx, cy) = q.removeFirst()
+
+            for (d in 0 until 4) {
+                val nx = cx + dx[d]
+                val ny = cy + dy[d]
+                if (nx !in 0 until n || ny !in 0 until n || visit[ny][nx]) continue
+
+                val diff = abs(map[ny][nx] - map[cy][cx])
+                if (diff in l..r) {
+                    visit[ny][nx] = true
+                    q.addLast(nx to ny)
+                    target.add(nx to ny)
+                    sum += map[ny][nx]
+                }
+            }
+        }
+
+        if (target.size > 1) {
+            val avg = sum / target.size
+            target.forEach { (x, y) -> map[y][x] = avg }
+            return true
+        }
+        return false
+    }
+
+    var day = 0
+    while (true) {
+        val visit = Array(n) { BooleanArray(n) }
+        var moved = false
+
+        for (i in 0 until n) {
+            for (j in 0 until n) {
+                if (!visit[i][j] && bfs(j, i, visit)) {
+                    moved = true
+                }
+            }
+        }
+
+        if (!moved) break
+        day++
+    }
+
+    println(day)
+}
+```
 
 ---
 

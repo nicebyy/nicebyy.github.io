@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 17136] 색종이 붙이기 (Java) - 그리디 반례와 백트래킹(DFS) 완전 탐색'
+title: '[BOJ 17136] 색종이 붙이기 (Java / Kotlin) - 그리디 반례와 백트래킹(DFS) 완전 탐색'
 date: '2022-05-25'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - DFS
   - 완전탐색
   - Java
+  - Kotlin
   - Gold II
 summary: >-
   백준 17136번(색종이 붙이기) 문제가 큰 색종이부터 붙이는 그리디로 풀리지 않는 반례를 살펴보고, 10x10 격자에서 좌상단부터 DFS 백트래킹으로 최소 색종이 개수를 찾는 풀이를 정리합니다.
@@ -66,15 +67,15 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.Arrays;
-
-import static java.util.Arrays.stream;
 
 public class Main {
 
@@ -86,7 +87,7 @@ public class Main {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
         for (int i = 0; i < 10; i++) {
-            map[i] = stream(br.readLine().split(" "))
+            map[i] = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .toArray();
         }
@@ -100,7 +101,7 @@ public class Main {
 
     private static void dfs() {
         // 가지치기: 현재 사용한 색종이 수가 이미 최솟값 이상이면 탐색 중단
-        int used = 25 - stream(arr).sum();
+        int used = 25 - Arrays.stream(arr).sum();
         if (used >= min) {
             return;
         }
@@ -161,6 +162,74 @@ public class Main {
     private static boolean isRange(int x, int y) {
         return x >= 0 && y >= 0 && x < 10 && y < 10;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.min
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val map = Array(10) {
+        val st = StringTokenizer(br.readLine())
+        IntArray(10) { st.nextToken().toInt() }
+    }
+    val arr = IntArray(6) { 5 }.apply { this[0] = 0 }
+    var minCount = 26
+
+    fun find(): Pair<Int, Int>? {
+        for (i in 0 until 10) {
+            for (j in 0 until 10) {
+                if (map[i][j] == 1) return j to i
+            }
+        }
+        return null
+    }
+
+    fun canAttach(x: Int, y: Int, size: Int): Boolean {
+        if (x + size > 10 || y + size > 10) return false
+        for (i in y until y + size) {
+            for (j in x until x + size) {
+                if (map[i][j] != 1) return false
+            }
+        }
+        return true
+    }
+
+    fun attach(x: Int, y: Int, size: Int) {
+        for (i in y until y + size) {
+            for (j in x until x + size) {
+                map[i][j] *= -1
+            }
+        }
+        arr[size] += map[y][x]
+    }
+
+    fun dfs() {
+        val used = 25 - arr.sum()
+        if (used >= minCount) return
+
+        val point = find()
+        if (point == null) {
+            minCount = min(minCount, used)
+            return
+        }
+
+        val (x, y) = point
+        for (size in 5 downTo 1) {
+            if (arr[size] > 0 && canAttach(x, y, size)) {
+                attach(x, y, size)
+                dfs()
+                attach(x, y, size)
+            }
+        }
+    }
+
+    dfs()
+    println(if (minCount > 25) -1 else minCount)
 }
 ```
 

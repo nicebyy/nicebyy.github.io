@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 15686] 치킨 배달 (Java) - 치킨집 M개 조합 백트래킹과 맨해튼 거리'
+title: '[BOJ 15686] 치킨 배달 (Java / Kotlin) - 치킨집 M개 조합 백트래킹과 맨해튼 거리'
 date: '2022-03-25'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 브루트포스
   - 조합
   - Java
+  - Kotlin
   - Gold V
 summary: >-
   백준 15686번(치킨 배달) 문제에서 장애물이 없는 격자의 맨해튼 거리를 이용해 그래프 탐색 없이 치킨집 M개 조합(DFS)을 뽑아 도시 치킨 거리의 최솟값을 구하는 풀이를 정리합니다.
@@ -37,26 +38,28 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
+import java.util.List;
 
 public class Main {
 
     static boolean[] visit;
-    static ArrayList<int[]> house, chicken;
+    static List<int[]> house, chicken;
     static int[][] map;
     static int n, m, minSum = Integer.MAX_VALUE;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
         n = input[0];
@@ -67,7 +70,7 @@ public class Main {
         chicken = new ArrayList<>();
 
         for (int i = 0; i < n; i++) {
-            map[i] = stream(br.readLine().split(" "))
+            map[i] = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .toArray();
             for (int j = 0; j < n; j++) {
@@ -84,19 +87,18 @@ public class Main {
         System.out.println(minSum);
     }
 
-    static void dfs(int cur, int depth, ArrayList<Integer> indexList) {
+    static void dfs(int cur, int depth, List<Integer> indexList) {
         if (depth == m) {
-            int distanceSum = 0;
-            for (int[] housePos : house) {
-                int minDistance = Integer.MAX_VALUE;
-                for (Integer index : indexList) {
-                    int[] chickenPos = chicken.get(index);
-                    int dist = Math.abs(chickenPos[1] - housePos[1])
-                             + Math.abs(chickenPos[0] - housePos[0]);
-                    minDistance = Math.min(dist, minDistance);
-                }
-                distanceSum += minDistance;
-            }
+            int distanceSum = house.stream()
+                    .mapToInt(housePos -> indexList.stream()
+                            .mapToInt(index -> {
+                                int[] chickenPos = chicken.get(index);
+                                return Math.abs(chickenPos[1] - housePos[1])
+                                        + Math.abs(chickenPos[0] - housePos[0]);
+                            })
+                            .min()
+                            .orElse(Integer.MAX_VALUE))
+                    .sum();
             minSum = Math.min(distanceSum, minSum);
             return;
         }
@@ -108,7 +110,7 @@ public class Main {
                 dfs(next + 1, depth + 1, indexList);
                 visit[next] = false;
                 // int 인덱스 값이 아닌 Object(Integer)로 제거되도록 형변환 주의
-                indexList.remove((Integer) next);
+                indexList.remove(Integer.valueOf(next));
             }
         }
     }
@@ -116,6 +118,60 @@ public class Main {
 ```
 
 > **Java 실수 주의 포인트 (`List.remove`)**: `indexList.remove(next)`를 호출하면 `remove(int index)`가 호출되어 `IndexOutOfBoundsException`이 발생합니다! 반드시 `indexList.remove(Integer.valueOf(next))` (또는 `remove(indexList.size() - 1)`)를 사용해야 합니다.
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.abs
+import kotlin.math.min
+
+data class Point(val x: Int, val y: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val m = st.nextToken().toInt()
+
+    val houses = mutableListOf<Point>()
+    val chickens = mutableListOf<Point>()
+
+    for (i in 0 until n) {
+        val row = StringTokenizer(br.readLine())
+        for (j in 0 until n) {
+            when (row.nextToken().toInt()) {
+                1 -> houses.add(Point(j, i))
+                2 -> chickens.add(Point(j, i))
+            }
+        }
+    }
+
+    val selected = IntArray(m)
+    var minSum = Int.MAX_VALUE
+
+    fun dfs(cur: Int, depth: Int) {
+        if (depth == m) {
+            val distanceSum = houses.sumOf { h ->
+                selected.minOf { idx ->
+                    val c = chickens[idx]
+                    abs(c.x - h.x) + abs(c.y - h.y)
+                }
+            }
+            minSum = min(minSum, distanceSum)
+            return
+        }
+
+        for (next in cur until chickens.size) {
+            selected[depth] = next
+            dfs(next + 1, depth + 1)
+        }
+    }
+
+    dfs(0, 0)
+    println(minSum)
+}
+```
 
 ---
 

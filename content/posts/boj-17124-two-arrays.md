@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 17124] 두 개의 배열 (Java) - TreeSet의 lower/higher를 활용한 근삿값 탐색'
+title: '[BOJ 17124] 두 개의 배열 (Java / Kotlin) - TreeSet의 lower/higher를 활용한 근삿값 탐색'
 date: '2022-05-14'
 category: PS/BOJ
 tags:
@@ -7,6 +7,7 @@ tags:
   - 이분탐색
   - TreeSet
   - Java
+  - Kotlin
   - Silver III
 summary: >-
   백준 17124번(두 개의 배열) 문제에서 A의 각 원소와 가장 가까운 B의 원소를 찾기 위해 TreeSet의 lower/higher 메서드를 활용하는 방법과 정렬+이분 탐색 최적화 포인트를 정리합니다.
@@ -52,63 +53,60 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
-
-import static java.util.Arrays.stream;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringBuilder sb = new StringBuilder();
 
         int tc = Integer.parseInt(br.readLine());
         while (tc-- > 0) {
             br.readLine(); // n, m 줄 스킵
 
-            // 최대 10^6 * 10^9 = 10^15까지 합산될 수 있으므로 long 사용
-            long sum = 0L;
-
-            ArrayList<Integer> listA = stream(br.readLine().split(" "))
+            List<Integer> listA = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .boxed()
-                    .collect(Collectors.toCollection(ArrayList::new));
+                    .collect(Collectors.toList());
 
-            TreeSet<Integer> setB = stream(br.readLine().split(" "))
+            TreeSet<Integer> setB = Arrays.stream(br.readLine().split(" "))
                     .mapToInt(Integer::parseInt)
                     .boxed()
                     .collect(Collectors.toCollection(TreeSet::new));
 
-            for (Integer e : listA) {
-                int result = e;
+            // 최대 10^6 * 10^9 = 10^15까지 합산될 수 있으므로 long 사용
+            long sum = listA.stream()
+                    .mapToLong(e -> {
+                        if (setB.contains(e)) {
+                            return e;
+                        }
+                        setB.add(e);
+                        Integer lower = setB.lower(e);
+                        Integer higher = setB.higher(e);
+                        setB.remove(e);
 
-                if (!setB.contains(e)) {
-                    setB.add(e);
-                    Integer lower = setB.lower(e);
-                    Integer higher = setB.higher(e);
-
-                    if (lower == null) {
-                        result = higher;
-                    } else if (higher == null) {
-                        result = lower;
-                    } else {
+                        if (lower == null) return higher;
+                        if (higher == null) return lower;
                         // 거리가 같을 때는 더 작은 값(lower) 선택
-                        result = Math.abs(e - lower) <= Math.abs(e - higher) ? lower : higher;
-                    }
+                        return Math.abs(e - lower) <= Math.abs(e - higher) ? lower : higher;
+                    })
+                    .sum();
 
-                    setB.remove(e);
-                }
-                sum += result;
-            }
-            System.out.println(sum);
+            sb.append(sum).append('\n');
         }
+        System.out.print(sb);
     }
 }
 ```
@@ -117,6 +115,49 @@ public class Main {
 
 - **`floor(e)` / `ceiling(e)` 활용**: `setB.add(e)`와 `setB.remove(e)`를 매번 호출하면 트리 균형 회전이 반복되므로, 삽입/삭제 없이 **`setB.floor(e)`**(이하 최대)와 **`setB.ceiling(e)`**(이상 최소)를 호출하면 훨씬 빠릅니다.
 - **`int[]` + `Arrays.sort()` + `Arrays.binarySearch()`**: `TreeSet`은 노드 객체 박싱 오버헤드(메모리 약 305MB)가 크므로, `B`를 `int[]`로 정렬한 뒤 이분 탐색하면 메모리와 시간을 대폭 절약할 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import java.util.TreeSet
+import kotlin.math.abs
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val sb = StringBuilder()
+    val tc = br.readLine().trim().toInt()
+
+    repeat(tc) {
+        val nmSt = StringTokenizer(br.readLine())
+        val n = nmSt.nextToken().toInt()
+        val m = nmSt.nextToken().toInt()
+
+        val stA = StringTokenizer(br.readLine())
+        val arrA = IntArray(n) { stA.nextToken().toInt() }
+
+        val stB = StringTokenizer(br.readLine())
+        val setB = TreeSet<Int>()
+        repeat(m) { setB.add(stB.nextToken().toInt()) }
+
+        val sum = arrA.sumOf { e ->
+            val floor = setB.floor(e)
+            val ceiling = setB.ceiling(e)
+
+            when {
+                floor == null -> ceiling!!.toLong()
+                ceiling == null -> floor.toLong()
+                floor == ceiling -> floor.toLong()
+                abs(e - floor) <= abs(e - ceiling) -> floor.toLong()
+                else -> ceiling.toLong()
+            }
+        }
+        sb.append(sum).append('\n')
+    }
+
+    print(sb)
+}
+```
 
 ---
 

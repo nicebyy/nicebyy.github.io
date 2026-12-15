@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1753] 최단경로 - Java (단일 시작점 다익스트라 Dijkstra)"
+title: "[BOJ 1753] 최단경로 - Java / Kotlin (단일 시작점 다익스트라 Dijkstra)"
 date: "2021-09-01"
 category: "PS/BOJ"
-tags: ["BOJ","다익스트라","최단경로","그래프","Java"]
+tags: ["BOJ","다익스트라","최단경로","그래프","Java","Kotlin"]
 summary: "방향 그래프에서 주어진 시작점에서 다른 모든 정점으로의 최단 경로를 우선순위 큐 기반 다익스트라 알고리즘으로 O((V+E)log V)에 구하는 대표 풀이"
 ---
 
@@ -28,24 +28,30 @@ summary: "방향 그래프에서 주어진 시작점에서 다른 모든 정점�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
-    static class Node implements Comparable<Node> {
+    static class Node {
         int to, weight;
 
         public Node(int to, int weight) {
             this.to = to;
             this.weight = weight;
-        }
-
-        @Override
-        public int compareTo(Node o) {
-            return Integer.compare(this.weight, o.weight);
         }
     }
 
@@ -57,10 +63,9 @@ public class Main {
         int e = Integer.parseInt(st.nextToken());
         int k = Integer.parseInt(br.readLine());
 
-        List<List<Node>> graph = new ArrayList<>();
-        for (int i = 0; i <= v; i++) {
-            graph.add(new ArrayList<>());
-        }
+        List<List<Node>> graph = IntStream.rangeClosed(0, v)
+                .mapToObj(i -> new ArrayList<Node>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < e; i++) {
             st = new StringTokenizer(br.readLine());
@@ -74,7 +79,7 @@ public class Main {
         Arrays.fill(dist, Integer.MAX_VALUE);
         dist[k] = 0;
 
-        PriorityQueue<Node> pq = new PriorityQueue<>();
+        PriorityQueue<Node> pq = new PriorityQueue<>(Comparator.comparingInt(node -> node.weight));
         pq.offer(new Node(k, 0));
 
         while (!pq.isEmpty()) {
@@ -90,17 +95,62 @@ public class Main {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-        for (int i = 1; i <= v; i++) {
-            if (dist[i] == Integer.MAX_VALUE) {
-                sb.append("INF\n");
-            } else {
-                sb.append(dist[i]).append("\n");
+        String result = IntStream.rangeClosed(1, v)
+                .mapToObj(i -> dist[i] == Integer.MAX_VALUE ? "INF" : String.valueOf(dist[i]))
+                .collect(Collectors.joining("\n"));
+
+        System.out.println(result);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Node(val to: Int, val weight: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    var st = StringTokenizer(br.readLine())
+    val v = st.nextToken().toInt()
+    val e = st.nextToken().toInt()
+    val k = br.readLine().trim().toInt()
+
+    val graph = List(v + 1) { mutableListOf<Node>() }
+    repeat(e) {
+        st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val to = st.nextToken().toInt()
+        val w = st.nextToken().toInt()
+        graph[u].add(Node(to, w))
+    }
+
+    val dist = IntArray(v + 1) { Int.MAX_VALUE }
+    dist[k] = 0
+
+    val pq = PriorityQueue(compareBy<Node> { it.weight })
+    pq.offer(Node(k, 0))
+
+    while (pq.isNotEmpty()) {
+        val cur = pq.poll()
+        if (dist[cur.to] < cur.weight) continue
+
+        for (next in graph[cur.to]) {
+            val nextDist = cur.weight + next.weight
+            if (dist[next.to] > nextDist) {
+                dist[next.to] = nextDist
+                pq.offer(Node(next.to, nextDist))
             }
         }
-
-        System.out.print(sb);
     }
+
+    val result = (1..v).joinToString("\n") {
+        if (dist[it] == Int.MAX_VALUE) "INF" else dist[it].toString()
+    }
+    println(result)
 }
 ```
 

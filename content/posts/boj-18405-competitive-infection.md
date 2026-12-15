@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 18405] 경쟁적 전염 (Java) - 시간·번호 우선순위 큐(PriorityQueue) BFS'
+title: '[BOJ 18405] 경쟁적 전염 (Java / Kotlin) - 시간·번호 우선순위 큐(PriorityQueue) BFS'
 date: '2022-04-05'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 우선순위큐
   - 구현
   - Java
+  - Kotlin
   - Silver I
 summary: >-
   백준 18405번(경쟁적 전염) 문제에서 매 초마다 번호가 낮은 바이러스부터 먼저 증식해야 하는 조건을 (time, type) 기준 우선순위 큐 BFS로 구현하는 방법을 정리합니다.
@@ -39,16 +40,19 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
-
-import static java.util.Arrays.stream;
+import java.util.StringTokenizer;
 
 public class Main {
 
@@ -60,30 +64,28 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
-                .mapToInt(Integer::parseInt)
-                .toArray();
-        n = input[0];
-        k = input[1];
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        n = Integer.parseInt(st.nextToken());
+        k = Integer.parseInt(st.nextToken());
         map = new int[n + 1][n + 1];
 
         // 1순위: 시간(time) 오름차순, 2순위: 바이러스 번호(type) 오름차순
-        pq = new PriorityQueue<>((v1, v2) ->
-                v1.time == v2.time ? v1.type - v2.type : v1.time - v2.time);
+        pq = new PriorityQueue<>(
+                Comparator.comparingInt((Virus v) -> v.time)
+                        .thenComparingInt(v -> v.type)
+        );
 
         for (int i = 1; i <= n; i++) {
-            map[i] = stream(("0 " + br.readLine()).split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-
+            StringTokenizer rowSt = new StringTokenizer(br.readLine());
             for (int j = 1; j <= n; j++) {
+                map[i][j] = Integer.parseInt(rowSt.nextToken());
                 if (map[i][j] != 0) {
                     pq.add(new Virus(j, i, map[i][j], 0));
                 }
             }
         }
 
-        int[] endCondition = stream(br.readLine().split(" "))
+        int[] endCondition = Arrays.stream(br.readLine().split(" "))
                 .mapToInt(Integer::parseInt)
                 .toArray();
 
@@ -132,6 +134,59 @@ public class Main {
 ```
 
 > **최적화 팁**: 초기 바이러스(`time = 0`)만 `type` 오름차순으로 정렬한 뒤 일반 `LinkedList`(FIFO 큐)에 넣으면, 이후에 새로 추가되는 바이러스들은 자연스럽게 `(time + 1, type 오름차순)` 순서를 유지하므로 `PriorityQueue`의 `log` 비용 없이 순수 `O(N^2)`으로 해결할 수 있습니다!
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Virus(val x: Int, val y: Int, val type: Int, val time: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val k = st.nextToken().toInt()
+
+    val map = Array(n + 1) { IntArray(n + 1) }
+    val pq = PriorityQueue(compareBy<Virus>({ it.time }, { it.type }))
+
+    for (i in 1..n) {
+        val row = StringTokenizer(br.readLine())
+        for (j in 1..n) {
+            map[i][j] = row.nextToken().toInt()
+            if (map[i][j] != 0) {
+                pq.add(Virus(j, i, map[i][j], 0))
+            }
+        }
+    }
+
+    val endSt = StringTokenizer(br.readLine())
+    val s = endSt.nextToken().toInt()
+    val targetY = endSt.nextToken().toInt()
+    val targetX = endSt.nextToken().toInt()
+
+    val dx = intArrayOf(0, 0, 1, -1)
+    val dy = intArrayOf(1, -1, 0, 0)
+
+    while (pq.isNotEmpty()) {
+        val cur = pq.poll()
+        if (cur.time >= s) break
+
+        for (d in 0 until 4) {
+            val nx = cur.x + dx[d]
+            val ny = cur.y + dy[d]
+            if (nx !in 1..n || ny !in 1..n || map[ny][nx] != 0) continue
+
+            map[ny][nx] = cur.type
+            pq.add(Virus(nx, ny, cur.type, cur.time + 1))
+        }
+    }
+
+    println(map[targetY][targetX])
+}
+```
 
 ---
 

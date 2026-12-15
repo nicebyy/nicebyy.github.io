@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1806] 부분합 - Java (투 포인터 Two Pointers & 연속 부분합)"
+title: "[BOJ 1806] 부분합 - Java / Kotlin (투 포인터 Two Pointers & 연속 부분합)"
 date: "2021-09-08"
 category: "PS/BOJ"
-tags: ["BOJ","투포인터","누적합","부분합","Java"]
+tags: ["BOJ","투포인터","누적합","부분합","Java","Kotlin"]
 summary: "연속된 수열의 부분합이 S 이상이 되는 가장 짧은 부분합 구간 길이를 두 포인터(left, right)의 선형 전진을 통해 O(N)으로 구하는 풀이"
 ---
 
@@ -29,11 +29,16 @@ summary: "연속된 수열의 부분합이 S 이상이 되는 가장 짧은 부�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
@@ -43,11 +48,10 @@ public class Main {
         int n = Integer.parseInt(st.nextToken());
         int s = Integer.parseInt(st.nextToken());
 
-        int[] arr = new int[n];
-        st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            arr[i] = Integer.parseInt(st.nextToken());
-        }
+        StringTokenizer arrSt = new StringTokenizer(br.readLine());
+        int[] arr = IntStream.range(0, n)
+                .map(i -> Integer.parseInt(arrSt.nextToken()))
+                .toArray();
 
         int left = 0, right = 0;
         int sum = 0;
@@ -66,6 +70,41 @@ public class Main {
 
         System.out.println(minLen == Integer.MAX_VALUE ? 0 : minLen);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.StringTokenizer
+import kotlin.math.min
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val st = StringTokenizer(br.readLine())
+    val n = st.nextToken().toInt()
+    val s = st.nextToken().toInt()
+
+    val arrSt = StringTokenizer(br.readLine())
+    val arr = IntArray(n) { arrSt.nextToken().toInt() }
+
+    var left = 0
+    var right = 0
+    var sum = 0
+    var minLen = Int.MAX_VALUE
+
+    while (true) {
+        if (sum >= s) {
+            minLen = min(minLen, right - left)
+            sum -= arr[left++]
+        } else if (right == n) {
+            break
+        } else {
+            sum += arr[right++]
+        }
+    }
+
+    println(if (minLen == Int.MAX_VALUE) 0 else minLen)
 }
 ```
 

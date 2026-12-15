@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1715] 카드 정렬하기 - Java (최소 힙 PriorityQueue / 허프만 코딩)"
+title: "[BOJ 1715] 카드 정렬하기 - Java / Kotlin (최소 힙 PriorityQueue / 허프만 코딩)"
 date: "2021-10-26"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","힙","Java"]
+tags: ["BOJ","그리디","우선순위 큐","힙","Java","Kotlin"]
 summary: "항상 가장 작은 두 카드 묶음을 꺼내 합치고 다시 힙에 넣는 과정을 반복하여 누적 비교 횟수를 최소화하는 허프만 트리 구조의 그리디 풀이"
 ---
 
@@ -28,21 +28,31 @@ summary: "항상 가장 작은 두 카드 묶음을 꺼내 합치고 다시 힙�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.PriorityQueue;
+import java.util.stream.Collectors;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
         int n = Integer.parseInt(br.readLine());
 
-        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        int[] cards = new int[n];
         for (int i = 0; i < n; i++) {
-            pq.add(Integer.parseInt(br.readLine()));
+            cards[i] = Integer.parseInt(br.readLine());
         }
+
+        PriorityQueue<Integer> pq = Arrays.stream(cards)
+                .boxed()
+                .collect(Collectors.toCollection(PriorityQueue::new));
 
         int totalComparisons = 0;
 
@@ -57,6 +67,31 @@ public class Main {
 
         System.out.println(totalComparisons);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+
+    val pq = PriorityQueue<Int>()
+    repeat(n) {
+        pq.add(br.readLine().trim().toInt())
+    }
+
+    var totalComparisons = 0
+    while (pq.size > 1) {
+        val combined = pq.poll() + pq.poll()
+        totalComparisons += combined
+        pq.add(combined)
+    }
+
+    println(totalComparisons)
 }
 ```
 

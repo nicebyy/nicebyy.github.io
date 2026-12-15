@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1781] 컵라면 - Java (그리디 & 최소 힙 PriorityQueue)"
+title: "[BOJ 1781] 컵라면 - Java / Kotlin (그리디 & 최소 힙 PriorityQueue)"
 date: "2021-11-02"
 category: "PS/BOJ"
-tags: ["BOJ","그리디","우선순위 큐","PriorityQueue","정렬","Java"]
+tags: ["BOJ","그리디","우선순위 큐","PriorityQueue","정렬","Java","Kotlin"]
 summary: "데드라인 오름차순으로 정렬한 뒤 문제를 최소 힙에 추가하고, 힙 크기가 데드라인을 초과할 때마다 최소 라면 문제를 방출하는 그리디 접근법"
 ---
 
@@ -30,25 +30,25 @@ summary: "데드라인 오름차순으로 정렬한 뒤 문제를 최소 힙에 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
 
 public class Main {
-    static class Problem implements Comparable<Problem> {
+    static class Problem {
         int deadline, ramen;
         Problem(int deadline, int ramen) {
             this.deadline = deadline;
             this.ramen = ramen;
-        }
-        @Override
-        public int compareTo(Problem o) {
-            if (this.deadline == o.deadline) {
-                return o.ramen - this.ramen;
-            }
-            return this.deadline - o.deadline;
         }
     }
 
@@ -59,10 +59,14 @@ public class Main {
         Problem[] problems = new Problem[n];
         for (int i = 0; i < n; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
-            problems[i] = new Problem(Integer.parseInt(st.nextToken()), Integer.parseInt(st.nextToken()));
+            problems[i] = new Problem(
+                    Integer.parseInt(st.nextToken()),
+                    Integer.parseInt(st.nextToken())
+            );
         }
 
-        Arrays.sort(problems);
+        Arrays.sort(problems, Comparator.comparingInt((Problem p) -> p.deadline)
+                .thenComparing((a, b) -> Integer.compare(b.ramen, a.ramen)));
 
         PriorityQueue<Integer> pq = new PriorityQueue<>();
 
@@ -73,13 +77,43 @@ public class Main {
             }
         }
 
-        long totalRamen = 0;
-        while (!pq.isEmpty()) {
-            totalRamen += pq.poll();
-        }
+        long totalRamen = pq.stream()
+                .mapToLong(Integer::longValue)
+                .sum();
 
         System.out.println(totalRamen);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+
+data class Problem(val deadline: Int, val ramen: Int)
+
+fun main() {
+    val br = System.`in`.bufferedReader()
+    val n = br.readLine().trim().toInt()
+
+    val problems = Array(n) {
+        val st = StringTokenizer(br.readLine())
+        Problem(st.nextToken().toInt(), st.nextToken().toInt())
+    }
+
+    problems.sortWith(compareBy<Problem> { it.deadline }.thenByDescending { it.ramen })
+
+    val pq = PriorityQueue<Int>()
+    for (p in problems) {
+        pq.add(p.ramen)
+        if (pq.size > p.deadline) {
+            pq.poll()
+        }
+    }
+
+    println(pq.sumOf { it.toLong() })
 }
 ```
 
