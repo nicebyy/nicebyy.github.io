@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 다단계 칫솔 판매 - Java (트리 구조 부모 전파 & 10% 분배)"
+title: "[프로그래머스] 다단계 칫솔 판매 - Java / Kotlin (트리 구조 부모 전파 & 10% 분배)"
 date: "2021-11-13"
 category: "PS/Programmers"
-tags: ["Programmers","트리","해시","재귀","시뮬레이션","Java"]
+tags: ["Programmers","트리","해시","재귀","시뮬레이션","Java","Kotlin"]
 summary: "판매원 조직 트리에서 판매 수익의 10%를 추천인에게 반복 분배하며 1원 미만의 원 단위 절사 규칙을 반영하는 2021 Dev-Matching 풀이"
 ---
 
@@ -33,30 +33,27 @@ summary: "판매원 조직 트리에서 판매 수익의 10%를 추천인에게 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     public int[] solution(String[] enroll, String[] referral, String[] seller, int[] amount) {
         int n = enroll.length;
-        Map<String, Integer> nameToIdx = new HashMap<>();
-        int[] parent = new int[n]; // 부모 인덱스 (root center는 -1)
+        Map<String, Integer> nameToIdx = IntStream.range(0, n)
+                .boxed()
+                .collect(Collectors.toMap(i -> enroll[i], i -> i));
+
+        // 부모 인덱스 (root center는 -1)
+        int[] parent = IntStream.range(0, n)
+                .map(i -> referral[i].equals("-") ? -1 : nameToIdx.get(referral[i]))
+                .toArray();
+
         int[] totalProfit = new int[n];
-
-        for (int i = 0; i < n; i++) {
-            nameToIdx.put(enroll[i], i);
-        }
-
-        for (int i = 0; i < n; i++) {
-            if (referral[i].equals("-")) {
-                parent[i] = -1;
-            } else {
-                parent[i] = nameToIdx.get(referral[i]);
-            }
-        }
 
         // 판매 기록 순회
         for (int i = 0; i < seller.length; i++) {
@@ -70,12 +67,47 @@ class Solution {
 
                 totalProfit[curIdx] += toMe;
 
-                money = toParent; // 부모가 처리할 금액
+                money = toParent;
                 curIdx = parent[curIdx];
             }
         }
 
         return totalProfit;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    fun solution(
+        enroll: Array<String>,
+        referral: Array<String>,
+        seller: Array<String>,
+        amount: IntArray
+    ): IntArray {
+        val nameToIdx = enroll.withIndex().associate { (idx, name) -> name to idx }
+        val parent = IntArray(enroll.size) { i ->
+            if (referral[i] == "-") -1 else nameToIdx.getValue(referral[i])
+        }
+        val totalProfit = IntArray(enroll.size)
+
+        for (i in seller.indices) {
+            var curIdx = nameToIdx.getValue(seller[i])
+            var money = amount[i] * 100
+
+            while (curIdx != -1 && money > 0) {
+                val toParent = money / 10
+                val toMe = money - toParent
+                totalProfit[curIdx] += toMe
+
+                money = toParent
+                curIdx = parent[curIdx]
+            }
+        }
+
+        return totalProfit
     }
 }
 ```

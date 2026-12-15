@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 소수 찾기 - Java (순열 조합 & 에라토스테네스의 체)"
+title: "[프로그래머스] 소수 찾기 - Java / Kotlin (순열 조합 & 에라토스테네스의 체)"
 date: "2021-10-20"
 category: "PS/Programmers"
-tags: ["Programmers","완전탐색","소수","순열","Set","Java"]
+tags: ["Programmers","완전탐색","소수","순열","Set","Java","Kotlin"]
 summary: "주어진 숫자 조각들로 만들 수 있는 모든 수열을 백트래킹 순열로 생성하여 Set에 담고, 각 숫자가 소수인지 판별하여 개수를 세는 완전탐색 풀이"
 ---
 
@@ -27,26 +27,26 @@ summary: "주어진 숫자 조각들로 만들 수 있는 모든 수열을 백�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
-    private Set<Integer> numberSet = new HashSet<>();
+    private final Set<Integer> numberSet = new HashSet<>();
     private boolean[] visited;
 
     public int solution(String numbers) {
+        numberSet.clear();
         visited = new boolean[numbers.length()];
         dfs(numbers, "", 0);
 
-        int count = 0;
-        for (int num : numberSet) {
-            if (isPrime(num)) count++;
-        }
-
-        return count;
+        return (int) numberSet.stream()
+                .filter(this::isPrime)
+                .count();
     }
 
     private void dfs(String numbers, String current, int depth) {
@@ -66,11 +66,48 @@ class Solution {
     }
 
     private boolean isPrime(int n) {
-        if (n <= 1) return false;
-        for (int i = 2; i * i <= n; i++) {
-            if (n % i == 0) return false;
+        return n > 1 && IntStream.rangeClosed(2, (int) Math.sqrt(n))
+                .noneMatch(i -> n % i == 0);
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private val numberSet = mutableSetOf<Int>()
+
+    fun solution(numbers: String): Int {
+        numberSet.clear()
+        val visited = BooleanArray(numbers.length)
+        dfs(numbers, "", visited)
+        return numberSet.count { isPrime(it) }
+    }
+
+    private fun dfs(numbers: String, current: String, visited: BooleanArray) {
+        if (current.isNotEmpty()) {
+            numberSet.add(current.toInt())
         }
-        return true;
+        if (current.length == numbers.length) return
+
+        for (i in numbers.indices) {
+            if (!visited[i]) {
+                visited[i] = true
+                dfs(numbers, current + numbers[i], visited)
+                visited[i] = false
+            }
+        }
+    }
+
+    private fun isPrime(n: Int): Boolean {
+        if (n <= 1) return false
+        var i = 2
+        while (i * i <= n) {
+            if (n % i == 0) return false
+            i++
+        }
+        return true
     }
 }
 ```

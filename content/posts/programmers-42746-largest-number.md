@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 가장 큰 수 (Level 2, Java) - 문자열 조합 정렬 기준 설계'
+title: '[프로그래머스] 가장 큰 수 (Level 2, Java / Kotlin) - 문자열 조합 정렬 기준 설계'
 date: '2023-10-10'
 category: PS/Programmers
 tags:
@@ -7,6 +7,7 @@ tags:
   - 정렬
   - Comparator
   - Java
+  - Kotlin
   - Level 2
 summary: >-
   프로그래머스 Level 2 가장 큰 수 문제를 풀기 위해 두 수를 이어 붙인 문자열 비교((s2 + s1).compareTo(s1 + s2))를 정렬 기준으로 삼는 원리와 모든 원소가 0인 엣지 케이스 처리 방법을 정리합니다.
@@ -56,27 +57,44 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.util.Arrays;
-import java.util.List;
+import java.util.stream.Collectors;
 
 class Solution {
     public String solution(int[] numbers) {
-        List<String> result = Arrays.stream(numbers)
+        String result = Arrays.stream(numbers)
                 .mapToObj(String::valueOf)
                 // 두 수를 이어 붙였을 때 더 큰 쪽이 앞에 오도록 내림차순 정렬
                 .sorted((s1, s2) -> (s2 + s1).compareTo(s1 + s2))
-                .toList();
+                .collect(Collectors.joining());
 
-        // 가장 큰 숫자가 "0"이면 모든 원소가 0이므로 "0" 반환
-        return result.get(0).equals("0") ? "0" : String.join("", result);
+        // 가장 큰 숫자가 "0"으로 시작하면 모든 원소가 0이므로 "0" 반환
+        return result.startsWith("0") ? "0" : result;
     }
 }
 ```
 
-> **참고 (Java 버전 호환성)**: `Stream.toList()`는 **Java 16 이상**에서 지원됩니다. Java 8/11 환경에서는 `.collect(Collectors.toList())`를 사용하거나 `String[]` 배열로 `Arrays.sort()`를 호출하면 됩니다.
+> **참고 (Java 버전 호환성)**: `Stream.toList()`는 **Java 16 이상**에서만 지원되므로, Java 8/11 환경까지 100% 호환되는 `Collectors.joining()`으로 바로 문자열을 조합했습니다.
+
+### Kotlin
+
+```kotlin
+class Solution {
+    fun solution(numbers: IntArray): String {
+        val result = numbers
+            .map { it.toString() }
+            .sortedWith { s1, s2 -> (s2 + s1).compareTo(s1 + s2) }
+            .joinToString("")
+
+        return if (result.startsWith("0")) "0" else result
+    }
+}
+```
 
 ---
 

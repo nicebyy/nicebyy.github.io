@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 거리두기 확인하기 - Java (2021 카카오 채용연계형 인턴십)"
+title: "[프로그래머스] 거리두기 확인하기 - Java / Kotlin (2021 카카오 채용연계형 인턴십)"
 date: "2021-11-17"
 category: "PS/Programmers"
-tags: ["Programmers","BFS","시뮬레이션","맨해튼거리","카카오","Java"]
+tags: ["Programmers","BFS","시뮬레이션","맨해튼거리","카카오","Java","Kotlin"]
 summary: "5x5 대기실에서 응시자 간 맨해튼 거리 2 이하 거리두기 수칙 준수 여부를 BFS 탐색으로 검증하는 카카오 기출 풀이"
 ---
 
@@ -35,41 +35,33 @@ summary: "5x5 대기실에서 응시자 간 맨해튼 거리 2 이하 거리두�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     private static final int[] dx = {1, -1, 0, 0};
     private static final int[] dy = {0, 0, 1, -1};
 
     public int[] solution(String[][] places) {
-        int[] answer = new int[places.length];
-
-        for (int i = 0; i < places.length; i++) {
-            answer[i] = checkRoom(places[i]) ? 1 : 0;
-        }
-
-        return answer;
+        return Arrays.stream(places)
+                .mapToInt(room -> checkRoom(room) ? 1 : 0)
+                .toArray();
     }
 
     private boolean checkRoom(String[] room) {
-        for (int r = 0; r < 5; r++) {
-            for (int c = 0; c < 5; c++) {
-                if (room[r].charAt(c) == 'P') {
-                    if (!bfs(room, r, c)) {
-                        return false; // 한 명이라도 거리두기 위반 시 false
-                    }
-                }
-            }
-        }
-        return true;
+        return IntStream.range(0, 5)
+                .allMatch(r -> IntStream.range(0, 5)
+                        .filter(c -> room[r].charAt(c) == 'P')
+                        .allMatch(c -> bfs(room, r, c)));
     }
 
     private boolean bfs(String[] room, int startR, int startC) {
-        Queue<int[]> queue = new LinkedList<>();
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
         boolean[][] visited = new boolean[5][5];
 
         queue.add(new int[]{startR, startC, 0}); // r, c, dist
@@ -107,6 +99,61 @@ class Solution {
         }
 
         return true;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private val dx = intArrayOf(1, -1, 0, 0)
+    private val dy = intArrayOf(0, 0, 1, -1)
+
+    fun solution(places: Array<Array<String>>): IntArray {
+        return places.map { room -> if (checkRoom(room)) 1 else 0 }.toIntArray()
+    }
+
+    private fun checkRoom(room: Array<String>): Boolean {
+        for (r in 0 until 5) {
+            for (c in 0 until 5) {
+                if (room[r][c] == 'P' && !bfs(room, r, c)) {
+                    return false
+                }
+            }
+        }
+        return true
+    }
+
+    private fun bfs(room: Array<String>, startR: Int, startC: Int): Boolean {
+        val queue = ArrayDeque<IntArray>()
+        val visited = Array(5) { BooleanArray(5) }
+
+        queue.addLast(intArrayOf(startR, startC, 0))
+        visited[startR][startC] = true
+
+        while (queue.isNotEmpty()) {
+            val (r, c, dist) = queue.removeFirst()
+            if (dist >= 2) continue
+
+            for (i in 0 until 4) {
+                val nr = r + dx[i]
+                val nc = c + dy[i]
+
+                if (nr !in 0 until 5 || nc !in 0 until 5 || visited[nr][nc]) continue
+
+                when (room[nr][nc]) {
+                    'X' -> continue
+                    'P' -> return false
+                    else -> {
+                        visited[nr][nc] = true
+                        queue.addLast(intArrayOf(nr, nc, dist + 1))
+                    }
+                }
+            }
+        }
+
+        return true
     }
 }
 ```

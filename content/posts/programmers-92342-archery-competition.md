@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 양궁대회 (Level 2, Java) - 중복 조합 DFS와 동점 우선순위 큐'
+title: '[프로그래머스] 양궁대회 (Level 2, Java / Kotlin) - 중복 조합 DFS와 동점 우선순위 큐'
 date: '2022-02-14'
 category: PS/Programmers
 tags:
@@ -9,6 +9,7 @@ tags:
   - PriorityQueue
   - 카카오기출
   - Java
+  - Kotlin
   - Level 2
 summary: >-
   2022 카카오 블라인드 공채 기출 '양궁대회' 문제에서 라이언이 화살 n발을 쏘는 모든 중복 조합을 DFS로 탐색하고, 최대 점수 차가 같을 때 가장 낮은 점수를 많이 맞힌 조합을 PriorityQueue로 선별하는 풀이를 정리합니다.
@@ -43,19 +44,21 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.util.PriorityQueue;
-import java.util.Queue;
+import java.util.*;
+import java.util.stream.*;
 
 class Solution {
 
-    int[] appeach, ryan;
-    int n, max;
+    private int[] appeach, ryan;
+    private int n, max;
 
     // 가장 낮은 점수(인덱스 10 → 0 순)를 많이 맞힌 배치가 우선되도록 정렬
-    Queue<int[]> answer = new PriorityQueue<>((o1, o2) -> {
+    private final PriorityQueue<int[]> answer = new PriorityQueue<>((o1, o2) -> {
         for (int i = 10; i >= 0; i--) {
             if (o1[i] != o2[i]) {
                 return o2[i] - o1[i];
@@ -68,10 +71,7 @@ class Solution {
         init(n, info);
         dfs(0, 0);
 
-        if (answer.isEmpty()) {
-            return new int[]{-1};
-        }
-        return answer.poll();
+        return answer.isEmpty() ? new int[]{-1} : answer.poll();
     }
 
     private void init(int n, int[] info) {
@@ -79,26 +79,29 @@ class Solution {
         this.ryan = new int[11];
         this.n = n;
         this.max = -1;
+        this.answer.clear();
     }
 
-    public void dfs(int cur, int depth) {
+    private void dfs(int cur, int depth) {
         if (depth == n) {
-            int appeachSum = 0, ryanSum = 0;
-            for (int i = 0; i <= 10; i++) {
-                if (appeach[i] < ryan[i]) {
-                    ryanSum += 10 - i;
-                } else if (appeach[i] != 0) {
-                    appeachSum += 10 - i;
-                }
-            }
+            int appeachSum = IntStream.rangeClosed(0, 10)
+                    .filter(i -> appeach[i] >= ryan[i] && appeach[i] != 0)
+                    .map(i -> 10 - i)
+                    .sum();
 
+            int ryanSum = IntStream.rangeClosed(0, 10)
+                    .filter(i -> appeach[i] < ryan[i])
+                    .map(i -> 10 - i)
+                    .sum();
+
+            int diff = ryanSum - appeachSum;
             // 라이언이 이기지 못하거나 기존 최대 점수 차보다 작으면 무시
-            if (ryanSum <= appeachSum || ryanSum - appeachSum < max) {
+            if (diff <= 0 || diff < max) {
                 return;
             }
 
-            if (ryanSum - appeachSum > max) {
-                max = ryanSum - appeachSum;
+            if (diff > max) {
+                max = diff;
                 answer.clear();
             }
             answer.add(ryan.clone());
@@ -115,6 +118,68 @@ class Solution {
 ```
 
 > **최적화 팁 (`O(2^11)`)**: 각 과녁 `i`에서 라이언이 선택할 수 있는 유의미한 행동은 딱 두 가지뿐입니다: **"어피치보다 1발 더 쏴서 점수를 가져오거나(`info[i] + 1`), `0`발 쏴서 포기하거나"**. (남은 화살은 모두 0점(`ryan[10]`)에 몰아줍니다.) 이 방식은 탐색 횟수가 최대 **`2^11 = 2,048`번**으로 줄어 훨씬 빠르게 동작합니다.
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+
+class Solution {
+    private lateinit var appeach: IntArray
+    private lateinit var ryan: IntArray
+    private var targetN = 0
+    private var maxDiff = -1
+
+    private val answer = PriorityQueue<IntArray> { o1, o2 ->
+        for (i in 10 downTo 0) {
+            if (o1[i] != o2[i]) return@PriorityQueue o2[i] - o1[i]
+        }
+        0
+    }
+
+    fun solution(n: Int, info: IntArray): IntArray {
+        appeach = info.copyOf()
+        ryan = IntArray(11)
+        targetN = n
+        maxDiff = -1
+        answer.clear()
+
+        dfs(0, 0)
+
+        return if (answer.isEmpty()) intArrayOf(-1) else answer.poll()
+    }
+
+    private fun dfs(cur: Int, depth: Int) {
+        if (depth == targetN) {
+            var appeachSum = 0
+            var ryanSum = 0
+            for (i in 0..10) {
+                if (appeach[i] < ryan[i]) {
+                    ryanSum += 10 - i
+                } else if (appeach[i] != 0) {
+                    appeachSum += 10 - i
+                }
+            }
+
+            val diff = ryanSum - appeachSum
+            if (diff <= 0 || diff < maxDiff) return
+
+            if (diff > maxDiff) {
+                maxDiff = diff
+                answer.clear()
+            }
+            answer.add(ryan.copyOf())
+            return
+        }
+
+        for (next in cur..10) {
+            ryan[next]++
+            dfs(next, depth + 1)
+            ryan[next]--
+        }
+    }
+}
+```
 
 ---
 

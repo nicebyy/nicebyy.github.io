@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 주차 요금 계산 (Level 2, Java) - HashMap/TreeMap과 미출차 23:59 일괄 정산'
+title: '[프로그래머스] 주차 요금 계산 (Level 2, Java / Kotlin) - HashMap/TreeMap과 미출차 23:59 일괄 정산'
 date: '2022-02-05'
 category: PS/Programmers
 tags:
@@ -9,6 +9,7 @@ tags:
   - TreeMap
   - 카카오기출
   - Java
+  - Kotlin
   - Level 2
 summary: >-
   2022 카카오 블라인드 공채 기출 '주차 요금 계산' 문제에서 차량별 입출차 시간을 HashMap과 TreeMap으로 누적 관리하고, 출차 기록이 없는 차량을 23:59 기준으로 정산해 단위 요금을 올림 계산하는 풀이를 정리합니다.
@@ -44,12 +45,12 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.TreeMap;
+import java.util.*;
 
 class Solution {
 
@@ -76,21 +77,19 @@ class Solution {
         }
 
         public void setDashBoard(String[] records) {
-            for (String record : records) {
-                String[] log = record.split(" ");
-
-                if (log[2].equals("IN")) {
-                    parkingStatus.put(log[1], log[0]);
-                } else {
-                    accTime(log[0], log[1]);
-                    parkingStatus.remove(log[1]);
-                }
-            }
+            Arrays.stream(records)
+                    .map(record -> record.split(" "))
+                    .forEach(log -> {
+                        if (log[2].equals("IN")) {
+                            parkingStatus.put(log[1], log[0]);
+                        } else {
+                            accTime(log[0], log[1]);
+                            parkingStatus.remove(log[1]);
+                        }
+                    });
 
             // 23:59까지 출차하지 않은 차량 일괄 정산
-            for (String number : parkingStatus.keySet()) {
-                accTime("23:59", number);
-            }
+            parkingStatus.keySet().forEach(number -> accTime("23:59", number));
         }
 
         private void accTime(String out, String number) {
@@ -106,24 +105,64 @@ class Solution {
             }
 
             int parkedMinutes = minDiff + hourDiff * 60;
-            timeStatus.put(number, timeStatus.getOrDefault(number, 0) + parkedMinutes);
+            timeStatus.merge(number, parkedMinutes, Integer::sum);
         }
 
         public int[] getResult() {
-            ArrayList<Integer> result = new ArrayList<>();
-            for (Integer totalTime : timeStatus.values()) {
-                int fee = totalTime <= basicTime
-                        ? basicFee
-                        : basicFee + (int) Math.ceil((double) (totalTime - basicTime) / overTime) * overFee;
-                result.add(fee);
-            }
-            return result.stream().mapToInt(i -> i).toArray();
+            return timeStatus.values().stream()
+                    .mapToInt(totalTime -> totalTime <= basicTime
+                            ? basicFee
+                            : basicFee + (int) Math.ceil((double) (totalTime - basicTime) / overTime) * overFee)
+                    .toArray();
         }
     }
 }
 ```
 
 > **팁 (정수 올림 나눗셈)**: `Math.ceil((double) diff / overTime)` 대신 정수 연산 **`(diff + overTime - 1) / overTime`**를 사용하면 부동소수점 오차 걱정 없이 동일한 올림 결과를 얻을 수 있습니다.
+
+### Kotlin
+
+```kotlin
+import java.util.TreeMap
+
+class Solution {
+    fun solution(fees: IntArray, records: Array<String>): IntArray {
+        val (basicTime, basicFee, overTime, overFee) = fees
+        val parkingStatus = mutableMapOf<String, Int>()
+        val timeStatus = TreeMap<String, Int>()
+
+        fun toMinutes(time: String): Int {
+            val (hh, mm) = time.split(":").map { it.toInt() }
+            return hh * 60 + mm
+        }
+
+        for (record in records) {
+            val (time, carNum, type) = record.split(" ")
+            val minutes = toMinutes(time)
+            if (type == "IN") {
+                parkingStatus[carNum] = minutes
+            } else {
+                val inMinutes = parkingStatus.remove(carNum)!!
+                timeStatus[carNum] = (timeStatus[carNum] ?: 0) + (minutes - inMinutes)
+            }
+        }
+
+        val endOfDay = toMinutes("23:59")
+        for ((carNum, inMinutes) in parkingStatus) {
+            timeStatus[carNum] = (timeStatus[carNum] ?: 0) + (endOfDay - inMinutes)
+        }
+
+        return timeStatus.values.map { totalTime ->
+            if (totalTime <= basicTime) {
+                basicFee
+            } else {
+                basicFee + ((totalTime - basicTime + overTime - 1) / overTime) * overFee
+            }
+        }.toIntArray()
+    }
+}
+```
 
 ---
 

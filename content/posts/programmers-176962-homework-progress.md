@@ -1,5 +1,5 @@
 ---
-title: '[프로그래머스] 과제 진행하기 (Level 2, Java) - 스택(Stack) 기반 시간 시뮬레이션'
+title: '[프로그래머스] 과제 진행하기 (Level 2, Java / Kotlin) - 스택(Stack) 기반 시간 시뮬레이션'
 date: '2023-09-17'
 category: PS/Programmers
 tags:
@@ -8,6 +8,7 @@ tags:
   - 구현
   - 시뮬레이션
   - Java
+  - Kotlin
   - Level 2
 summary: >-
   프로그래머스 Level 2 과제 진행하기 문제에서 시작 시각 순 정렬과 LIFO 스택을 결합해 중단된 과제를 우선순위에 맞게 이어서 처리하는 시뮬레이션 풀이를 정리합니다.
@@ -49,54 +50,51 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.LinkedList;
-import java.util.Stack;
-import java.util.stream.Collectors;
+import java.util.*;
+import java.util.stream.*;
 
 public class Solution {
 
-    private LinkedList<Plan> list = new LinkedList<>();
-    private Stack<Plan> delayPlans = new Stack<>();
-    private ArrayList<String> answer = new ArrayList<>();
-
     public String[] solution(String[][] plans) {
-        list = Arrays.stream(plans)
+        ArrayDeque<Plan> queue = Arrays.stream(plans)
                 .map(Plan::new)
-                .sorted(Comparator.comparing(o -> o.time))
-                .collect(Collectors.toCollection(LinkedList::new));
+                .sorted(Comparator.comparing(p -> p.time))
+                .collect(Collectors.toCollection(ArrayDeque::new));
+
+        Deque<Plan> delayPlans = new ArrayDeque<>();
+        List<String> answer = new ArrayList<>();
 
         LocalDateTime currentTime = null;
         boolean delayedPlanProcFlag = false;
 
-        while (!list.isEmpty() || !delayPlans.isEmpty()) {
+        while (!queue.isEmpty() || !delayPlans.isEmpty()) {
             Plan plan;
 
             if (delayedPlanProcFlag) {
                 plan = delayPlans.pop();
                 delayedPlanProcFlag = false;
             } else {
-                plan = list.poll();
+                plan = queue.poll();
                 currentTime = plan.time;
             }
 
-            if (!list.isEmpty()) {
-                Plan nextPlan = list.peek();
+            if (!queue.isEmpty()) {
+                Plan nextPlan = queue.peek();
                 LocalDateTime estimatedTime = currentTime.plusMinutes(plan.duration);
 
                 int criteria = estimatedTime.compareTo(nextPlan.time);
 
                 if (criteria > 0) {
                     // 다음 과제 시작 전까지 끝내지 못하면 진행된 시간만큼만 차감 후 스택에 보류
-                    delayPlans.add(plan.processPlanPartial(currentTime, nextPlan.time));
+                    delayPlans.push(plan.processPlanPartial(currentTime, nextPlan.time));
                 } else {
                     // 현재 과제 완료
                     answer.add(plan.name);
@@ -146,12 +144,64 @@ public class Solution {
 }
 ```
 
-### 개선 포인트: 정수(분) 단위 시간 표현
+#### 개선 포인트: 정수(분) 단위 시간 표현
 
 위 코드에서는 `LocalDateTime`과 `ChronoUnit.MINUTES`를 사용해 자정을 넘어가는 계산까지 안전하게 처리했지만, 모든 `start` 시각이 `"00:00" ~ "23:59"` 사이로 주어지므로 다음과 같이 **`int` 분 단위(`hh * 60 + mm`)**로 변환하면 불필요한 날짜 객체 생성을 없애고 코드도 훨씬 간결해집니다.
 
 ```java
 int startMinutes = Integer.parseInt(splitTime[0]) * 60 + Integer.parseInt(splitTime[1]);
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    data class Plan(val name: String, val start: Int, var remain: Int)
+
+    fun solution(plans: Array<Array<String>>): Array<String> {
+        val sortedPlans = plans.map { (name, time, duration) ->
+            val (hh, mm) = time.split(":").map { it.toInt() }
+            Plan(name, hh * 60 + mm, duration.toInt())
+        }.sortedBy { it.start }
+
+        val paused = ArrayDeque<Plan>()
+        val answer = mutableListOf<String>()
+
+        for (i in sortedPlans.indices) {
+            val current = sortedPlans[i]
+            if (i == sortedPlans.lastIndex) {
+                answer.add(current.name)
+                break
+            }
+
+            var available = sortedPlans[i + 1].start - current.start
+            if (current.remain <= available) {
+                answer.add(current.name)
+                available -= current.remain
+
+                while (available > 0 && paused.isNotEmpty()) {
+                    val last = paused.last()
+                    if (last.remain <= available) {
+                        available -= last.remain
+                        answer.add(paused.removeLast().name)
+                    } else {
+                        last.remain -= available
+                        available = 0
+                    }
+                }
+            } else {
+                current.remain -= available
+                paused.addLast(current)
+            }
+        }
+
+        while (paused.isNotEmpty()) {
+            answer.add(paused.removeLast().name)
+        }
+
+        return answer.toTypedArray()
+    }
+}
 ```
 
 ---

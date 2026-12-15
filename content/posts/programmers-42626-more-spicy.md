@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 더 맵게 - Java (우선순위 큐 PriorityQueue / 힙 Heap)"
+title: "[프로그래머스] 더 맵게 - Java / Kotlin (우선순위 큐 PriorityQueue / 힙 Heap)"
 date: "2022-01-12"
 category: "PS/Programmers"
-tags: ["Programmers","우선순위 큐","PriorityQueue","힙","Java"]
+tags: ["Programmers","우선순위 큐","PriorityQueue","힙","Java","Kotlin"]
 summary: "최소 힙(PriorityQueue)을 이용하여 가장 작은 두 스코빌 지수를 반복 혼합하며 목표 지수를 달성하는 그리디/힙 풀이"
 ---
 
@@ -31,24 +31,25 @@ summary: "최소 힙(PriorityQueue)을 이용하여 가장 작은 두 스코빌 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     public int solution(int[] scoville, int K) {
-        int answer = 0;
-        // 최소 힙(PriorityQueue) 선언
-        PriorityQueue<Integer> pq = new PriorityQueue<>();
+        // 최소 힙(PriorityQueue) 선언 및 Stream API를 통한 초기화
+        PriorityQueue<Integer> pq = Arrays.stream(scoville)
+                .boxed()
+                .collect(Collectors.toCollection(PriorityQueue::new));
 
-        for (int s : scoville) {
-            pq.add(s);
-        }
+        int answer = 0;
 
         // 가장 작은 값이 K 미만일 때 반복
-        while (pq.peek() < K) {
+        while (!pq.isEmpty() && pq.peek() < K) {
             // 더 이상 섞을 수 없는 경우
             if (pq.size() < 2) {
                 return -1;
@@ -56,13 +57,35 @@ class Solution {
 
             int first = pq.poll();
             int second = pq.poll();
-            int mixed = first + (second * 2);
-
-            pq.add(mixed);
+            pq.add(first + (second * 2));
             answer++;
         }
 
         return answer;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.util.PriorityQueue
+
+class Solution {
+    fun solution(scoville: IntArray, K: Int): Int {
+        val pq = PriorityQueue<Int>().apply {
+            scoville.forEach { add(it) }
+        }
+
+        var answer = 0
+        while (pq.size >= 2 && pq.peek() < K) {
+            val first = pq.poll()
+            val second = pq.poll()
+            pq.add(first + second * 2)
+            answer++
+        }
+
+        return if (pq.isNotEmpty() && pq.peek() >= K) answer else -1
     }
 }
 ```

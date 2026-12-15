@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 아이템 줍기 - Java (2배 좌표 확대 BFS & 테두리 추적)"
+title: "[프로그래머스] 아이템 줍기 - Java / Kotlin (2배 좌표 확대 BFS & 테두리 추적)"
 date: "2021-10-19"
 category: "PS/Programmers"
-tags: ["Programmers","BFS","좌표확대","시뮬레이션","Java"]
+tags: ["Programmers","BFS","좌표확대","시뮬레이션","Java","Kotlin"]
 summary: "직사각형들이 겹쳤을 때 인접한 모서리가 1칸 차이로 붙어 경로가 왜곡되는 문제를 해결하기 위해 좌표계를 2배로 확대하여 BFS로 테두리 최단거리를 탐색하는 풀이"
 ---
 
@@ -34,10 +34,11 @@ summary: "직사각형들이 겹쳤을 때 인접한 모서리가 1칸 차이로
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
 
 class Solution {
@@ -49,7 +50,7 @@ class Solution {
         int[][] map = new int[102][102];
 
         // 1. 직사각형 테두리(1)와 내부(2) 마킹
-        for (int[] rect : rectangle) {
+        Arrays.stream(rectangle).forEach(rect -> {
             int x1 = rect[0] * 2, y1 = rect[1] * 2;
             int x2 = rect[2] * 2, y2 = rect[3] * 2;
 
@@ -58,17 +59,13 @@ class Solution {
                     // 이미 다른 직사각형 내부(2)라면 건너뜀
                     if (map[x][y] == 2) continue;
 
-                    if (x == x1 || x == x2 || y == y1 || y == y2) {
-                        map[x][y] = 1; // 테두리
-                    } else {
-                        map[x][y] = 2; // 내부
-                    }
+                    map[x][y] = (x == x1 || x == x2 || y == y1 || y == y2) ? 1 : 2;
                 }
             }
-        }
+        });
 
         // 2. 테두리(1)를 따라 BFS 탐색
-        Queue<int[]> q = new LinkedList<>();
+        ArrayDeque<int[]> q = new ArrayDeque<>();
         boolean[][] visited = new boolean[102][102];
 
         int startX = characterX * 2, startY = characterY * 2;
@@ -99,6 +96,69 @@ class Solution {
         }
 
         return 0;
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    private val dx = intArrayOf(1, -1, 0, 0)
+    private val dy = intArrayOf(0, 0, 1, -1)
+
+    fun solution(
+        rectangle: Array<IntArray>,
+        characterX: Int,
+        characterY: Int,
+        itemX: Int,
+        itemY: Int
+    ): Int {
+        val map = Array(102) { IntArray(102) }
+
+        for (rect in rectangle) {
+            val x1 = rect[0] * 2
+            val y1 = rect[1] * 2
+            val x2 = rect[2] * 2
+            val y2 = rect[3] * 2
+
+            for (x in x1..x2) {
+                for (y in y1..y2) {
+                    if (map[x][y] == 2) continue
+                    map[x][y] = if (x == x1 || x == x2 || y == y1 || y == y2) 1 else 2
+                }
+            }
+        }
+
+        val queue = ArrayDeque<IntArray>()
+        val visited = Array(102) { BooleanArray(102) }
+
+        val startX = characterX * 2
+        val startY = characterY * 2
+        val targetX = itemX * 2
+        val targetY = itemY * 2
+
+        queue.addLast(intArrayOf(startX, startY, 0))
+        visited[startX][startY] = true
+
+        while (queue.isNotEmpty()) {
+            val (x, y, dist) = queue.removeFirst()
+            if (x == targetX && y == targetY) {
+                return dist / 2
+            }
+
+            for (i in 0 until 4) {
+                val nx = x + dx[i]
+                val ny = y + dy[i]
+
+                if (nx in 0 until 102 && ny in 0 until 102 && !visited[nx][ny] && map[nx][ny] == 1) {
+                    visited[nx][ny] = true
+                    queue.addLast(intArrayOf(nx, ny, dist + 1))
+                }
+            }
+        }
+
+        return 0
     }
 }
 ```

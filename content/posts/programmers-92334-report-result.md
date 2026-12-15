@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 신고 결과 받기 - Java (2022 KAKAO BLIND RECRUITMENT)"
+title: "[프로그래머스] 신고 결과 받기 - Java / Kotlin (2022 KAKAO BLIND RECRUITMENT)"
 date: "2022-02-02"
 category: "PS/Programmers"
-tags: ["Programmers","해시","Map","Set","구현","Java"]
+tags: ["Programmers","해시","Map","Set","구현","Java","Kotlin"]
 summary: "각 유저별 중복 없는 신고 기록을 Map과 Set으로 관리하고 정지 메일 발송 횟수를 계산하는 카카오 기출 풀이"
 ---
 
@@ -38,58 +38,54 @@ flowchart LR
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
     public int[] solution(String[] id_list, String[] report, int k) {
-        Board board = new Board(id_list, k);
-        board.update(report);
-        return board.getResponse();
-    }
-
-    static class Board {
-        private final int criteria;
         // Key: 피신고자, Value: 해당 유저를 신고한 유저들의 Set (중복 자동 제거)
-        private final Map<String, Set<String>> reportedMap = new HashMap<>();
-        // Key: 신고자, Value: 메일 수신 횟수 (id_list의 순서 유지를 위해 LinkedHashMap 사용)
-        private final Map<String, Integer> mailCountMap = new LinkedHashMap<>();
+        Map<String, Set<String>> reportedMap = Arrays.stream(report)
+                .map(s -> s.split(" "))
+                .collect(Collectors.groupingBy(
+                        log -> log[1],
+                        Collectors.mapping(log -> log[0], Collectors.toSet())
+                ));
 
-        public Board(String[] idList, int criteria) {
-            this.criteria = criteria;
-            for (String id : idList) {
-                reportedMap.put(id, new HashSet<>());
-                mailCountMap.put(id, 0);
-            }
-        }
+        // 기준 횟수(k) 이상 신고된 유저의 신고자들에게 메일 수신 횟수 집계
+        Map<String, Long> mailCountMap = reportedMap.values().stream()
+                .filter(reporters -> reporters.size() >= k)
+                .flatMap(Set::stream)
+                .collect(Collectors.groupingBy(reporter -> reporter, Collectors.counting()));
 
-        public void update(String[] report) {
-            // 1. 신고 로그 파싱 및 Set 등록
-            for (String s : report) {
-                String[] log = s.split(" ");
-                String reporter = log[0];
-                String reported = log[1];
-                reportedMap.get(reported).add(reporter);
-            }
+        // id_list 순서대로 결과 배열 생성
+        return Arrays.stream(id_list)
+                .mapToInt(id -> mailCountMap.getOrDefault(id, 0L).intValue())
+                .toArray();
+    }
+}
+```
 
-            // 2. 기준 횟수(k) 이상 신고된 유저를 찾고, 신고자들에게 메일 카운트 증가
-            for (Set<String> reporters : reportedMap.values()) {
-                if (reporters.size() >= criteria) {
-                    for (String reporter : reporters) {
-                        mailCountMap.put(reporter, mailCountMap.get(reporter) + 1);
-                    }
-                }
-            }
-        }
+### Kotlin
 
-        public int[] getResponse() {
-            return mailCountMap.values().stream()
-                    .mapToInt(Integer::intValue)
-                    .toArray();
-        }
+```kotlin
+class Solution {
+    fun solution(id_list: Array<String>, report: Array<String>, k: Int): IntArray {
+        val reportedMap = report.distinct()
+            .map { it.split(" ") }
+            .groupBy({ it[1] }, { it[0] })
+
+        val mailCountMap = reportedMap.values
+            .filter { it.size >= k }
+            .flatten()
+            .groupingBy { it }
+            .eachCount()
+
+        return id_list.map { mailCountMap[it] ?: 0 }.toIntArray()
     }
 }
 ```

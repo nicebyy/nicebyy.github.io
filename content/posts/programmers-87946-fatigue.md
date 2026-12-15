@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 피로도 - Java (완전 탐색 & 순열 백트래킹)"
+title: "[프로그래머스] 피로도 - Java / Kotlin (완전 탐색 & 순열 백트래킹)"
 date: "2021-10-25"
 category: "PS/Programmers"
-tags: ["Programmers","완전탐색","백트래킹","순열","Java"]
+tags: ["Programmers","완전탐색","백트래킹","순열","Java","Kotlin"]
 summary: "던전 수가 최대 8개이므로 가능한 모든 방문 순서(8! = 40,320가지)를 백트래킹으로 탐색하여 유저가 탐험할 수 있는 최대 던전 수를 계산하는 풀이"
 ---
 
@@ -26,32 +26,57 @@ summary: "던전 수가 최대 8개이므로 가능한 모든 방문 순서(8! =
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.util.stream.*;
 
 class Solution {
-    private int maxCount = 0;
     private boolean[] visited;
 
     public int solution(int k, int[][] dungeons) {
         visited = new boolean[dungeons.length];
-        dfs(k, dungeons, 0);
-        return maxCount;
+        return dfs(k, dungeons, 0);
     }
 
-    private void dfs(int currentK, int[][] dungeons, int count) {
-        maxCount = Math.max(maxCount, count);
+    private int dfs(int currentK, int[][] dungeons, int count) {
+        return IntStream.range(0, dungeons.length)
+                .filter(i -> !visited[i] && currentK >= dungeons[i][0])
+                .map(i -> {
+                    visited[i] = true;
+                    int result = dfs(currentK - dungeons[i][1], dungeons, count + 1);
+                    visited[i] = false; // 백트래킹 원복
+                    return result;
+                })
+                .max()
+                .orElse(count);
+    }
+}
+```
 
-        for (int i = 0; i < dungeons.length; i++) {
+### Kotlin
+
+```kotlin
+class Solution {
+    private lateinit var visited: BooleanArray
+
+    fun solution(k: Int, dungeons: Array<IntArray>): Int {
+        visited = BooleanArray(dungeons.size)
+        return dfs(k, dungeons, 0)
+    }
+
+    private fun dfs(currentK: Int, dungeons: Array<IntArray>, count: Int): Int {
+        var maxCount = count
+        for (i in dungeons.indices) {
             if (!visited[i] && currentK >= dungeons[i][0]) {
-                visited[i] = true;
-                dfs(currentK - dungeons[i][1], dungeons, count + 1);
-                visited[i] = false; // 백트래킹 원복
+                visited[i] = true
+                maxCount = maxOf(maxCount, dfs(currentK - dungeons[i][1], dungeons, count + 1))
+                visited[i] = false
             }
         }
+        return maxCount
     }
 }
 ```

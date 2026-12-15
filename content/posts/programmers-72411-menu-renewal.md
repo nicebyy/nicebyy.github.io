@@ -1,8 +1,8 @@
 ---
-title: "[프로그래머스] 메뉴 리뉴얼 - Java (백트래킹 조합 & 해시맵 빈도수 계산)"
+title: "[프로그래머스] 메뉴 리뉴얼 - Java / Kotlin (백트래킹 조합 & 해시맵 빈도수 계산)"
 date: "2021-11-15"
 category: "PS/Programmers"
-tags: ["Programmers","조합","해시","백트래킹","카카오","Java"]
+tags: ["Programmers","조합","해시","백트래킹","카카오","Java","Kotlin"]
 summary: "각 손님의 주문에서 코스 요리 길이별 조합을 생성하여 빈도수를 카운트하고 최소 2명 이상 주문한 최빈 메뉴 구성을 선별하는 카카오 기출 풀이"
 ---
 
@@ -34,52 +34,59 @@ summary: "각 손님의 주문에서 코스 요리 길이별 조합을 생성하
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
 import java.util.*;
+import java.util.stream.*;
 
 class Solution {
-    private static Map<String, Integer> map = new HashMap<>();
+    private final Map<String, Integer> map = new HashMap<>();
 
     public String[] solution(String[] orders, int[] course) {
+        List<char[]> sortedOrders = Arrays.stream(orders)
+                .map(order -> {
+                    char[] chars = order.toCharArray();
+                    Arrays.sort(chars);
+                    return chars;
+                })
+                .collect(Collectors.toList());
+
         List<String> answerList = new ArrayList<>();
 
         for (int c : course) {
             map.clear();
-            int maxCount = 0;
 
             // 각 손님의 주문에 대해 길이 c인 조합 추출
-            for (String order : orders) {
-                char[] chars = order.toCharArray();
-                Arrays.sort(chars); // 문자열 사전순 정렬
-                generateCombinations(chars, new StringBuilder(), 0, 0, c);
-            }
+            sortedOrders.forEach(chars ->
+                    generateCombinations(chars, new StringBuilder(), 0, 0, c)
+            );
 
             // 최다 주문 횟수 탐색
-            for (int count : map.values()) {
-                maxCount = Math.max(maxCount, count);
-            }
+            int maxCount = map.values().stream()
+                    .mapToInt(Integer::intValue)
+                    .max()
+                    .orElse(0);
 
             // 최소 2명 이상 주문되고 최다 주문된 조합 선별
             if (maxCount >= 2) {
-                for (Map.Entry<String, Integer> entry : map.entrySet()) {
-                    if (entry.getValue() == maxCount) {
-                        answerList.add(entry.getKey());
-                    }
-                }
+                map.entrySet().stream()
+                        .filter(entry -> entry.getValue() == maxCount)
+                        .map(Map.Entry::getKey)
+                        .forEach(answerList::add);
             }
         }
 
-        Collections.sort(answerList);
-        return answerList.toArray(new String[0]);
+        return answerList.stream()
+                .sorted()
+                .toArray(String[]::new);
     }
 
     private void generateCombinations(char[] chars, StringBuilder sb, int start, int depth, int targetLen) {
         if (depth == targetLen) {
-            String comb = sb.toString();
-            map.put(comb, map.getOrDefault(comb, 0) + 1);
+            map.merge(sb.toString(), 1, Integer::sum);
             return;
         }
 
@@ -87,6 +94,53 @@ class Solution {
             sb.append(chars[i]);
             generateCombinations(chars, sb, i + 1, depth + 1, targetLen);
             sb.deleteCharAt(sb.length() - 1);
+        }
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+class Solution {
+    fun solution(orders: Array<String>, course: IntArray): Array<String> {
+        val sortedOrders = orders.map { it.toCharArray().sorted().joinToString("") }
+        val answer = mutableListOf<String>()
+
+        for (c in course) {
+            val counts = mutableMapOf<String, Int>()
+            for (order in sortedOrders) {
+                if (order.length >= c) {
+                    combine(order, 0, c, StringBuilder(), counts)
+                }
+            }
+
+            val maxCount = counts.values.maxOrNull() ?: 0
+            if (maxCount >= 2) {
+                counts.filterValues { it == maxCount }.keys.forEach { answer.add(it) }
+            }
+        }
+
+        return answer.sorted().toTypedArray()
+    }
+
+    private fun combine(
+        order: String,
+        start: Int,
+        targetLen: Int,
+        sb: StringBuilder,
+        counts: MutableMap<String, Int>
+    ) {
+        if (sb.length == targetLen) {
+            val key = sb.toString()
+            counts[key] = (counts[key] ?: 0) + 1
+            return
+        }
+
+        for (i in start until order.length) {
+            sb.append(order[i])
+            combine(order, i + 1, targetLen, sb, counts)
+            sb.deleteCharAt(sb.length - 1)
         }
     }
 }
