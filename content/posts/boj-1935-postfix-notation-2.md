@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 1935] 후위 표기식2 (Java) - Stack 기반 수식 계산과 피연산자 순서 주의'
+title: '[BOJ 1935] 후위 표기식2 (Java / Kotlin) - Stack 기반 수식 계산과 피연산자 순서 주의'
 date: '2022-05-05'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 자료구조
   - 구현
   - Java
+  - Kotlin
   - Silver III
 summary: >-
   백준 1935번(후위 표기식2) 문제에서 피연산자 매핑(A~Z)과 스택을 활용한 후위 표기식 계산 순서(op2 op op1), 그리고 소수점 둘째 자리 출력 처리 방법을 정리합니다.
@@ -43,32 +44,35 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.HashMap;
-import java.util.Stack;
+import java.util.Map;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
 
-        int operandCount = Integer.parseInt(br.readLine());
-        HashMap<Character, Double> operands = new HashMap<>();
-        Stack<Double> stack = new Stack<>();
+        int operandCount = Integer.parseInt(br.readLine().trim());
+        String equation = br.readLine().trim();
 
-        char[] equations = br.readLine().toCharArray();
-
+        Map<Character, Double> operands = new HashMap<>();
         for (int i = 0; i < operandCount; i++) {
-            double value = Double.parseDouble(br.readLine());
-            operands.put((char) ('A' + i), value);
+            operands.put((char) ('A' + i), Double.parseDouble(br.readLine().trim()));
         }
 
-        for (char ch : equations) {
+        Deque<Double> stack = new ArrayDeque<>();
+        equation.chars().forEach(code -> {
+            char ch = (char) code;
             if (!isOperator(ch)) {
                 // 피연산자면 매핑된 값을 스택에 삽입
                 stack.push(operands.get(ch));
@@ -76,24 +80,69 @@ public class Main {
                 // 연산자면 먼저 꺼낸 값이 오른쪽 피연산자(op1)
                 double op1 = stack.pop();
                 double op2 = stack.pop();
-
-                double result = switch (ch) {
-                    case '+' -> op2 + op1;
-                    case '-' -> op2 - op1;
-                    case '/' -> op2 / op1;
-                    case '*' -> op2 * op1;
-                    default -> 0.0;
-                };
-                stack.push(result);
+                stack.push(calculate(op2, op1, ch));
             }
-        }
+        });
 
         System.out.printf("%.2f%n", stack.pop());
+    }
+
+    static double calculate(double left, double right, char op) {
+        switch (op) {
+            case '+':
+                return left + right;
+            case '-':
+                return left - right;
+            case '*':
+                return left * right;
+            case '/':
+                return left / right;
+            default:
+                return 0.0;
+        }
     }
 
     static boolean isOperator(char ch) {
         return ch < 'A' || ch > 'Z';
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.Locale
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val operandCount = br.readLine().trim().toInt()
+    val equation = br.readLine().trim()
+
+    val operands = DoubleArray(operandCount) {
+        br.readLine().trim().toDouble()
+    }
+
+    val stack = ArrayDeque<Double>()
+    for (ch in equation) {
+        if (ch in 'A'..'Z') {
+            stack.addLast(operands[ch - 'A'])
+        } else {
+            val op1 = stack.removeLast()
+            val op2 = stack.removeLast()
+            val result = when (ch) {
+                '+' -> op2 + op1
+                '-' -> op2 - op1
+                '*' -> op2 * op1
+                '/' -> op2 / op1
+                else -> 0.0
+            }
+            stack.addLast(result)
+        }
+    }
+
+    println(String.format(Locale.US, "%.2f", stack.removeLast()))
 }
 ```
 

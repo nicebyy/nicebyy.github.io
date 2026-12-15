@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2150] Strongly Connected Component - Java (Kosaraju & Tarjan SCC 기초)"
+title: "[BOJ 2150] Strongly Connected Component - Java / Kotlin (Kosaraju & Tarjan SCC 기초)"
 date: "2021-10-08"
 category: "PS/BOJ"
-tags: ["BOJ","SCC","강한연결요소","Kosaraju","Tarjan","Java"]
+tags: ["BOJ","SCC","강한연결요소","Kosaraju","Tarjan","Java","Kotlin"]
 summary: "방향 그래프에서 상호 도달 가능한 정점들의 집합인 SCC(강한 연결 요소)를 코사라주 또는 타잔 알고리즘을 통해 O(V+E)로 분리하고 정렬 출력하는 기본 풀이"
 ---
 
@@ -30,20 +30,32 @@ summary: "방향 그래프에서 상호 도달 가능한 정점들의 집합인 
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int v, e;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[] order;
     static boolean[] finished;
-    static Stack<Integer> stack = new Stack<>();
+    static final Deque<Integer> stack = new ArrayDeque<>();
     static int timer = 1;
-    static List<List<Integer>> sccList = new ArrayList<>();
+    static final List<List<Integer>> sccList = new ArrayList<>();
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
@@ -52,14 +64,15 @@ public class Main {
         v = Integer.parseInt(st.nextToken());
         e = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[v + 1];
-        for (int i = 1; i <= v; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, v)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < e; i++) {
             st = new StringTokenizer(br.readLine());
             int a = Integer.parseInt(st.nextToken());
             int b = Integer.parseInt(st.nextToken());
-            adj[a].add(b);
+            adj.get(a).add(b);
         }
 
         order = new int[v + 1];
@@ -69,24 +82,21 @@ public class Main {
             if (order[i] == 0) dfs(i);
         }
 
-        // 각 SCC 내부 정점 오름차순 정렬
-        for (List<Integer> component : sccList) {
-            Collections.sort(component);
-        }
-
-        // 첫 번째 원소 기준 SCC 그룹 정렬
-        sccList.sort(Comparator.comparingInt(a -> a.get(0)));
+        // 각 SCC 내부 정점 오름차순 정렬 후 첫 번째 원소 기준 그룹 정렬
+        sccList.forEach(Collections::sort);
+        sccList.sort(Comparator.comparingInt(comp -> comp.get(0)));
 
         StringBuilder sb = new StringBuilder();
-        sb.append(sccList.size()).append("\n");
-        for (List<Integer> comp : sccList) {
-            for (int node : comp) {
-                sb.append(node).append(" ");
-            }
-            sb.append("-1\n");
-        }
+        sb.append(sccList.size()).append('\n');
+        sb.append(
+                sccList.stream()
+                        .map(comp -> comp.stream()
+                                .map(String::valueOf)
+                                .collect(Collectors.joining(" ")) + " -1")
+                        .collect(Collectors.joining("\n"))
+        );
 
-        System.out.print(sb);
+        System.out.println(sb);
     }
 
     static int dfs(int u) {
@@ -94,7 +104,7 @@ public class Main {
         stack.push(u);
         int parent = order[u];
 
-        for (int next : adj[u]) {
+        for (int next : adj.get(u)) {
             if (order[next] == 0) {
                 parent = Math.min(parent, dfs(next));
             } else if (!finished[next]) {
@@ -115,6 +125,77 @@ public class Main {
 
         return parent;
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val firstSt = StringTokenizer(br.readLine())
+    val v = firstSt.nextToken().toInt()
+    val e = firstSt.nextToken().toInt()
+
+    val adj = List(v + 1) { mutableListOf<Int>() }
+    repeat(e) {
+        val st = StringTokenizer(br.readLine())
+        val a = st.nextToken().toInt()
+        val b = st.nextToken().toInt()
+        adj[a].add(b)
+    }
+
+    val order = IntArray(v + 1)
+    val finished = BooleanArray(v + 1)
+    val stack = ArrayDeque<Int>()
+    var timer = 1
+    val sccList = mutableListOf<MutableList<Int>>()
+
+    fun dfs(u: Int): Int {
+        order[u] = timer++
+        stack.addLast(u)
+        var parent = order[u]
+
+        for (next in adj[u]) {
+            parent = when {
+                order[next] == 0 -> min(parent, dfs(next))
+                !finished[next] -> min(parent, order[next])
+                else -> parent
+            }
+        }
+
+        if (parent == order[u]) {
+            val component = mutableListOf<Int>()
+            while (true) {
+                val node = stack.removeLast()
+                finished[node] = true
+                component.add(node)
+                if (node == u) break
+            }
+            sccList.add(component)
+        }
+
+        return parent
+    }
+
+    for (i in 1..v) {
+        if (order[i] == 0) dfs(i)
+    }
+
+    sccList.forEach { it.sort() }
+    sccList.sortBy { it[0] }
+
+    val sb = StringBuilder()
+    sb.appendLine(sccList.size)
+    for (comp in sccList) {
+        sb.appendLine(comp.joinToString(" ") + " -1")
+    }
+    print(sb)
 }
 ```
 

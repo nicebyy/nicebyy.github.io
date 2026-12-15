@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 19581] 두 번째 트리의 지름 - Java (트리 지름 양 끝점 2회 BFS/DFS)"
+title: "[BOJ 19581] 두 번째 트리의 지름 - Java / Kotlin (트리 지름 양 끝점 2회 BFS/DFS)"
 date: "2021-10-04"
 category: "PS/BOJ"
-tags: ["BOJ","트리","트리지름","BFS","Java"]
+tags: ["BOJ","트리","트리지름","BFS","Java","Kotlin"]
 summary: "임의의 노드에서 가장 먼 점 u, u에서 가장 먼 점 v를 찾아 트리의 지름을 구성한 뒤, u를 제외한 트리 지름과 v를 제외한 트리 지름 중 최댓값으로 두 번째 지름을 구하는 풀이"
 ---
 
@@ -34,15 +34,28 @@ summary: "임의의 노드에서 가장 먼 점 u, u에서 가장 먼 점 v를 �
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static class Edge {
-        int to, cost;
+        final int to;
+        final int cost;
+
         Edge(int to, int cost) {
             this.to = to;
             this.cost = cost;
@@ -50,31 +63,30 @@ public class Main {
     }
 
     static int n;
-    static List<Edge>[] adj;
+    static List<List<Edge>> adj;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Edge>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < n - 1; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int c = Integer.parseInt(st.nextToken());
-            adj[u].add(new Edge(v, c));
-            adj[v].add(new Edge(u, c));
+            adj.get(u).add(new Edge(v, c));
+            adj.get(v).add(new Edge(u, c));
         }
 
         // 1. 임의의 1번 노드에서 가장 먼 점 A 탐색
-        int[] res1 = bfs(1, -1);
-        int nodeA = res1[0];
+        int nodeA = bfs(1, -1)[0];
 
         // 2. A에서 가장 먼 점 B 탐색 (A-B가 1번째 지름)
-        int[] res2 = bfs(nodeA, -1);
-        int nodeB = res2[0];
+        int nodeB = bfs(nodeA, -1)[0];
 
         // 3. A를 제외하고 B에서 가장 먼 거리
         int distExA = bfs(nodeB, nodeA)[1];
@@ -87,11 +99,11 @@ public class Main {
 
     // excludeNode를 제외하고 start에서 가장 먼 노드와 거리 반환
     static int[] bfs(int start, int excludeNode) {
-        Queue<Integer> q = new LinkedList<>();
+        Deque<Integer> q = new ArrayDeque<>();
         int[] dist = new int[n + 1];
         Arrays.fill(dist, -1);
 
-        q.add(start);
+        q.offer(start);
         dist[start] = 0;
 
         int maxNode = start;
@@ -105,18 +117,83 @@ public class Main {
                 maxNode = cur;
             }
 
-            for (Edge e : adj[cur]) {
+            for (Edge e : adj.get(cur)) {
                 if (e.to == excludeNode) continue; // 제외할 노드 건너뜀
 
                 if (dist[e.to] == -1) {
                     dist[e.to] = dist[cur] + e.cost;
-                    q.add(e.to);
+                    q.offer(e.to);
                 }
             }
         }
 
         return new int[]{maxNode, maxDist};
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class Edge(val to: Int, val cost: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val adj = List(n + 1) { mutableListOf<Edge>() }
+
+    repeat(n - 1) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val c = st.nextToken().toInt()
+        adj[u].add(Edge(v, c))
+        adj[v].add(Edge(u, c))
+    }
+
+    fun bfs(start: Int, excludeNode: Int): Pair<Int, Int> {
+        val queue = ArrayDeque<Int>()
+        val dist = IntArray(n + 1) { -1 }
+
+        queue.addLast(start)
+        dist[start] = 0
+
+        var maxNode = start
+        var maxDist = 0
+
+        while (queue.isNotEmpty()) {
+            val cur = queue.removeFirst()
+
+            if (dist[cur] > maxDist) {
+                maxDist = dist[cur]
+                maxNode = cur
+            }
+
+            for (e in adj[cur]) {
+                if (e.to == excludeNode) continue
+                if (dist[e.to] == -1) {
+                    dist[e.to] = dist[cur] + e.cost
+                    queue.addLast(e.to)
+                }
+            }
+        }
+
+        return maxNode to maxDist
+    }
+
+    val (nodeA, _) = bfs(1, -1)
+    val (nodeB, _) = bfs(nodeA, -1)
+
+    val (_, distExA) = bfs(nodeB, nodeA)
+    val (_, distExB) = bfs(nodeA, nodeB)
+
+    println(max(distExA, distExB))
 }
 ```
 

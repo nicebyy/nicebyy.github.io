@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1920] 수 찾기 - Java (이분 탐색 Binary Search)"
+title: "[BOJ 1920] 수 찾기 - Java / Kotlin (이분 탐색 Binary Search)"
 date: "2021-09-06"
 category: "PS/BOJ"
-tags: ["BOJ","이분탐색","자료구조","Java"]
+tags: ["BOJ","이분탐색","자료구조","Java","Kotlin"]
 summary: "N개의 정수를 오름차순 정렬한 뒤, M개의 쿼리 숫자가 존재하는지 O(log N) 이분 탐색(Binary Search)으로 빠르게 판별하는 기본 탐색 풀이"
 ---
 
@@ -29,40 +29,68 @@ summary: "N개의 정수를 오름차순 정렬한 뒤, M개의 쿼리 숫자가
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
         // N개의 수를 TreeSet에 삽입하여 자동 정렬 및 중복 제거
-        TreeSet<Integer> set = new TreeSet<>();
         StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            set.add(Integer.parseInt(st.nextToken()));
-        }
+        TreeSet<Integer> set = IntStream.range(0, n)
+                .mapToObj(i -> Integer.parseInt(st.nextToken()))
+                .collect(Collectors.toCollection(TreeSet::new));
 
-        int m = Integer.parseInt(br.readLine());
-        st = new StringTokenizer(br.readLine());
-        StringBuilder sb = new StringBuilder();
+        int m = Integer.parseInt(br.readLine().trim());
+        StringTokenizer querySt = new StringTokenizer(br.readLine());
 
         // M개의 수에 대해 O(log N) 탐색 수행
-        for (int i = 0; i < m; i++) {
-            int target = Integer.parseInt(st.nextToken());
-            if (set.contains(target)) {
-                sb.append(1).append("\n");
-            } else {
-                sb.append(0).append("\n");
-            }
-        }
+        String result = IntStream.range(0, m)
+                .mapToObj(i -> set.contains(Integer.parseInt(querySt.nextToken())) ? "1" : "0")
+                .collect(Collectors.joining("\n"));
 
-        System.out.print(sb);
+        System.out.println(result);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import java.util.TreeSet
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val st = StringTokenizer(br.readLine())
+    val set = TreeSet<Int>()
+    repeat(n) {
+        set.add(st.nextToken().toInt())
+    }
+
+    val m = br.readLine().trim().toInt()
+    val querySt = StringTokenizer(br.readLine())
+    val result = (0 until m).joinToString("\n") {
+        if (set.contains(querySt.nextToken().toInt())) "1" else "0"
+    }
+
+    println(result)
 }
 ```
 

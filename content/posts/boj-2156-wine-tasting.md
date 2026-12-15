@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2156] 포도주 시식 - Java (연속 3잔 금지 동적 계획법)"
+title: "[BOJ 2156] 포도주 시식 - Java / Kotlin (연속 3잔 금지 동적 계획법)"
 date: "2021-09-15"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "계단 오르기와 달리 마지막 잔을 마시지 않아도 되는 포도주 시식 규칙을 반영하여, 이전 잔을 마시지 않는 경우(dp[i-1])를 포함한 3가지 점화식 풀이"
 ---
 
@@ -31,20 +31,24 @@ summary: "계단 오르기와 달리 마지막 잔을 마시지 않아도 되는
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
         int[] wine = new int[n + 1];
         for (int i = 1; i <= n; i++) {
-            wine[i] = Integer.parseInt(br.readLine());
+            wine[i] = Integer.parseInt(br.readLine().trim());
         }
 
         if (n == 1) {
@@ -56,12 +60,51 @@ public class Main {
         dp[1] = wine[1];
         dp[2] = wine[1] + wine[2];
 
-        for (int i = 3; i <= n; i++) {
-            dp[i] = Math.max(dp[i - 1], Math.max(dp[i - 2] + wine[i], dp[i - 3] + wine[i - 1] + wine[i]));
-        }
+        IntStream.rangeClosed(3, n).forEach(i ->
+                dp[i] = Math.max(
+                        dp[i - 1],
+                        Math.max(dp[i - 2] + wine[i], dp[i - 3] + wine[i - 1] + wine[i])
+                )
+        );
 
         System.out.println(dp[n]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val wine = IntArray(n + 1)
+    for (i in 1..n) {
+        wine[i] = br.readLine().trim().toInt()
+    }
+
+    if (n == 1) {
+        println(wine[1])
+        return
+    }
+
+    val dp = IntArray(n + 1)
+    dp[1] = wine[1]
+    dp[2] = wine[1] + wine[2]
+
+    for (i in 3..n) {
+        dp[i] = maxOf(
+            dp[i - 1],
+            dp[i - 2] + wine[i],
+            dp[i - 3] + wine[i - 1] + wine[i]
+        )
+    }
+
+    println(dp[n])
 }
 ```
 

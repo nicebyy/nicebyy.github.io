@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2307] 도로검문 - Java (다익스트라 Dijkstra & 최단경로 간선 차단)"
+title: "[BOJ 2307] 도로검문 - Java / Kotlin (다익스트라 Dijkstra & 최단경로 간선 차단)"
 date: "2021-11-05"
 category: "PS/BOJ"
-tags: ["BOJ","다익스트라","최단경로","역추적","그래프","Java"]
+tags: ["BOJ","다익스트라","최단경로","역추적","그래프","Java","Kotlin"]
 summary: "원래 최단경로에 속한 간선들만 하나씩 제거하며 다익스트라를 재수행하여 경찰이 검문으로 지연시킬 수 있는 최대 지연 시간을 구하는 풀이"
 ---
 
@@ -34,28 +34,38 @@ summary: "원래 최단경로에 속한 간선들만 하나씩 제거하며 다�
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
+import java.util.PriorityQueue;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
-    static class Edge implements Comparable<Edge> {
-        int to, cost, idx;
+    static class Edge {
+        final int to;
+        final int cost;
+        final int idx;
+
         Edge(int to, int cost, int idx) {
             this.to = to;
             this.cost = cost;
             this.idx = idx;
         }
-        @Override
-        public int compareTo(Edge o) {
-            return this.cost - o.cost;
-        }
     }
 
     static int n, m;
-    static List<Edge>[] adj;
+    static List<List<Edge>> adj;
     static int[] parentEdge;
     static int[] parentNode;
     static final int INF = 1_000_000_000;
@@ -67,16 +77,17 @@ public class Main {
         n = Integer.parseInt(st.nextToken());
         m = Integer.parseInt(st.nextToken());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Edge>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < m; i++) {
             st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int c = Integer.parseInt(st.nextToken());
-            adj[u].add(new Edge(v, c, i));
-            adj[v].add(new Edge(u, c, i));
+            adj.get(u).add(new Edge(v, c, i));
+            adj.get(v).add(new Edge(u, c, i));
         }
 
         parentEdge = new int[n + 1];
@@ -112,30 +123,115 @@ public class Main {
         Arrays.fill(dist, INF);
         dist[1] = 0;
 
-        PriorityQueue<Edge> pq = new PriorityQueue<>();
-        pq.add(new Edge(1, 0, -1));
+        PriorityQueue<Edge> pq = new PriorityQueue<>(Comparator.comparingInt(e -> e.cost));
+        pq.offer(new Edge(1, 0, -1));
 
         while (!pq.isEmpty()) {
             Edge cur = pq.poll();
 
             if (cur.cost > dist[cur.to]) continue;
 
-            for (Edge next : adj[cur.to]) {
+            for (Edge next : adj.get(cur.to)) {
                 if (next.idx == blockedIdx) continue; // 차단된 도로
 
-                if (dist[next.to] > dist[cur.to] + next.cost) {
-                    dist[next.to] = dist[cur.to] + next.cost;
+                int nextCost = dist[cur.to] + next.cost;
+                if (dist[next.to] > nextCost) {
+                    dist[next.to] = nextCost;
                     if (recordPath) {
                         parentEdge[next.to] = next.idx;
                         parentNode[next.to] = cur.to;
                     }
-                    pq.add(new Edge(next.to, dist[next.to], next.idx));
+                    pq.offer(new Edge(next.to, nextCost, next.idx));
                 }
             }
         }
 
         return dist[n];
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.PriorityQueue
+import java.util.StringTokenizer
+import kotlin.math.max
+
+data class Edge(val to: Int, val cost: Int, val idx: Int)
+
+private const val INF = 1_000_000_000
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val firstSt = StringTokenizer(br.readLine())
+    val n = firstSt.nextToken().toInt()
+    val m = firstSt.nextToken().toInt()
+
+    val adj = List(n + 1) { mutableListOf<Edge>() }
+    repeat(m) { idx ->
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val c = st.nextToken().toInt()
+        adj[u].add(Edge(v, c, idx))
+        adj[v].add(Edge(u, c, idx))
+    }
+
+    val parentEdge = IntArray(n + 1)
+    val parentNode = IntArray(n + 1)
+
+    fun dijkstra(blockedIdx: Int, recordPath: Boolean): Int {
+        val dist = IntArray(n + 1) { INF }
+        dist[1] = 0
+
+        val pq = PriorityQueue<Edge>(compareBy { it.cost })
+        pq.offer(Edge(1, 0, -1))
+
+        while (pq.isNotEmpty()) {
+            val cur = pq.poll()
+            if (cur.cost > dist[cur.to]) continue
+
+            for (next in adj[cur.to]) {
+                if (next.idx == blockedIdx) continue
+
+                val nextCost = dist[cur.to] + next.cost
+                if (dist[next.to] > nextCost) {
+                    dist[next.to] = nextCost
+                    if (recordPath) {
+                        parentEdge[next.to] = next.idx
+                        parentNode[next.to] = cur.to
+                    }
+                    pq.offer(Edge(next.to, nextCost, next.idx))
+                }
+            }
+        }
+
+        return dist[n]
+    }
+
+    val origDist = dijkstra(-1, true)
+
+    val pathEdges = mutableListOf<Int>()
+    var curr = n
+    while (curr != 1) {
+        pathEdges.add(parentEdge[curr])
+        curr = parentNode[curr]
+    }
+
+    var maxDelay = 0
+    for (blockedEdge in pathEdges) {
+        val newDist = dijkstra(blockedEdge, false)
+        if (newDist == INF) {
+            println(-1)
+            return
+        }
+        maxDelay = max(maxDelay, newDist - origDist)
+    }
+
+    println(maxDelay)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 1948] 임계경로 - Java (위상 정렬 Topological Sort & 역추적 Backtracking)"
+title: "[BOJ 1948] 임계경로 - Java / Kotlin (위상 정렬 Topological Sort & 역추적 Backtracking)"
 date: "2021-11-21"
 category: "PS/BOJ"
-tags: ["BOJ","위상 정렬","역추적","그래프","Java"]
+tags: ["BOJ","위상 정렬","역추적","그래프","Java","Kotlin"]
 summary: "모든 사람이 도착점에 도달하는 최장 소요 시간을 위상 정렬로 구한 뒤, 도착점부터 역방향 BFS/DFS로 1분도 쉬지 않고 달려야 하는 모든 도로(임계 간선)를 중복 없이 카운트"
 ---
 
@@ -36,48 +36,54 @@ summary: "모든 사람이 도착점에 도달하는 최장 소요 시간을 위
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static class Edge {
-        int to, cost;
+        final int to;
+        final int cost;
+
         Edge(int to, int cost) {
             this.to = to;
             this.cost = cost;
         }
     }
 
-    static int n, m;
-    static List<Edge>[] forwardAdj;
-    static List<Edge>[] backwardAdj;
-    static int[] inDegree;
-    static int[] maxDist;
-
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
-        m = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
+        int m = Integer.parseInt(br.readLine().trim());
 
-        forwardAdj = new ArrayList[n + 1];
-        backwardAdj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) {
-            forwardAdj[i] = new ArrayList<>();
-            backwardAdj[i] = new ArrayList<>();
-        }
+        List<List<Edge>> forwardAdj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Edge>())
+                .collect(Collectors.toList());
+        List<List<Edge>> backwardAdj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Edge>())
+                .collect(Collectors.toList());
 
-        inDegree = new int[n + 1];
+        int[] inDegree = new int[n + 1];
 
         for (int i = 0; i < m; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
             int cost = Integer.parseInt(st.nextToken());
-            forwardAdj[u].add(new Edge(v, cost));
-            backwardAdj[v].add(new Edge(u, cost)); // 역방향 간선 저장
+            forwardAdj.get(u).add(new Edge(v, cost));
+            backwardAdj.get(v).add(new Edge(u, cost)); // 역방향 간선 저장
             inDegree[v]++;
         }
 
@@ -86,20 +92,19 @@ public class Main {
         int end = Integer.parseInt(st.nextToken());
 
         // 1. 정방향 위상 정렬로 최장 소요 시간 계산
-        maxDist = new int[n + 1];
-        Queue<Integer> q = new LinkedList<>();
-        q.add(start);
+        int[] maxDist = new int[n + 1];
+        Deque<Integer> q = new ArrayDeque<>();
+        q.offer(start);
 
         while (!q.isEmpty()) {
             int cur = q.poll();
 
-            for (Edge e : forwardAdj[cur]) {
+            for (Edge e : forwardAdj.get(cur)) {
                 if (maxDist[e.to] < maxDist[cur] + e.cost) {
                     maxDist[e.to] = maxDist[cur] + e.cost;
                 }
-                inDegree[e.to]--;
-                if (inDegree[e.to] == 0) {
-                    q.add(e.to);
+                if (--inDegree[e.to] == 0) {
+                    q.offer(e.to);
                 }
             }
         }
@@ -107,22 +112,22 @@ public class Main {
         // 2. 도착점부터 역방향 BFS로 임계 간선 카운트
         int criticalEdgeCount = 0;
         boolean[] visited = new boolean[n + 1];
-        Queue<Integer> reverseQ = new LinkedList<>();
+        Deque<Integer> reverseQ = new ArrayDeque<>();
 
-        reverseQ.add(end);
+        reverseQ.offer(end);
         visited[end] = true;
 
         while (!reverseQ.isEmpty()) {
             int cur = reverseQ.poll();
 
-            for (Edge e : backwardAdj[cur]) {
+            for (Edge e : backwardAdj.get(cur)) {
                 // 임계 경로 조건 만족 검사
                 if (maxDist[cur] - e.cost == maxDist[e.to]) {
                     criticalEdgeCount++;
                     // 정점 중복 방문 방지
                     if (!visited[e.to]) {
                         visited[e.to] = true;
-                        reverseQ.add(e.to);
+                        reverseQ.offer(e.to);
                     }
                 }
             }
@@ -131,6 +136,80 @@ public class Main {
         System.out.println(maxDist[end]);
         System.out.println(criticalEdgeCount);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+data class Edge(val to: Int, val cost: Int)
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+    val m = br.readLine().trim().toInt()
+
+    val forwardAdj = List(n + 1) { mutableListOf<Edge>() }
+    val backwardAdj = List(n + 1) { mutableListOf<Edge>() }
+    val inDegree = IntArray(n + 1)
+
+    repeat(m) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        val cost = st.nextToken().toInt()
+        forwardAdj[u].add(Edge(v, cost))
+        backwardAdj[v].add(Edge(u, cost))
+        inDegree[v]++
+    }
+
+    val st = StringTokenizer(br.readLine())
+    val start = st.nextToken().toInt()
+    val end = st.nextToken().toInt()
+
+    val maxDist = IntArray(n + 1)
+    val queue = ArrayDeque<Int>()
+    queue.addLast(start)
+
+    while (queue.isNotEmpty()) {
+        val cur = queue.removeFirst()
+
+        for (e in forwardAdj[cur]) {
+            if (maxDist[e.to] < maxDist[cur] + e.cost) {
+                maxDist[e.to] = maxDist[cur] + e.cost
+            }
+            if (--inDegree[e.to] == 0) {
+                queue.addLast(e.to)
+            }
+        }
+    }
+
+    var criticalEdgeCount = 0
+    val visited = BooleanArray(n + 1)
+    val reverseQueue = ArrayDeque<Int>()
+    reverseQueue.addLast(end)
+    visited[end] = true
+
+    while (reverseQueue.isNotEmpty()) {
+        val cur = reverseQueue.removeFirst()
+
+        for (e in backwardAdj[cur]) {
+            if (maxDist[cur] - e.cost == maxDist[e.to]) {
+                criticalEdgeCount++
+                if (!visited[e.to]) {
+                    visited[e.to] = true
+                    reverseQueue.addLast(e.to)
+                }
+            }
+        }
+    }
+
+    println(maxDist[end])
+    println(criticalEdgeCount)
 }
 ```
 
