@@ -795,9 +795,14 @@ html.tab-inactive *::after {
   @apply border-cyan-500/70 dark:border-neon-cyan shadow-[0_0_24px_rgba(0,243,255,0.25)];
 }
 
-.prose-cyber table {
-  @apply block w-full my-6 text-left border-collapse rounded-xl overflow-x-auto border border-slate-200 dark:border-cyan-500/20 text-xs sm:text-sm;
+.prose-cyber .cyber-table-wrap {
+  @apply w-full max-w-full my-6 overflow-x-auto rounded-xl border border-slate-200 dark:border-cyan-500/20 bg-white/50 dark:bg-black/20;
   -webkit-overflow-scrolling: touch;
+}
+
+.prose-cyber table {
+  @apply w-full text-left border-collapse text-xs sm:text-sm m-0;
+  display: table;
 }
 
 .prose-cyber th {
@@ -806,6 +811,10 @@ html.tab-inactive *::after {
 
 .prose-cyber td {
   @apply px-4 py-3 border-b border-slate-100 dark:border-white/5 whitespace-nowrap sm:whitespace-normal;
+}
+
+.prose-cyber tbody tr:last-child td {
+  @apply border-b-0;
 }
 
 /* Highlight.js Cyberpunk syntax colors */
@@ -1303,8 +1312,9 @@ html.theme-standard .prose-cyber img:hover {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45) !important;
 }
 
-html.theme-standard .prose-cyber table {
+html.theme-standard .prose-cyber .cyber-table-wrap {
   border-color: rgba(148, 163, 184, 0.22) !important;
+  background-color: rgba(255, 255, 255, 0.015) !important;
 }
 
 html.theme-standard .prose-cyber th {

@@ -192,7 +192,10 @@ export async function getPostBySlug(
     .use(rehypeStringify)
     .process(content);
 
-  const contentHtml = processedContent.toString();
+  const contentHtml = processedContent
+    .toString()
+    .replace(/<table(\b[^>]*)>/g, '<div class="cyber-table-wrap"><table$1>')
+    .replace(/<\/table>/g, "</table></div>");
   const toc = extractToc(content);
 
   return {

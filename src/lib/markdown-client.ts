@@ -139,7 +139,9 @@ export async function renderMarkdownToHtml(markdown: string): Promise<string> {
       .use(rehypeStringify)
       .process(markdown);
 
-    return String(file);
+    return String(file)
+      .replace(/<table(\b[^>]*)>/g, '<div class="cyber-table-wrap"><table$1>')
+      .replace(/<\/table>/g, "</table></div>");
   } catch (err) {
     console.error("Markdown rendering error:", err);
     // Fallback safe formatting
