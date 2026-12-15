@@ -9,6 +9,7 @@ import { ContactModal } from "./ContactModal";
 import { PostMeta } from "@/lib/posts";
 import { siteConfig } from "@/config/site";
 import { useThemeMode } from "@/lib/useThemeMode";
+import { markBackNavigation } from "@/lib/explorerState";
 
 const CyberCursor = dynamic(
   () => import("./CyberCursor").then((mod) => mod.CyberCursor),
@@ -64,11 +65,16 @@ export function AppShell({
     }
   }, [themeMode]);
 
-  // Global event listener for opening contact modal
+  // Global event listener for opening contact modal & tracking browser back navigation
   useEffect(() => {
     const handleOpenContact = () => setIsContactOpen(true);
+    const handlePopState = () => markBackNavigation();
     window.addEventListener("open-contact-modal", handleOpenContact);
-    return () => window.removeEventListener("open-contact-modal", handleOpenContact);
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("open-contact-modal", handleOpenContact);
+      window.removeEventListener("popstate", handlePopState);
+    };
   }, []);
 
   // Sync procedural rain audio state across footer / HUD / terminal CLI
@@ -176,41 +182,53 @@ export function AppShell({
     }
 
     if (pathname === "/") {
+      let rafId: number | null = null;
+
+      const updateActiveSection = () => {
+        rafId = null;
+        const postsEl = document.getElementById("posts");
+        const projectsEl = document.getElementById("projects");
+        const triggerY = Math.max(180, Math.round(window.innerHeight * 0.28));
+
+        if (postsEl && postsEl.getBoundingClientRect().top <= triggerY) {
+          setActiveSection("posts");
+        } else if (
+          projectsEl &&
+          projectsEl.getBoundingClientRect().top <= triggerY
+        ) {
+          setActiveSection("projects");
+        } else {
+          setActiveSection("dashboard");
+        }
+      };
+
+      const scheduleUpdate = () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(updateActiveSection);
+      };
+
       if (typeof window !== "undefined") {
         if (window.location.hash === "#posts") {
           setActiveSection("posts");
         } else if (window.location.hash === "#projects") {
           setActiveSection("projects");
         } else {
-          setActiveSection("dashboard");
+          updateActiveSection();
         }
       }
 
-      const postsEl = document.getElementById("posts");
-      const projectsEl = document.getElementById("projects");
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              if (entry.target.id === "posts") {
-                setActiveSection("posts");
-              } else if (entry.target.id === "projects") {
-                setActiveSection("projects");
-              }
-            } else if (entry.target.id === "projects" && entry.boundingClientRect.top > 0) {
-              setActiveSection("dashboard");
-            }
-          });
-        },
-        { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
-      );
-
-      if (postsEl) observer.observe(postsEl);
-      if (projectsEl) observer.observe(projectsEl);
+      window.addEventListener("scroll", scheduleUpdate, { passive: true });
+      window.addEventListener("resize", scheduleUpdate, { passive: true });
+      window.addEventListener("explorer-scroll-restored", updateActiveSection);
 
       return () => {
-        observer.disconnect();
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        window.removeEventListener("scroll", scheduleUpdate);
+        window.removeEventListener("resize", scheduleUpdate);
+        window.removeEventListener(
+          "explorer-scroll-restored",
+          updateActiveSection
+        );
       };
     }
   }, [pathname]);

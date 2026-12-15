@@ -24,6 +24,7 @@ import dynamic from "next/dynamic";
 import { siteConfig } from "@/config/site";
 import { useOperatorAuth } from "@/lib/useOperatorAuth";
 import { useThemeMode } from "@/lib/useThemeMode";
+import { markRestoreOnBack, savePendingSidebarFilter } from "@/lib/explorerState";
 import type { NavSection } from "./AppShell";
 
 const CyberBgmPlayer = dynamic(
@@ -72,6 +73,7 @@ export function Navbar({
   };
 
   const handleDashboardClick = (e: React.MouseEvent) => {
+    markRestoreOnBack(false);
     onSelectSection?.("dashboard");
     if (pathname === "/") {
       e.preventDefault();
@@ -84,16 +86,20 @@ export function Navbar({
     onSelectSection?.("posts");
     if (pathname === "/") {
       e.preventDefault();
+      markRestoreOnBack(false);
       const el = document.getElementById("posts");
       el?.scrollIntoView({ behavior: "smooth" });
       window.history.replaceState(null, "", "/#posts");
       window.dispatchEvent(
         new CustomEvent("sidebar-select-category", { detail: "ALL" })
       );
+    } else {
+      savePendingSidebarFilter({ category: "ALL", tag: null });
     }
   };
 
   const handleProjectsClick = (e: React.MouseEvent) => {
+    markRestoreOnBack(false);
     onSelectSection?.("projects");
     if (pathname === "/") {
       e.preventDefault();

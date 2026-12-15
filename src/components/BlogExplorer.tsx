@@ -19,6 +19,15 @@ import {
 } from "lucide-react";
 import { PostMeta } from "@/lib/posts";
 import { buildCategoryTree, matchesCategoryPath } from "@/lib/categories";
+import {
+  clearBackNavigation,
+  consumePendingSidebarFilter,
+  isBackNavigation,
+  loadExplorerState,
+  markRestoreOnBack,
+  saveExplorerState,
+  shouldRestoreOnBack,
+} from "@/lib/explorerState";
 
 export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
   const [searchQuery, setSearchQuery] = useState("");
@@ -27,7 +36,66 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const TAG_LIMIT = 12;
+  const [isTagsExpanded, setIsTagsExpanded] = useState(false);
+
+  const INITIAL_BATCH_SIZE = 16;
+  const BATCH_SIZE = 12;
+  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_BATCH_SIZE);
+  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
+
+  const pendingScrollYRef = useRef<number | null>(null);
+  const didMountFilterRef = useRef(false);
+  const didMountPersistRef = useRef(false);
+  const restoredFilterKeyRef = useRef<string | null>(null);
+
   useEffect(() => {
+    const pendingFilter = consumePendingSidebarFilter();
+    if (pendingFilter) {
+      const cat = pendingFilter.category ?? "ALL";
+      const tag = pendingFilter.tag ?? null;
+      restoredFilterKeyRef.current = `${cat}\0${tag ?? ""}\0`;
+      setSelectedCategory(cat);
+      setSelectedTag(tag);
+      setSearchQuery("");
+      setVisibleCount(INITIAL_BATCH_SIZE);
+      window.dispatchEvent(
+        new CustomEvent("blog-select-category", { detail: cat })
+      );
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          document.getElementById("posts")?.scrollIntoView({ behavior: "smooth" });
+          window.dispatchEvent(new CustomEvent("explorer-scroll-restored"));
+        });
+      });
+    } else if (shouldRestoreOnBack() && isBackNavigation()) {
+      const saved = loadExplorerState();
+      if (saved) {
+        restoredFilterKeyRef.current = `${saved.selectedCategory}\0${saved.selectedTag ?? ""}\0${saved.searchQuery}`;
+        setSelectedCategory(saved.selectedCategory);
+        setSelectedTag(saved.selectedTag);
+        setSearchQuery(saved.searchQuery);
+        setViewMode(saved.viewMode);
+        setIsTagsExpanded(saved.isTagsExpanded);
+        setVisibleCount(saved.visibleCount);
+        pendingScrollYRef.current = saved.scrollY;
+        window.dispatchEvent(
+          new CustomEvent("blog-select-category", {
+            detail: saved.selectedCategory,
+          })
+        );
+      }
+      setTimeout(() => {
+        markRestoreOnBack(false);
+        clearBackNavigation();
+      }, 400);
+    } else {
+      setTimeout(() => {
+        markRestoreOnBack(false);
+        clearBackNavigation();
+      }, 400);
+    }
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -110,9 +178,6 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
     return tags;
   }, [tagCounts]);
 
-  const TAG_LIMIT = 12;
-  const [isTagsExpanded, setIsTagsExpanded] = useState(false);
-
   const visibleTags = useMemo(() => {
     if (isTagsExpanded || allTags.length <= TAG_LIMIT) {
       return allTags;
@@ -143,16 +208,37 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
     });
   }, [posts, selectedCategory, selectedTag, searchQuery]);
 
-  // Mobile & Scroll Performance: Progressive Batch Loading
-  const INITIAL_BATCH_SIZE = 16;
-  const BATCH_SIZE = 12;
-  const [visibleCount, setVisibleCount] = useState<number>(INITIAL_BATCH_SIZE);
-  const loadMoreSentinelRef = useRef<HTMLDivElement>(null);
-
-  // Reset pagination count on filter or search changes
+  // Reset pagination count on filter or search changes (skipping initial mount/restore)
+  const filterKey = `${selectedCategory}\0${selectedTag ?? ""}\0${searchQuery}`;
   useEffect(() => {
+    if (!didMountFilterRef.current) {
+      didMountFilterRef.current = true;
+      return;
+    }
+    if (restoredFilterKeyRef.current === filterKey) {
+      restoredFilterKeyRef.current = null;
+      return;
+    }
     setVisibleCount(INITIAL_BATCH_SIZE);
-  }, [selectedCategory, selectedTag, searchQuery]);
+  }, [filterKey]);
+
+  // Keep latest filter state in sessionStorage (preserving existing scrollY until post click)
+  useEffect(() => {
+    if (!didMountPersistRef.current) {
+      didMountPersistRef.current = true;
+      return;
+    }
+    const prev = loadExplorerState();
+    saveExplorerState({
+      selectedCategory,
+      selectedTag,
+      searchQuery,
+      viewMode,
+      visibleCount,
+      isTagsExpanded,
+      scrollY: prev?.scrollY ?? 0,
+    });
+  }, [selectedCategory, selectedTag, searchQuery, viewMode, visibleCount, isTagsExpanded]);
 
   // Seamless infinite scroll trigger via IntersectionObserver
   useEffect(() => {
@@ -180,11 +266,45 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
     [filteredPosts, visibleCount]
   );
 
+  // Restore exact scroll position once the restored post slice has rendered
+  useEffect(() => {
+    if (pendingScrollYRef.current === null) return;
+    const targetY = pendingScrollYRef.current;
+    pendingScrollYRef.current = null;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (targetY > 0) {
+          window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
+        } else {
+          document.getElementById("posts")?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+        }
+        window.dispatchEvent(new CustomEvent("explorer-scroll-restored"));
+      });
+    });
+  }, [visiblePosts]);
+
   const handleCategorySelect = (cat: string) => {
     setSelectedCategory(cat);
     window.dispatchEvent(
       new CustomEvent("blog-select-category", { detail: cat })
     );
+  };
+
+  const handlePostNavigate = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      return;
+    }
+    saveExplorerState({
+      selectedCategory,
+      selectedTag,
+      searchQuery,
+      viewMode,
+      visibleCount,
+      isTagsExpanded,
+      scrollY: window.scrollY,
+    });
+    markRestoreOnBack(true);
   };
 
   return (
@@ -421,6 +541,7 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
             <Link
               key={post.slug}
               href={`/posts/${post.slug}`}
+              onClick={handlePostNavigate}
               className="group relative rounded-2xl border border-cyan-500/30 bg-[#0b101e]/95 p-5 sm:p-6 hover:border-neon-cyan hover:shadow-neon-cyan transition-all flex flex-col justify-between cyber-box cyber-corner cyber-post-card"
             >
               {/* 4-Corner Reticle Brackets */}
@@ -501,6 +622,7 @@ export function BlogExplorer({ posts }: { posts: PostMeta[] }) {
             <Link
               key={post.slug}
               href={`/posts/${post.slug}`}
+              onClick={handlePostNavigate}
               className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 hover:bg-cyan-500/[0.08] hover:border-l-4 hover:border-neon-cyan hover:translate-x-1.5 transition-all cyber-post-card"
             >
               <div className="space-y-1 min-w-0">

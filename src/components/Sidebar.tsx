@@ -29,6 +29,12 @@ import { PostMeta } from "@/lib/posts";
 import { buildCategoryTree, CategoryNode } from "@/lib/categories";
 import { VisitorCounter } from "./VisitorCounter";
 import { useOperatorAuth } from "@/lib/useOperatorAuth";
+import {
+  loadExplorerState,
+  markRestoreOnBack,
+  saveExplorerState,
+  savePendingSidebarFilter,
+} from "@/lib/explorerState";
 import type { NavSection } from "./AppShell";
 
 const MIN_SIDEBAR_WIDTH = 180;
@@ -259,6 +265,10 @@ export function Sidebar({
       const custom = e as CustomEvent<string>;
       if (custom.detail) {
         setActiveCategory(custom.detail);
+        if (custom.detail.includes("/")) {
+          const root = custom.detail.split("/")[0];
+          setExpandedFolders((prev) => ({ ...prev, [root]: true }));
+        }
         onSelectSection?.("posts");
       }
     };
@@ -269,6 +279,7 @@ export function Sidebar({
   }, [onSelectSection]);
 
   const handleDashboardClick = (e: React.MouseEvent) => {
+    markRestoreOnBack(false);
     onCloseMobile();
     onSelectSection?.("dashboard");
     if (pathname === "/") {
@@ -279,6 +290,7 @@ export function Sidebar({
   };
 
   const handleAllLogsClick = (e: React.MouseEvent) => {
+    e.preventDefault();
     onCloseMobile();
     onSelectSection?.("posts");
     handleSelectCategory("ALL");
@@ -286,16 +298,17 @@ export function Sidebar({
 
   const handleSelectCategory = (category: string) => {
     setActiveCategory(category);
+    if (category.includes("/")) {
+      const root = category.split("/")[0];
+      setExpandedFolders((prev) => ({ ...prev, [root]: true }));
+    }
     onSelectSection?.("posts");
     onCloseMobile();
     if (pathname !== "/") {
+      savePendingSidebarFilter({ category, tag: null });
       router.push("/#posts");
-      setTimeout(() => {
-        window.dispatchEvent(
-          new CustomEvent("sidebar-select-category", { detail: category })
-        );
-      }, 150);
     } else {
+      markRestoreOnBack(false);
       window.dispatchEvent(
         new CustomEvent("sidebar-select-category", { detail: category })
       );
@@ -309,13 +322,10 @@ export function Sidebar({
     onCloseMobile();
     onSelectSection?.("posts");
     if (pathname !== "/") {
+      savePendingSidebarFilter({ category: "ALL", tag });
       router.push("/#posts");
-      setTimeout(() => {
-        window.dispatchEvent(
-          new CustomEvent("sidebar-select-tag", { detail: tag })
-        );
-      }, 150);
     } else {
+      markRestoreOnBack(false);
       window.dispatchEvent(
         new CustomEvent("sidebar-select-tag", { detail: tag })
       );
@@ -416,6 +426,7 @@ export function Sidebar({
                 <Link
                   href="/projects"
                   onClick={(e) => {
+                    markRestoreOnBack(false);
                     onCloseMobile();
                     onSelectSection?.("projects");
                     if (pathname === "/") {
@@ -776,7 +787,26 @@ export function Sidebar({
                     <Link
                       key={post.slug}
                       href={`/posts/${post.slug}`}
-                      onClick={onCloseMobile}
+                      onClick={(e) => {
+                        onCloseMobile();
+                        if (
+                          pathname === "/" &&
+                          e.button === 0 &&
+                          !e.metaKey &&
+                          !e.ctrlKey &&
+                          !e.shiftKey &&
+                          !e.altKey
+                        ) {
+                          const prev = loadExplorerState();
+                          if (prev) {
+                            saveExplorerState({
+                              ...prev,
+                              scrollY: window.scrollY,
+                            });
+                          }
+                          markRestoreOnBack(true);
+                        }
+                      }}
                       className={`flex items-start gap-2 px-2.5 py-1.5 rounded-xl text-xs transition-all ${
                         active
                           ? "bg-cyan-500/15 text-cyan-700 dark:text-neon-cyan font-semibold"
