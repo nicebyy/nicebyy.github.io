@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 3273] 두 수의 합 - Java (정렬 & 양 끝 투 포인터 Two Pointers)"
+title: "[BOJ 3273] 두 수의 합 - Java / Kotlin (정렬 & 양 끝 투 포인터 Two Pointers)"
 date: "2021-09-08"
 category: "PS/BOJ"
-tags: ["BOJ","투포인터","정렬","Java"]
+tags: ["BOJ","투포인터","정렬","Java","Kotlin"]
 summary: "서로 다른 n개의 정수를 오름차순 정렬한 뒤, 양 끝단에 포인터(left, right)를 두고 합을 x와 비교하여 범위를 좁히며 O(N log N)으로 쌍의 수를 찾는 풀이"
 ---
 
@@ -29,26 +29,29 @@ summary: "서로 다른 n개의 정수를 오름차순 정렬한 뒤, 양 끝단
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int n = Integer.parseInt(br.readLine());
+        int n = Integer.parseInt(br.readLine().trim());
 
-        int[] arr = new int[n];
         StringTokenizer st = new StringTokenizer(br.readLine());
-        for (int i = 0; i < n; i++) {
-            arr[i] = Integer.parseInt(st.nextToken());
-        }
+        int[] arr = IntStream.range(0, n)
+                .map(i -> Integer.parseInt(st.nextToken()))
+                .sorted()
+                .toArray();
 
-        int x = Integer.parseInt(br.readLine());
-
-        Arrays.sort(arr);
+        int x = Integer.parseInt(br.readLine().trim());
 
         int left = 0, right = n - 1;
         int count = 0;
@@ -68,6 +71,42 @@ public class Main {
 
         System.out.println(count);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val st = StringTokenizer(br.readLine())
+    val arr = IntArray(n) { st.nextToken().toInt() }.apply { sort() }
+    val x = br.readLine().trim().toInt()
+
+    var left = 0
+    var right = n - 1
+    var count = 0
+
+    while (left < right) {
+        val sum = arr[left] + arr[right]
+        when {
+            sum == x -> {
+                count++
+                left++
+                right--
+            }
+            sum < x -> left++
+            else -> right--
+        }
+    }
+
+    println(count)
 }
 ```
 

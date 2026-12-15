@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 2533] 사회망 서비스(SNS) - Java (트리 DP & 최소 얼리어답터)"
+title: "[BOJ 2533] 사회망 서비스(SNS) - Java / Kotlin (트리 DP & 최소 얼리어답터)"
 date: "2021-09-30"
 category: "PS/BOJ"
-tags: ["BOJ","트리","트리DP","동적계획법","Java"]
+tags: ["BOJ","트리","트리DP","동적계획법","Java","Kotlin"]
 summary: "정점 u가 얼리어답터일 때(자식의 최소 상태 합)와 아닐 때(자식은 반드시 얼리어답터)의 2가지 상태로 전이하는 전형적인 트리 동적 계획법(Tree DP) 풀이"
 ---
 
@@ -32,31 +32,40 @@ summary: "정점 u가 얼리어답터일 때(자식의 최소 상태 합)와 아
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.StringTokenizer;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
-    static List<Integer>[] adj;
+    static List<List<Integer>> adj;
     static int[][] dp;
     static boolean[] visited;
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        n = Integer.parseInt(br.readLine());
+        n = Integer.parseInt(br.readLine().trim());
 
-        adj = new ArrayList[n + 1];
-        for (int i = 1; i <= n; i++) adj[i] = new ArrayList<>();
+        adj = IntStream.rangeClosed(0, n)
+                .mapToObj(i -> new ArrayList<Integer>())
+                .collect(Collectors.toList());
 
         for (int i = 0; i < n - 1; i++) {
             StringTokenizer st = new StringTokenizer(br.readLine());
             int u = Integer.parseInt(st.nextToken());
             int v = Integer.parseInt(st.nextToken());
-            adj[u].add(v);
-            adj[v].add(u);
+            adj.get(u).add(v);
+            adj.get(v).add(u);
         }
 
         dp = new int[n + 1][2];
@@ -72,14 +81,57 @@ public class Main {
         dp[u][0] = 0;
         dp[u][1] = 1; // 자기 자신 얼리어답터 카운트
 
-        for (int v : adj[u]) {
+        adj.get(u).stream()
+                .filter(v -> !visited[v])
+                .forEach(v -> {
+                    dfs(v);
+                    dp[u][0] += dp[v][1];
+                    dp[u][1] += Math.min(dp[v][0], dp[v][1]);
+                });
+    }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.min
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val n = br.readLine().trim().toInt()
+
+    val adj = Array(n + 1) { mutableListOf<Int>() }
+    repeat(n - 1) {
+        val st = StringTokenizer(br.readLine())
+        val u = st.nextToken().toInt()
+        val v = st.nextToken().toInt()
+        adj[u].add(v)
+        adj[v].add(u)
+    }
+
+    val dp = Array(n + 1) { IntArray(2) }
+    val visited = BooleanArray(n + 1)
+
+    fun dfs(u: Int) {
+        visited[u] = true
+        dp[u][0] = 0
+        dp[u][1] = 1
+
+        for (v in adj[u]) {
             if (!visited[v]) {
-                dfs(v);
-                dp[u][0] += dp[v][1];
-                dp[u][1] += Math.min(dp[v][0], dp[v][1]);
+                dfs(v)
+                dp[u][0] += dp[v][1]
+                dp[u][1] += min(dp[v][0], dp[v][1])
             }
         }
     }
+
+    dfs(1)
+    println(min(dp[1][0], dp[1][1]))
 }
 ```
 

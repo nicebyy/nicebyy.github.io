@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 9466] 텀 프로젝트 - Java (방향 그래프 사이클 탐색 DFS)"
+title: "[BOJ 9466] 텀 프로젝트 - Java / Kotlin (방향 그래프 사이클 탐색 DFS)"
 date: "2021-10-17"
 category: "PS/BOJ"
-tags: ["BOJ","그래프","DFS","사이클","Java"]
+tags: ["BOJ","그래프","DFS","사이클","Java","Kotlin"]
 summary: "학생들의 지목 관계에서 발생하는 단방향 사이클을 DFS 방문 완료 배열로 검출하여 프로젝트 팀에 속하지 못하는 학생 수를 구하는 풀이"
 ---
 
@@ -36,11 +36,16 @@ summary: "학생들의 지목 관계에서 발생하는 단방향 사이클을 D
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     static int n;
@@ -51,26 +56,23 @@ public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
-            n = Integer.parseInt(br.readLine());
+            n = Integer.parseInt(br.readLine().trim());
             choice = new int[n + 1];
             visited = new boolean[n + 1];
             finished = new boolean[n + 1];
             teamCount = 0;
 
             StringTokenizer st = new StringTokenizer(br.readLine());
-            for (int i = 1; i <= n; i++) {
-                choice[i] = Integer.parseInt(st.nextToken());
-            }
+            IntStream.rangeClosed(1, n)
+                    .forEach(i -> choice[i] = Integer.parseInt(st.nextToken()));
 
-            for (int i = 1; i <= n; i++) {
-                if (!visited[i]) {
-                    dfs(i);
-                }
-            }
+            IntStream.rangeClosed(1, n)
+                    .filter(i -> !visited[i])
+                    .forEach(Main::dfs);
 
             sb.append(n - teamCount).append("\n");
         }
@@ -94,6 +96,59 @@ public class Main {
 
         finished[u] = true; // 탐색 종료 마킹
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val n = br.readLine().trim().toInt()
+        val choice = IntArray(n + 1)
+        val visited = BooleanArray(n + 1)
+        val finished = BooleanArray(n + 1)
+        var teamCount = 0
+
+        val st = StringTokenizer(br.readLine())
+        for (i in 1..n) {
+            choice[i] = st.nextToken().toInt()
+        }
+
+        fun dfs(u: Int) {
+            visited[u] = true
+            val next = choice[u]
+
+            if (!visited[next]) {
+                dfs(next)
+            } else if (!finished[next]) {
+                var node = next
+                while (node != u) {
+                    teamCount++
+                    node = choice[node]
+                }
+                teamCount++
+            }
+
+            finished[u] = true
+        }
+
+        for (i in 1..n) {
+            if (!visited[i]) dfs(i)
+        }
+
+        sb.append(n - teamCount).append('\n')
+    }
+
+    print(sb)
 }
 ```
 

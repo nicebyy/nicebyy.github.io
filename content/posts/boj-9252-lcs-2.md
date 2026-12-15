@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 9252] LCS 2 - Java (최장 공통 부분 수열 & DP 테이블 역추적)"
+title: "[BOJ 9252] LCS 2 - Java / Kotlin (최장 공통 부분 수열 & DP 테이블 역추적)"
 date: "2021-09-29"
 category: "PS/BOJ"
-tags: ["BOJ","DP","LCS","문자열","역추적","Java"]
+tags: ["BOJ","DP","LCS","문자열","역추적","Java","Kotlin"]
 summary: "2차원 DP 테이블로 두 문자열의 최장 공통 부분 수열(LCS) 길이를 구한 뒤, (len1, len2)에서 역방향으로 대각선 전이를 추적하여 실제 LCS 문자열을 복원하는 풀이"
 ---
 
@@ -33,24 +33,28 @@ summary: "2차원 DP 테이블로 두 문자열의 최장 공통 부분 수열(L
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        String s1 = br.readLine();
-        String s2 = br.readLine();
+        String s1 = br.readLine().trim();
+        String s2 = br.readLine().trim();
 
         int n = s1.length();
         int m = s2.length();
 
         int[][] dp = new int[n + 1][m + 1];
 
-        for (int i = 1; i <= n; i++) {
+        IntStream.rangeClosed(1, n).forEach(i -> {
             for (int j = 1; j <= m; j++) {
                 if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
                     dp[i][j] = dp[i - 1][j - 1] + 1;
@@ -58,7 +62,7 @@ public class Main {
                     dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
                 }
             }
-        }
+        });
 
         int lcsLen = dp[n][m];
         System.out.println(lcsLen);
@@ -80,8 +84,57 @@ public class Main {
             }
         }
 
-        System.out.println(sb.reverse().toString());
+        System.out.println(sb.reverse());
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val s1 = br.readLine().trim()
+    val s2 = br.readLine().trim()
+
+    val n = s1.length
+    val m = s2.length
+    val dp = Array(n + 1) { IntArray(m + 1) }
+
+    for (i in 1..n) {
+        for (j in 1..m) {
+            dp[i][j] = if (s1[i - 1] == s2[j - 1]) {
+                dp[i - 1][j - 1] + 1
+            } else {
+                max(dp[i - 1][j], dp[i][j - 1])
+            }
+        }
+    }
+
+    val lcsLen = dp[n][m]
+    println(lcsLen)
+    if (lcsLen == 0) return
+
+    val sb = StringBuilder()
+    var i = n
+    var j = m
+    while (i > 0 && j > 0) {
+        when {
+            s1[i - 1] == s2[j - 1] -> {
+                sb.append(s1[i - 1])
+                i--
+                j--
+            }
+            dp[i - 1][j] >= dp[i][j - 1] -> i--
+            else -> j--
+        }
+    }
+
+    println(sb.reverse())
 }
 ```
 

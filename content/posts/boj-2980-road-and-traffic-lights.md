@@ -1,5 +1,5 @@
 ---
-title: '[BOJ 2980] 도로와 신호등 (Java) - 모듈러(%) 사이클 계산 시뮬레이션'
+title: '[BOJ 2980] 도로와 신호등 (Java / Kotlin) - 모듈러(%) 사이클 계산 시뮬레이션'
 date: '2022-04-08'
 category: PS/BOJ
 tags:
@@ -8,6 +8,7 @@ tags:
   - 시뮬레이션
   - 수학
   - Java
+  - Kotlin
   - Silver IV
 summary: >-
   백준 2980번(도로와 신호등) 문제에서 신호등의 (빨간불 + 초록불) 주기 대비 현재 경과 시각을 나머지 연산(%)으로 계산해 대기 시간을 합산하는 간단한 시뮬레이션 풀이를 정리합니다.
@@ -40,42 +41,82 @@ summary: >-
 
 ---
 
-## Java 풀이 코드
+## 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-
-import static java.util.Arrays.stream;
+import java.util.Arrays;
 
 public class Main {
 
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int[] input = stream(br.readLine().split(" "))
+        int[] input = Arrays.stream(br.readLine().trim().split("\\s+"))
                 .mapToInt(Integer::parseInt)
                 .toArray();
-        int n = input[0], len = input[1];
-        int curPos = 0, time = 0;
+        int n = input[0];
+        int len = input[1];
 
-        for (int i = 0; i < n; i++) {
-            int[] arr = stream(br.readLine().split(" "))
-                    .mapToInt(Integer::parseInt)
-                    .toArray();
-            // arr = { 위치 D, 빨간불 지속시간 R, 초록불 지속시간 G }
-            time += arr[0] - curPos;
-            curPos = arr[0];
+        int[] state = {0, 0}; // { curPos, time }
 
-            int section = time % (arr[1] + arr[2]);
-            if (section < arr[1]) {
-                time += arr[1] - section;
-            }
-        }
+        br.lines()
+                .limit(n)
+                .map(line -> Arrays.stream(line.trim().split("\\s+"))
+                        .mapToInt(Integer::parseInt)
+                        .toArray())
+                .forEach(arr -> {
+                    // arr = { 위치 D, 빨간불 지속시간 R, 초록불 지속시간 G }
+                    state[1] += arr[0] - state[0];
+                    state[0] = arr[0];
+
+                    int section = state[1] % (arr[1] + arr[2]);
+                    if (section < arr[1]) {
+                        state[1] += arr[1] - section;
+                    }
+                });
 
         // 마지막 신호등에서 도로 끝(len)까지 남은 이동 시간 합산
-        System.out.println(time + len - curPos);
+        System.out.println(state[1] + len - state[0]);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val first = StringTokenizer(br.readLine())
+    val n = first.nextToken().toInt()
+    val len = first.nextToken().toInt()
+
+    var curPos = 0
+    var time = 0
+
+    repeat(n) {
+        val st = StringTokenizer(br.readLine())
+        val d = st.nextToken().toInt()
+        val r = st.nextToken().toInt()
+        val g = st.nextToken().toInt()
+
+        time += d - curPos
+        curPos = d
+
+        val section = time % (r + g)
+        if (section < r) {
+            time += r - section
+        }
+    }
+
+    println(time + len - curPos)
 }
 ```
 

@@ -1,8 +1,8 @@
 ---
-title: "[BOJ 9465] 스티커 - Java (동적 계획법 2행 DP)"
+title: "[BOJ 9465] 스티커 - Java / Kotlin (동적 계획법 2행 DP)"
 date: "2021-10-13"
 category: "PS/BOJ"
-tags: ["BOJ","DP","동적계획법","Java"]
+tags: ["BOJ","DP","동적계획법","Java","Kotlin"]
 summary: "스티커 한 장을 뜯으면 상하좌우를 사용할 수 없으므로, 대각선 이전 열과 2칸 이전 열의 최댓값을 조합하여 누적 점수를 최대화하는 2행 DP 풀이"
 ---
 
@@ -29,43 +29,88 @@ summary: "스티커 한 장을 뜯으면 상하좌우를 사용할 수 없으므
 
 ---
 
-## 3. Java 풀이 코드
+## 3. 풀이 코드 (Java / Kotlin)
+
+### Java (Stream API)
 
 ```java
-import java.io.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.StringTokenizer;
+import java.util.stream.IntStream;
 
 public class Main {
     public static void main(String[] args) throws IOException {
         BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
-        int tc = Integer.parseInt(br.readLine());
+        int tc = Integer.parseInt(br.readLine().trim());
         StringBuilder sb = new StringBuilder();
 
         while (tc-- > 0) {
-            int n = Integer.parseInt(br.readLine());
+            int n = Integer.parseInt(br.readLine().trim());
             int[][] cost = new int[2][n + 1];
             int[][] dp = new int[2][n + 1];
 
             for (int r = 0; r < 2; r++) {
                 StringTokenizer st = new StringTokenizer(br.readLine());
-                for (int c = 1; c <= n; c++) {
-                    cost[r][c] = Integer.parseInt(st.nextToken());
-                }
+                final int row = r;
+                IntStream.rangeClosed(1, n)
+                        .forEach(c -> cost[row][c] = Integer.parseInt(st.nextToken()));
             }
 
             dp[0][1] = cost[0][1];
             dp[1][1] = cost[1][1];
 
-            for (int i = 2; i <= n; i++) {
+            IntStream.rangeClosed(2, n).forEach(i -> {
                 dp[0][i] = Math.max(dp[1][i - 1], dp[1][i - 2]) + cost[0][i];
                 dp[1][i] = Math.max(dp[0][i - 1], dp[0][i - 2]) + cost[1][i];
-            }
+            });
 
             sb.append(Math.max(dp[0][n], dp[1][n])).append("\n");
         }
 
         System.out.print(sb);
     }
+}
+```
+
+### Kotlin
+
+```kotlin
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.util.StringTokenizer
+import kotlin.math.max
+
+fun main() {
+    val br = BufferedReader(InputStreamReader(System.`in`))
+    val tc = br.readLine().trim().toInt()
+    val sb = StringBuilder()
+
+    repeat(tc) {
+        val n = br.readLine().trim().toInt()
+        val cost = Array(2) { IntArray(n + 1) }
+        val dp = Array(2) { IntArray(n + 1) }
+
+        for (r in 0 until 2) {
+            val st = StringTokenizer(br.readLine())
+            for (c in 1..n) {
+                cost[r][c] = st.nextToken().toInt()
+            }
+        }
+
+        dp[0][1] = cost[0][1]
+        dp[1][1] = cost[1][1]
+
+        for (i in 2..n) {
+            dp[0][i] = max(dp[1][i - 1], dp[1][i - 2]) + cost[0][i]
+            dp[1][i] = max(dp[0][i - 1], dp[0][i - 2]) + cost[1][i]
+        }
+
+        sb.append(max(dp[0][n], dp[1][n])).append('\n')
+    }
+
+    print(sb)
 }
 ```
 
